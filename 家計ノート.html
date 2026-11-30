@@ -90,6 +90,7 @@ details.card>summary{cursor:pointer;font-weight:700;min-height:28px}
 details.card[open]>summary{margin-bottom:12px}
 
 /* banner */
+[hidden]{display:none!important}
 .banner{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:10px 14px;font-size:13px;margin-bottom:12px}
 .banner span{flex:1 1 200px}
 
@@ -500,7 +501,11 @@ let tab="home",selDay=today(),ledMonth=today().slice(0,7),flItems=null,flStore="
 const openHist=new Set();
 
 function normalize(){
-  S.stores=Array.isArray(S.stores)&&S.stores.length?S.stores:["A店","B店"];
+  S.stores=Array.isArray(S.stores)?S.stores:[];
+  for(const n of ["A店","B店"]){
+    const used=[S.prices,S.deals,S.expenses].some(l=>Array.isArray(l)&&l.some(x=>x.store===n));
+    if(!used)S.stores=S.stores.filter(x=>x!==n);
+  }
   for(const k of ["products","prices","deals","expenses"])if(!Array.isArray(S[k]))S[k]=[];
   if(typeof S.budget!=="number")S.budget=0;
   if(!S.updatedAt)S.updatedAt=0;
@@ -892,7 +897,7 @@ document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",
 /* ---------- forms ---------- */
 $("clear-sample").addEventListener("click",()=>mutate(()=>{
   S.products=S.products.filter(x=>!x.sample);S.prices=S.prices.filter(x=>!x.sample);
-  S.deals=S.deals.filter(x=>!x.sample);S.expenses=S.expenses.filter(x=>!x.sample);S.sample=false;
+  S.deals=S.deals.filter(x=>!x.sample);S.expenses=S.expenses.filter(x=>!x.sample);S.sample=false;S.stores=S.stores.filter(x=>x!=="A店"&&x!=="B店");
 }));
 $("pf-toggle").addEventListener("click",()=>{const f=$("pf");f.hidden=!f.hidden;if(!f.hidden)$("pf-price").focus()});
 $("pf-product").addEventListener("change",()=>{$("pf-newproduct").hidden=$("pf-product").value!=="__new"});
