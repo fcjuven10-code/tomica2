@@ -184,6 +184,7 @@ details.card[open]>summary{margin-bottom:12px}
 @media (prefers-reduced-motion:no-preference){
   .meter span{transition:width .4s ease}
 }
+[hidden]{display:none!important}
 html,body{margin:0}
 .top-right{display:flex;align-items:center;gap:8px}
 .gear{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:0}
@@ -530,7 +531,7 @@ let tab="home",selDay=today(),ledMonth=today().slice(0,7),flItems=null,flStore="
 const openHist=new Set();
 
 function normalize(){
-  S.stores=Array.isArray(S.stores)&&S.stores.length?S.stores:["A店","B店"];
+  S.stores=Array.isArray(S.stores)?S.stores:["A店","B店"];
   for(const k of ["products","prices","deals","expenses"])if(!Array.isArray(S[k]))S[k]=[];
   if(typeof S.budget!=="number")S.budget=0;
   if(!S.updatedAt)S.updatedAt=0;
@@ -923,7 +924,7 @@ document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",
 /* ---------- forms ---------- */
 $("clear-sample").addEventListener("click",()=>mutate(()=>{
   S.products=S.products.filter(x=>!x.sample);S.prices=S.prices.filter(x=>!x.sample);
-  S.deals=S.deals.filter(x=>!x.sample);S.expenses=S.expenses.filter(x=>!x.sample);S.sample=false;
+  S.deals=S.deals.filter(x=>!x.sample);S.expenses=S.expenses.filter(x=>!x.sample);S.stores=[];S.sample=false;
 }));
 $("pf-toggle").addEventListener("click",()=>{const f=$("pf");f.hidden=!f.hidden;if(!f.hidden)$("pf-price").focus()});
 $("pf-product").addEventListener("change",()=>{$("pf-newproduct").hidden=$("pf-product").value!=="__new"});
