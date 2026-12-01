@@ -184,6 +184,75 @@ details.card[open]>summary{margin-bottom:12px}
 @media (prefers-reduced-motion:no-preference){
   .meter span{transition:width .4s ease}
 }
+
+/* ===== v2: 見やすさと色 ===== */
+:root{
+  --c-home:#1F8A5B; --c-prices:#2457C5; --c-flyer:#C2540A; --c-ledger:#7A3FC4; --c-items:#0E7C86;
+  --hero1:#1F8A5B; --hero2:#2457C5; --shadow:0 1px 2px rgba(20,40,30,.05),0 6px 18px rgba(20,40,30,.07);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --c-home:#6FD6A0; --c-prices:#8DAEF7; --c-flyer:#F5A25D; --c-ledger:#BE9BF2; --c-items:#5CCBD6;
+    --hero1:#17694A; --hero2:#27458F; --shadow:0 1px 2px rgba(0,0,0,.3);
+  }
+}
+:root[data-theme="dark"]{
+  --c-home:#6FD6A0; --c-prices:#8DAEF7; --c-flyer:#F5A25D; --c-ledger:#BE9BF2; --c-items:#5CCBD6;
+  --hero1:#17694A; --hero2:#27458F; --shadow:0 1px 2px rgba(0,0,0,.3);
+}
+body{font-size:16px;line-height:1.65}
+#view-home{--accent:var(--c-home)} #view-prices{--accent:var(--c-prices)} #view-flyer{--accent:var(--c-flyer)}
+#view-ledger{--accent:var(--c-ledger)} #view-items{--accent:var(--c-items)}
+header.top{background:linear-gradient(135deg,var(--hero1),var(--hero2));color:#fff;border-radius:18px;padding:12px 14px 12px 18px;margin-bottom:14px;box-shadow:var(--shadow)}
+.top h1{color:#fff;font-size:23px}
+header.top .sync{background:rgba(255,255,255,.2);color:#fff}
+.top .gear{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.4);color:#fff}
+.top .gear[aria-pressed="true"]{background:#fff;color:var(--hero2);border-color:#fff}
+.card{border-radius:18px;padding:16px;box-shadow:var(--shadow);border-color:transparent}
+h2{font-size:19px;margin:26px 0 12px;padding-left:12px;border-left:5px solid var(--accent);line-height:1.3}
+h3{font-size:17px}
+.view>h2:first-child,.head-row h2{margin-top:10px}
+.small{font-size:14px}
+.btn{min-height:46px;border-radius:12px}
+.btn.primary{box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.btn.sm{min-height:38px;font-size:14px}
+.row{padding:12px 0}
+.row .name{font-size:16px}
+.row .meta{font-size:14px}
+.row .price{font-size:22px;color:var(--accent)}
+.row.best .price{color:var(--good)}
+.tag{font-size:13px;padding:2px 10px;border-radius:999px}
+.tag.hue{background:hsl(var(--h) 80% 91%);color:hsl(var(--h) 65% 24%)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tag.hue{background:hsl(var(--h) 35% 24%);color:hsl(var(--h) 80% 84%)}}
+:root[data-theme="dark"] .tag.hue{background:hsl(var(--h) 35% 24%);color:hsl(var(--h) 80% 84%)}
+.cat .bar i{background:hsl(var(--h) 65% 52%)}
+.summary{background:linear-gradient(135deg,var(--hero1),var(--hero2));color:#fff;border-color:transparent}
+.summary .lbl,.summary .sub{color:rgba(255,255,255,.88)}
+.summary .big{font-size:38px}
+.summary label{color:rgba(255,255,255,.92)}
+.summary input{background:#fff;color:#16231E;border-color:transparent}
+#view-ledger .summary{--hero1:#5E2DA8;--hero2:#9657E0}
+.summary .meter{background:rgba(255,255,255,.28)}
+.summary .meter span{background:#fff}
+.summary .meter.over span{background:#FFB4AB}
+.more-btn{display:block;width:100%;margin-top:12px;background:var(--surface);color:var(--accent);border:1.5px solid var(--accent);box-shadow:none}
+.more-btn:active{background:var(--surface2)}
+.stack>.more-btn,.more-wrap{margin-top:12px}
+.day{border-radius:14px;min-height:80px}
+.day .c{color:var(--accent)}
+.day[aria-pressed="true"] .c{color:var(--accent-ink)}
+.tabs{box-shadow:0 -4px 18px rgba(0,0,0,.08)}
+.tabs button{font-size:12px;position:relative}
+.tabs button[data-tab="home"][aria-selected="true"]{color:var(--c-home)}
+.tabs button[data-tab="prices"][aria-selected="true"]{color:var(--c-prices)}
+.tabs button[data-tab="flyer"][aria-selected="true"]{color:var(--c-flyer)}
+.tabs button[data-tab="ledger"][aria-selected="true"]{color:var(--c-ledger)}
+.tabs button[data-tab="items"][aria-selected="true"]{color:var(--c-items)}
+.tabs button[aria-selected="true"]::before{content:"";position:absolute;top:-6px;left:25%;right:25%;height:3px;border-radius:0 0 3px 3px;background:currentColor}
+.empty{background:var(--surface);border-radius:16px;padding:18px;text-align:center}
+.recipe h3{display:flex;align-items:center;gap:8px}
+.recipe .need{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;margin:2px 6px 2px 0;background:var(--good-bg);color:var(--good)}
+.recipe .buy{display:inline-block;font-size:13px;border-radius:999px;padding:2px 10px;margin:2px 6px 2px 0;background:var(--surface2);color:var(--muted)}
 [hidden]{display:none!important}
 html,body{margin:0}
 .top-right{display:flex;align-items:center;gap:8px}
@@ -618,11 +687,33 @@ function dealWhen(d){
   if(d.start||d.end)parts.push((d.start?mdShort(d.start):"")+"〜"+(d.end?mdShort(d.end):""));
   return parts.join(" / ")||"期間の指定なし";
 }
+
+/* ---------- display helpers ---------- */
+const openLists=new Set();
+function foldList(key,items,n,build){
+  const wrap=h("div",{});
+  const open=openLists.has(key);
+  const shown=(open||items.length<=n)?items:items.slice(0,n);
+  wrap.append(build(shown));
+  if(items.length>n){
+    wrap.append(h("button",{class:"btn more-btn",type:"button","aria-expanded":open?"true":"false",
+      text:open?"たたむ ▲":"もっと見る(あと"+(items.length-n)+"件) ▼",
+      onclick:()=>{if(open)openLists.delete(key);else openLists.add(key);renderAll()}}));
+  }
+  return wrap;
+}
+function hueOf(s){let x=7;for(const ch of String(s))x=(x*31+ch.charCodeAt(0))%360;return x}
+function storeTag(n){
+  const name=n||"店未指定",i=S.stores.indexOf(name);
+  return h("span",{class:"tag hue",style:"--h:"+(i>=0?(i*67+210)%360:hueOf(name)),text:name});
+}
+function catHue(c){const i=CATS.indexOf(c);return i>=0?[150,25,350,205,275,45][i]:hueOf(c)}
+function catTag(c){return h("span",{class:"tag hue",style:"--h:"+catHue(c),text:c})}
 function dealRow(d,withDelete,showWhen){
   const ended=d.end&&d.end<today();
   return h("div",{class:"row"+(ended?" ended":"")},
     h("div",{class:"grow"},
-      h("div",{class:"name"},h("span",{class:"tag",text:d.store||"店未指定"}),d.name),
+      h("div",{class:"name"},storeTag(d.store),d.name),
       h("div",{class:"meta"},showWhen?dealWhen(d):"",(showWhen&&d.note?" ・ ":""),d.note||"",ended?" ・ 終了":"")),
     h("div",{class:"price num"},yen(d.price)),
     withDelete?h("button",{class:"btn sm danger",type:"button","aria-label":d.name+"を削除",text:"削除",onclick:()=>mutate(()=>{S.deals=S.deals.filter(x=>x.id!==d.id)})}):null);
@@ -666,7 +757,7 @@ function renderHome(){
   const box=$("h-deals");clear(box);
   const t=today(),now=dealsOn(t);
   if(now.length){
-    box.append(h("div",{class:"card"},h("div",{class:"rows"},now.map(d=>dealRow(d,false,false)))));
+    box.append(foldList("homeDeals",now,5,l=>h("div",{class:"card"},h("div",{class:"rows"},l.map(d=>dealRow(d,false,false))))));
   }else{
     let next=null;
     for(let i=1;i<=14&&!next;i++){const ds=addDays(t,i),n=dealsOn(ds);if(n.length)next={ds:ds,n:n.length}}
@@ -686,10 +777,10 @@ function renderHome(){
   if(!items.length){
     best.append(h("div",{class:"empty"},"2軒以上の値段を記録すると、ここに安い店が出ます。"));
   }else{
-    best.append(h("div",{class:"card"},h("div",{class:"rows"},items.slice(0,4).map(it=>
+    best.append(foldList("homeBest",items,4,shown=>h("div",{class:"card"},h("div",{class:"rows"},shown.map(it=>
       h("div",{class:"row best"},
         h("div",{class:"grow"},h("div",{class:"name",text:it.p.name}),h("div",{class:"meta"},h("span",{class:"tag best",text:it.lo.store}),it.diff>0?"高い店より "+(it.byUnit?perLabel(it.lo.unit)+"あたり ":"")+yen(it.diff)+" 安い":"同じ値段")),
-        h("div",{class:"price num"},yen(it.lo.price)))))));
+        h("div",{class:"price num"},yen(it.lo.price))))))));
   }
 }
 
@@ -713,6 +804,7 @@ function renderPrices(){
         h("span",{class:"c num",text:w[1]+"品"})))));
   }
 
+  const cards=[];
   S.products.forEach((p,pi)=>{
     const set=sets[pi];
     const rows=set.rows;
@@ -748,7 +840,7 @@ function renderPrices(){
         const more=!isBest&&rows.length>1&&r.m-best.m>=0.005?h("span",{class:"tag more",text:"+"+yen(r.m-best.m)}):null;
         return h("div",{class:"cmp-row"+(isBest?" best":"")},
           h("div",{class:"top"},
-            h("div",{class:"nm"},isBest?h("span",{class:"tag best",text:"最安"}):null,more,e.store),
+            h("div",{class:"nm"},isBest?h("span",{class:"tag best",text:"最安"}):null,more,storeTag(e.store)),
             h("div",{class:"val num"},yen(r.m),h("small",{text:set.byUnit?"/"+perLabel(e.unit):""}))),
           h("div",{class:"track",role:"img","aria-label":e.store+" "+yen(r.m)},h("span",{class:"fill",style:"width:"+Math.max(4,r.m/max*100)+"%"})),
           h("div",{class:"mt"},relDate(e.date,t)+"に確認"+(set.byUnit?" ・ 棚の値段 "+yen(e.price)+"("+e.qty+e.unit+")":""),trendEl?" ・ ":"",trendEl));
@@ -766,8 +858,9 @@ function renderPrices(){
       det.addEventListener("toggle",()=>{if(det.open)openHist.add(p.id);else openHist.delete(p.id)});
       card.append(det);
     }
-    box.append(card);
+    cards.push(card);
   });
+  box.append(foldList("priceCards",cards,4,l=>h("div",{class:"stack"},l)));
 }
 function openPriceForm(pid){
   go("prices");$("pf").hidden=false;
@@ -845,18 +938,17 @@ function recipeMatch(deals){
     if(hit.length>=need)out.push({r:r,hit:hit,miss:miss,score:hit.length*10+hit.length/r.k.length});
   });
   out.sort((a,b)=>b.score-a.score);
-  return out.slice(0,6);
+  return out.slice(0,12);
 }
 function renderRecipes(box,list,label){
   const m=recipeMatch(list);
   if(!list.length)return;
   box.append(h("h3",{style:"margin-top:18px",text:label+" の特売でできるレシピ"}));
   if(!m.length){box.append(h("div",{class:"empty"},"特売の品名に合うレシピが見つかりませんでした。"));return}
-  box.append(h("div",{class:"stack"},m.map(x=>h("div",{class:"card"},
-    h("h3",{style:"margin:0 0 6px",text:x.r.n}),
-    h("div",{class:"small"},"特売で使える: "+x.hit.map(y=>y.d.name+" "+y.d.price+"円").join(" / ")),
-    x.miss.length?h("div",{class:"small muted",style:"margin-top:2px"},"買い足し: "+x.miss.join("、")):null,
-    h("div",{class:"small",style:"margin-top:6px"},x.r.s)))));
+  box.append(foldList("recipes",m,3,l=>h("div",{class:"stack"},l.map(x=>h("div",{class:"card recipe"},
+    h("h3",{style:"margin:0 0 8px",text:"🍳 "+x.r.n}),
+    h("div",{},x.hit.map(y=>h("span",{class:"need",text:"✔ "+y.g+" "+y.d.price+"円"})),x.miss.map(g=>h("span",{class:"buy",text:"買い足し: "+g}))),
+    h("div",{class:"small",style:"margin-top:8px"},x.r.s))))));
   box.append(h("p",{class:"small muted",text:"品名のことばから自動で選んだ目安です。調味料はご家庭にあるものを使ってください。"}));
 }
 
@@ -875,7 +967,7 @@ function renderFlyer(){
   const list=dealsOn(selDay);
   dayBox.append(h("h3",{style:"margin-top:4px",text:mdWd(selDay)+" の特売"}));
   dayBox.append(list.length
-    ?h("div",{class:"card"},h("div",{class:"rows"},list.map(d=>dealRow(d,false,false))))
+    ?foldList("dayDeals",list,5,l=>h("div",{class:"card"},h("div",{class:"rows"},l.map(d=>dealRow(d,false,false)))))
     :h("div",{class:"empty"},"この日の特売は登録されていません。"));
   renderRecipes(dayBox,list,mdWd(selDay));
 
@@ -885,7 +977,7 @@ function renderFlyer(){
     const ea=a.end&&a.end<t?1:0,eb=b.end&&b.end<t?1:0;
     return ea-eb||(a.store||"").localeCompare(b.store||"","ja")||a.name.localeCompare(b.name,"ja");
   });
-  all.append(h("div",{class:"card"},h("div",{class:"rows"},sorted.map(d=>dealRow(d,true,true)))));
+  all.append(foldList("allDeals",sorted,5,l=>h("div",{class:"card"},h("div",{class:"rows"},l.map(d=>dealRow(d,true,true))))));
 }
 
 function renderFlyerResult(){
@@ -949,28 +1041,30 @@ function renderLedger(){
   const ent=Object.keys(by).map(k=>[k,by[k]]).sort((a,b)=>b[1]-a[1]);
   const max=ent.length?ent[0][1]:1;
   if(!ent.length)cats.append(h("p",{class:"small muted"},"この月の支出はまだありません。"));
-  ent.forEach(c=>cats.append(h("div",{class:"cat"},
+  ent.forEach(c=>cats.append(h("div",{class:"cat",style:"--h:"+catHue(c[0])},
     h("span",{text:c[0]}),
     h("div",{class:"bar",role:"img","aria-label":c[0]+" "+Math.round(c[1]/total*100)+"%"},h("i",{style:"width:"+(c[1]/max*100)+"%"})),
     h("span",{class:"num",text:yen(c[1])}))));
   const box=$("lg-list");clear(box);
   const days=[...new Set(list.map(e=>e.date))].sort().reverse();
-  days.forEach(ds=>{
-    box.append(h("div",{class:"dayhead",text:mdWd(ds)}));
-    box.append(h("div",{class:"card"},h("div",{class:"rows"},
+  box.append(foldList("ledDays",days,4,shownDays=>{const frag=h("div",{});
+  shownDays.forEach(ds=>{
+    frag.append(h("div",{class:"dayhead",text:mdWd(ds)}));
+    frag.append(h("div",{class:"card"},h("div",{class:"rows"},
       list.filter(e=>e.date===ds).map(e=>h("div",{class:"row"},
-        h("div",{class:"grow"},h("div",{class:"name"},h("span",{class:"tag",text:e.cat}),e.memo||e.store||"支出"),
+        h("div",{class:"grow"},h("div",{class:"name"},catTag(e.cat),e.memo||e.store||"支出"),
           h("div",{class:"meta",text:e.memo&&e.store?e.store:""})),
         h("div",{class:"price num"},yen(e.amount)),
         h("button",{class:"btn sm danger",type:"button","aria-label":"この支出を削除",text:"削除",onclick:()=>mutate(()=>{S.expenses=S.expenses.filter(x=>x.id!==e.id)})}))))));
   });
+  return frag;}));
 }
 
 let foundCode="";
 function renderItems(){
   const box=$("it-list");clear(box);
   if(!S.products.length){box.append(h("div",{class:"empty"},"登録した商品がここに並びます。"));return}
-  box.append(h("div",{class:"card"},h("div",{class:"rows"},S.products.map(p=>{
+  box.append(foldList("itemsList",S.products,6,shownP=>h("div",{class:"card"},h("div",{class:"rows"},shownP.map(p=>{
     const n=S.prices.filter(x=>x.pid===p.id).length;
     return h("div",{class:"row"},
       h("div",{class:"grow"},h("div",{class:"name",text:p.name}),
@@ -979,7 +1073,7 @@ function renderItems(){
       h("button",{class:"btn sm danger",type:"button","aria-label":p.name+"を削除",text:"削除",onclick:()=>mutate(()=>{
         S.products=S.products.filter(x=>x.id!==p.id);S.prices=S.prices.filter(x=>x.pid!==p.id);
       })}));
-  }))));
+  })))));
 }
 function showFound(code,nameHint){
   foundCode=code;
