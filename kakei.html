@@ -212,7 +212,21 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
 <body>
 
 
-<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
+<script>
+(function(){
+  var urls=["https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js","https://unpkg.com/@zxing/library@0.21.3","https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3"];
+  var i=0;
+  function next(){
+    if(window.ZXing||i>=urls.length)return;
+    var s=document.createElement("script");
+    s.src=urls[i++];
+    s.onload=function(){if(!window.ZXing)next()};
+    s.onerror=next;
+    document.head.appendChild(s);
+  }
+  next();
+})();
+</script>
 
 <header class="top">
   <h1>家計ノート</h1>
@@ -387,7 +401,7 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
       </form>
       <label for="bc-file">または写真で読み取る</label>
       <input id="bc-file" type="file" accept="image/*" capture="environment">
-      <button class="btn" type="button" id="cam-start" style="margin-top:10px;width:100%">カメラでその場で読み取る</button>
+      <button class="btn" type="button" id="cam-start" style="margin-top:10px;width:100%">バーコード読み取り</button>
       
       <p class="status" id="bc-status" role="status"></p>
       <div id="bc-found"></div>
@@ -760,6 +774,91 @@ function openPriceForm(pid){
   $("pf-price").focus();
 }
 
+/* ---------- recipes from deals ---------- */
+const RG={
+  "豚肉":["豚"],"鶏肉":["鶏","とり肉","チキン","ささみ","手羽"],"牛肉":["牛肉","牛こま","牛バラ","牛切","ビーフ"],
+  "ひき肉":["ひき肉","挽き肉","挽肉","合挽","合びき","ミンチ"],"ベーコン・ハム":["ベーコン","ハム","ウインナー","ソーセージ"],
+  "鮭":["鮭","サーモン","さけ"],"さば":["さば","サバ","鯖"],"ぶり":["ぶり","ブリ","鰤"],"えび":["えび","エビ","海老"],"ツナ":["ツナ"],
+  "卵":["卵","たまご"],"牛乳":["牛乳"],"チーズ":["チーズ"],"豆腐":["豆腐","厚揚げ"],"納豆":["納豆"],
+  "玉ねぎ":["玉ねぎ","玉葱","たまねぎ","タマネギ"],"にんじん":["にんじん","人参","ニンジン"],"じゃがいも":["じゃがいも","ジャガイモ","じゃが芋"],
+  "キャベツ":["キャベツ"],"白菜":["白菜"],"大根":["大根"],"もやし":["もやし"],"ねぎ":["ねぎ","ネギ","長ねぎ","葱"],
+  "ほうれん草":["ほうれん草","ほうれんそう"],"ピーマン":["ピーマン"],"なす":["なす","ナス","茄子"],"トマト":["トマト"],
+  "きのこ":["きのこ","しめじ","えのき","まいたけ","しいたけ","エリンギ","椎茸"],"ごぼう":["ごぼう"],"さつまいも":["さつまいも","さつま芋"],
+  "パスタ":["パスタ","スパゲ","マカロニ"],"食パン":["食パン"],"焼きそば麺":["焼きそば","焼そば"],"かぼちゃ":["かぼちゃ","南瓜"],"レタス":["レタス"],"きゅうり":["きゅうり","キュウリ"]
+};
+const RECIPES=[
+ {n:"肉じゃが",k:["豚肉|牛肉","じゃがいも","玉ねぎ","にんじん"],s:"肉と野菜を炒め、だし・醤油・砂糖・みりんで15〜20分煮る。"},
+ {n:"豚の生姜焼き",k:["豚肉","玉ねぎ","キャベツ"],s:"豚肉をしょうが・醤油・みりん・酒のタレで焼き、千切りキャベツを添える。"},
+ {n:"豚汁",k:["豚肉","大根","にんじん","豆腐","ねぎ"],s:"豚肉と根菜を炒めて水を加え、煮えたら味噌を溶き、豆腐とねぎを入れる。"},
+ {n:"親子丼",k:["鶏肉","卵","玉ねぎ"],s:"だし・醤油・みりんで鶏肉と玉ねぎを煮て、溶き卵を回し入れご飯にのせる。"},
+ {n:"オムライス",k:["卵","鶏肉","玉ねぎ"],s:"鶏肉と玉ねぎをご飯と炒めケチャップで味付け。薄焼き卵で包む。"},
+ {n:"野菜炒め",k:["キャベツ","もやし","にんじん","豚肉"],s:"豚肉、にんじん、キャベツ、もやしの順に強火で炒め、塩こしょうと醤油で調える。"},
+ {n:"麻婆豆腐",k:["豆腐","ひき肉","ねぎ"],s:"ひき肉を炒め、豆板醤・味噌・水を加え、豆腐を入れて煮てとろみをつける。"},
+ {n:"ハンバーグ",k:["ひき肉","玉ねぎ","卵"],s:"炒めた玉ねぎ・ひき肉・卵・パン粉を混ぜて焼く。"},
+ {n:"カレーライス",k:["豚肉|鶏肉|牛肉","じゃがいも","玉ねぎ","にんじん"],s:"具を炒めて水で煮込み、火を止めてルウを溶かして10分煮る。"},
+ {n:"クリームシチュー",k:["鶏肉","牛乳","じゃがいも","にんじん","玉ねぎ"],s:"具を炒めて水で煮て、ルウと牛乳を加えて煮込む。"},
+ {n:"鶏の唐揚げ",k:["鶏肉"],s:"醤油・しょうが・にんにくで下味をつけ、片栗粉をまぶして揚げる。"},
+ {n:"だし巻き卵",k:["卵"],s:"卵にだしと砂糖少々を混ぜ、卵焼き器で数回に分けて巻く。"},
+ {n:"トマトと卵の炒め",k:["トマト","卵"],s:"卵をふんわり炒めて取り出し、トマトを炒めて戻し、塩と砂糖で味付け。"},
+ {n:"ナポリタン",k:["ベーコン・ハム","玉ねぎ","ピーマン","パスタ"],s:"ゆでたパスタと具を炒め、ケチャップで味付け。"},
+ {n:"ミートソースパスタ",k:["ひき肉","玉ねぎ","トマト","パスタ"],s:"ひき肉と玉ねぎを炒め、トマトを煮込んでパスタにかける。"},
+ {n:"カルボナーラ",k:["ベーコン・ハム","卵","パスタ","チーズ"],s:"炒めたベーコンにゆでたパスタを和え、卵とチーズを火を止めて絡める。"},
+ {n:"鮭のきのこホイル焼き",k:["鮭","きのこ","玉ねぎ"],s:"ホイルに鮭と野菜を包み、バターと醤油を足してトースターか魚焼きグリルで焼く。"},
+ {n:"さばの味噌煮",k:["さば","ねぎ"],s:"水・酒・砂糖・味噌としょうがでさばを10分ほど煮る。"},
+ {n:"ぶり大根",k:["ぶり","大根"],s:"ぶりに湯をかけて臭みを取り、大根と一緒に醤油・酒・みりんで煮る。"},
+ {n:"焼きそば",k:["焼きそば麺","キャベツ","豚肉","もやし"],s:"豚肉と野菜を炒め、麺を加えてソースで味付け。"},
+ {n:"卵チャーハン",k:["卵","ねぎ","ベーコン・ハム"],s:"溶き卵にご飯を入れて炒め、具を加えて塩こしょう・醤油で調える。"},
+ {n:"ポトフ",k:["ベーコン・ハム","じゃがいも","にんじん","キャベツ","玉ねぎ"],s:"大きく切った具をコンソメで30分ほど煮る。"},
+ {n:"回鍋肉",k:["キャベツ","豚肉","ピーマン"],s:"豚肉と野菜を炒め、甜麺醤・豆板醤・醤油で味付け。"},
+ {n:"ほうれん草のおひたし",k:["ほうれん草"],s:"ゆでて水にとり、絞って切り、だし醤油であえる。"},
+ {n:"なすとピーマンの味噌炒め",k:["なす","ピーマン","豚肉"],s:"油でなすを炒め、豚肉とピーマンを加え、味噌・砂糖・酒で味付け。"},
+ {n:"豚キャベツミルフィーユ鍋",k:["豚肉","白菜|キャベツ","ねぎ"],s:"白菜(またはキャベツ)と豚肉を交互に重ねて鍋に詰め、だしで煮る。"},
+ {n:"きのこの炊き込みご飯",k:["きのこ","鶏肉"],s:"米に醤油・酒・だしと具を入れて炊く。"},
+ {n:"フレンチトースト",k:["食パン","卵","牛乳"],s:"卵・牛乳・砂糖の液に食パンを浸し、バターで両面焼く。"},
+ {n:"お好み焼き",k:["キャベツ","卵","豚肉"],s:"小麦粉・卵・だしの生地に刻みキャベツを混ぜ、豚肉をのせて焼く。"},
+ {n:"エビチリ",k:["えび","ねぎ"],s:"えびを炒め、ケチャップ・豆板醤・鶏がらスープでとろみをつけたソースを絡める。"},
+ {n:"ツナと大根のサラダ",k:["ツナ","大根"],s:"千切りの大根にツナとマヨネーズ・醤油をあえる。"},
+ {n:"豆腐ステーキ",k:["豆腐","ねぎ"],s:"水切りした豆腐を両面焼き、醤油・みりんのタレとねぎをかける。"},
+ {n:"かぼちゃの煮物",k:["かぼちゃ","鶏肉"],s:"かぼちゃと鶏肉を、だし・醤油・砂糖・みりんで煮る。"},
+ {n:"さつまいもの味噌汁",k:["さつまいも","玉ねぎ","豆腐"],s:"具をだしで煮て、味噌を溶く。"}
+];
+function recipeMatch(deals){
+  const norm=x=>String(x||"").normalize("NFKC");
+  const have={};
+  deals.forEach(d=>{
+    const nm=norm(d.name);
+    for(const g in RG){
+      if(have[g])continue;
+      if(RG[g].some(w=>nm.indexOf(norm(w))>=0))have[g]=d;
+    }
+  });
+  const out=[];
+  RECIPES.forEach(r=>{
+    const hit=[],miss=[];
+    r.k.forEach(slot=>{
+      const opts=slot.split("|");
+      const g=opts.find(o=>have[o]);
+      if(g)hit.push({g:g,d:have[g]});else miss.push(opts[0]);
+    });
+    const need=r.k.length<=2?1:2;
+    if(hit.length>=need)out.push({r:r,hit:hit,miss:miss,score:hit.length*10+hit.length/r.k.length});
+  });
+  out.sort((a,b)=>b.score-a.score);
+  return out.slice(0,6);
+}
+function renderRecipes(box,list,label){
+  const m=recipeMatch(list);
+  if(!list.length)return;
+  box.append(h("h3",{style:"margin-top:18px",text:label+" の特売でできるレシピ"}));
+  if(!m.length){box.append(h("div",{class:"empty"},"特売の品名に合うレシピが見つかりませんでした。"));return}
+  box.append(h("div",{class:"stack"},m.map(x=>h("div",{class:"card"},
+    h("h3",{style:"margin:0 0 6px",text:x.r.n}),
+    h("div",{class:"small"},"特売で使える: "+x.hit.map(y=>y.d.name+" "+y.d.price+"円").join(" / ")),
+    x.miss.length?h("div",{class:"small muted",style:"margin-top:2px"},"買い足し: "+x.miss.join("、")):null,
+    h("div",{class:"small",style:"margin-top:6px"},x.r.s)))));
+  box.append(h("p",{class:"small muted",text:"品名のことばから自動で選んだ目安です。調味料はご家庭にあるものを使ってください。"}));
+}
+
 function renderFlyer(){
   const t=today(),strip=$("fl-strip");clear(strip);
   for(let i=0;i<14;i++){
@@ -777,6 +876,7 @@ function renderFlyer(){
   dayBox.append(list.length
     ?h("div",{class:"card"},h("div",{class:"rows"},list.map(d=>dealRow(d,false,false))))
     :h("div",{class:"empty"},"この日の特売は登録されていません。"));
+  renderRecipes(dayBox,list,mdWd(selDay));
 
   const all=$("fl-all");clear(all);
   if(!S.deals.length){all.append(h("div",{class:"empty"},"まだ特売がありません。"));return}
@@ -1077,7 +1177,7 @@ $("bc-file").addEventListener("change",async()=>{
   }
   $("bc-file").value="";
   if(!code){
-    say("bc-status","バーコードを読み取れませんでした。バーコード全体が横いっぱいに写るよう、近づいて明るい場所で撮るか、下の数字を入力してください。"+(hint?"(商品名の候補: "+hint+")":""),true);
+    say("bc-status",(window.ZXing||"BarcodeDetector" in window?"":"【読み取りの部品を読み込めていません。ページを再読み込みしてください】")+"バーコードを読み取れませんでした。バーコード全体が横いっぱいに写るよう、近づいて明るい場所で撮るか、下の数字を入力してください。"+(hint?"(商品名の候補: "+hint+")":""),true);
     return;
   }
   $("bc-input").value=code;say("bc-status","");
@@ -1236,7 +1336,8 @@ function camBeep(){
   try{if(navigator.vibrate)navigator.vibrate(60)}catch(e){}
 }
 $("cam-start").addEventListener("click",async()=>{
-  if(!window.ZXing||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+  if(!window.ZXing){say("bc-status","読み取りの部品を読み込めていません。ページを再読み込みして、もう一度お試しください。",true);return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
     say("bc-status","この端末ではカメラ読み取りを使えません。写真か番号入力を使ってください。",true);return}
   camClose();camDone=false;
   try{const A=window.AudioContext||window.webkitAudioContext;camAudio=new A();if(camAudio.resume)camAudio.resume()}catch(e){camAudio=null}
