@@ -1089,7 +1089,15 @@ $("bc-file").addEventListener("change",async()=>{
 const CFG_KEY="kakei-note-cfg";
 const CFG={url:"",key:""};
 try{Object.assign(CFG,JSON.parse(localStorage.getItem(CFG_KEY)||"{}"))}catch(e){}
-async function callApi(path,opts){
+async function callApi(path,opts,tries){
+  tries=tries||0;
+  try{return await callApi1(path,opts)}
+  catch(e){
+    if(e&&e.code==="upstream_error"&&tries<3){await new Promise(r=>setTimeout(r,2500*(tries+1)));return callApi(path,opts,tries+1)}
+    throw e;
+  }
+}
+async function callApi1(path,opts){
   if(!CFG.url)throw {code:"no_url"};
   opts=opts||{};
   const headers={"Content-Type":"application/json"};
@@ -1253,7 +1261,7 @@ $("cam-stop").addEventListener("click",()=>{camClose();say("bc-status","")});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)camClose()});
 $("cfg-test").addEventListener("click",async()=>{
   if(!CFG.url){say("cfg-status","先にURLを入れて「保存」を押してください。",true);return}
-  say("cfg-status","テスト中です。10〜20秒かかることがあります…");
+  say("cfg-status","テスト中です。AIが混んでいると、自動でやり直すので30秒ほどかかることがあります…");
   try{
     const c=document.createElement("canvas");c.width=64;c.height=64;
     const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,64,64);
