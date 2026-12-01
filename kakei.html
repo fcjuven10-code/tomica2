@@ -305,6 +305,7 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
         <label for="fl-newstore">新しいお店の名前</label>
         <input id="fl-newstore" type="text" placeholder="例: C店" autocomplete="off">
       </div>
+      <a class="btn" id="fl-find" href="https://www.google.com/search?q=%E3%83%81%E3%83%A9%E3%82%B7" target="_blank" rel="noopener noreferrer" style="margin-top:10px;display:flex;align-items:center;justify-content:center;text-decoration:none">このお店のチラシを探す(外部サイト)</a>
       <label for="fl-file">チラシの写真(複数OK)</label>
       <input id="fl-file" type="file" accept="image/*" multiple>
       <div class="inline" style="margin-top:14px">
@@ -891,12 +892,17 @@ function renderFlyerResult(){
   const box=$("fl-result");clear(box);
   if(!flItems)return;
   if(!flItems.length){box.append(h("p",{class:"status"},"特売商品が見つかりませんでした。写真を撮り直すか、手入力で追加してください。"));return}
-  box.append(h("p",{class:"small muted",style:"margin:12px 0 4px"},"読み取り結果です。名前と価格は直せます。登録する商品にチェックしてください。"));
+  box.append(h("p",{class:"small muted",style:"margin:12px 0 4px"},"読み取り結果です。最初は全部チェックなしです。登録したい商品だけチェックしてください(名前と価格は直せます)。"));
+  const upd=()=>{const n=flItems.filter(i=>i.on).length;const b=$("fl-save");if(b){b.textContent=n?"チェックした"+n+"件を登録":"選んだ商品を登録";b.disabled=!n}};
+  const setAll=v=>{flItems.forEach((it,i)=>{it.on=v;const c=$("fr-c-"+i);if(c)c.checked=v});upd()};
+  box.append(h("div",{class:"inline",style:"margin-bottom:6px"},
+    h("button",{class:"btn sm",type:"button",text:"すべて選ぶ",onclick:()=>setAll(true)}),
+    h("button",{class:"btn sm",type:"button",text:"すべて外す",onclick:()=>setAll(false)})));
   const rows=h("div",{class:"rows"});
   flItems.forEach((it,i)=>{
     rows.append(h("div",{class:"row",style:"align-items:flex-start"},
       h("input",{type:"checkbox",id:"fr-c-"+i,checked:it.on,"aria-label":it.name+"を登録する",
-        onchange:ev=>{it.on=ev.target.checked}}),
+        onchange:ev=>{it.on=ev.target.checked;upd()}}),
       h("div",{class:"grow"},
         h("label",{for:"fr-n-"+i,class:"small",style:"margin:0 0 2px"},"商品名"),
         h("input",{id:"fr-n-"+i,type:"text",value:it.name,oninput:ev=>{it.name=ev.target.value}}),
@@ -908,8 +914,9 @@ function renderFlyerResult(){
   });
   box.append(rows);
   box.append(h("div",{class:"inline",style:"margin-top:14px"},
-    h("button",{class:"btn primary",style:"margin:0;flex:1",type:"button",text:"選んだ商品を登録",onclick:saveFlyerItems}),
+    h("button",{class:"btn primary",style:"margin:0;flex:1",type:"button",id:"fl-save",text:"選んだ商品を登録",onclick:saveFlyerItems}),
     h("button",{class:"btn",type:"button",text:"やめる",onclick:()=>{flItems=null;say("fl-status","");renderFlyerResult()}})));
+  upd();
 }
 function saveFlyerItems(){
   let store=$("fl-store").value;
@@ -1022,6 +1029,11 @@ function go(t){
 document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>go(b.dataset.tab)));
 
 /* ---------- forms ---------- */
+$("fl-find").addEventListener("click",()=>{
+  let nm=$("fl-store").value;
+  if(nm==="__new")nm=$("fl-newstore").value.trim();
+  $("fl-find").href="https://www.google.com/search?q="+encodeURIComponent((nm?nm+" ":"")+"チラシ 今週");
+});
 $("clear-sample").addEventListener("click",()=>mutate(()=>{
   S.products=S.products.filter(x=>!x.sample);S.prices=S.prices.filter(x=>!x.sample);
   S.deals=S.deals.filter(x=>!x.sample);S.expenses=S.expenses.filter(x=>!x.sample);S.stores=[];S.sample=false;
@@ -1258,7 +1270,7 @@ function ingestFlyer(data){
     const wds=Array.isArray(x&&x.weekdays)?x.weekdays.map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<=6):[];
     let start=cleanDate(x&&x.start)||pStart,end=cleanDate(x&&x.end)||pEnd;
     if(!wds.length&&!start&&!end){start=t;end=addDays(t,6)}
-    return {name:name,price:price,weekdays:wds,start:start,end:end,note:x&&typeof x.note==="string"?x.note.trim():"",on:true};
+    return {name:name,price:price,weekdays:wds,start:start,end:end,note:x&&typeof x.note==="string"?x.note.trim():"",on:false};
   }).filter(i=>i.name&&i.price>0).slice(0,40);
   if(data&&typeof data.store==="string"&&data.store){
     const m=S.stores.find(s=>data.store.indexOf(s)>=0||s.indexOf(data.store)>=0);
