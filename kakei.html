@@ -496,6 +496,16 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
       <p class="status" id="cfg-status" role="status"></p>
       <p class="small muted">チラシの写真読み取りとバーコードのネット検索に使います。この端末のブラウザにだけ保存されます。</p>
     </div>
+
+    <h2>家族と共有</h2>
+    <div class="card form">
+      <label class="chk" for="cfg-sync" style="display:flex;align-items:center;gap:10px;font-size:16px;color:var(--ink)">
+        <input type="checkbox" id="cfg-sync"><span>家族とデータを共有する</span>
+      </label>
+      <p class="small muted" style="margin-top:8px">同じURLと合言葉を入れた家族のスマホと、記録が自動で同じになります。上の「保存」を押すと有効になります。</p>
+      <button class="btn" type="button" id="cfg-syncnow" style="margin-top:10px;width:100%">今すぐ同期する</button>
+      <p class="status" id="cfg-syncstatus" role="status"></p>
+    </div>
   </section>
 </main>
 
@@ -663,9 +673,113 @@ function seed(){
 const hasSample=()=>[S.products,S.prices,S.deals,S.expenses].some(l=>l.some(x=>x.sample));
 
 /* ---------- saving: this device always, account storage when available ---------- */
-function setSync(){}
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function mutate(fn){fn();S.updatedAt=Date.now();persist();renderAll()}
+const SY={busy:false,again:false,t:null,ok:0,err:""};
+const syncOn=()=>!!(CFG.url&&CFG.key&&CFG.sync);
+function setSync(k){
+  const el=$("sync");if(!el)return;
+  if(!syncOn()){el.textContent="この端末に保存";return}
+  const hm=SY.ok?new Date(SY.ok).toTimeString().slice(0,5):"";
+  el.textContent=k==="busy"?"同期中…":k==="err"?"同期できません":"家族と共有中 "+hm;
+}
+function persist(){
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  if(syncOn()){clearTimeout(SY.t);SY.t=setTimeout(syncNow,2500)}
+}
+function realCount(st){return RK.reduce((n,k)=>n+(st[k]||[]).filter(r=>!r.sample).length,0)}
+function stripForSync(st){
+  const o=JSON.parse(JSON.stringify(st));
+  RK.forEach(k=>{o[k]=(o[k]||[]).filter(r=>!r.sample)});
+  o.sample=false;
+  return o;
+}
+async function syncNow(){
+  if(!syncOn())return {skipped:true};
+  if(SY.busy){SY.again=true;return {busy:true}}
+  SY.busy=true;SY.err="";setSync("busy");
+  let result={ok:true};
+  try{
+    const res=await callApi("/sync");
+    const remote=res&&res.data&&res.data.v?res.data:null;
+    if(remote){
+      const before=canonState(S);
+      if(S.sample){S=Object.assign({},remote,{sample:false})}
+      else{S=mergeStates(S,remote)}
+      normalize();stampAll(true);
+      try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+      if(canonState(S)!==before)renderAll();
+    }
+    if(realCount(S)>0||remote){
+      const payload=stripForSync(S);
+      if(!remote||canonState(payload)!==canonState(remote)){
+        await callApi("/sync",{method:"POST",body:JSON.stringify({data:payload})});
+      }
+    }
+    SY.ok=Date.now();setSync("ok");
+  }catch(e){
+    SY.err=errCopy(e);result={ok:false,err:SY.err};setSync("err");
+  }
+  SY.busy=false;
+  if(SY.again){SY.again=false;setTimeout(syncNow,600)}
+  return result;
+}
+function startSync(){
+  setSync("ok");
+  if(syncOn())syncNow();
+  setInterval(()=>{if(!document.hidden&&syncOn())syncNow()},45000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&syncOn())syncNow()});
+}
+/* ---------- sync-ready bookkeeping (編集時刻・削除の記録) ---------- */
+const RK=["products","prices","deals","expenses"];
+const sigs=new Map();
+function allRecs(){const a=[];RK.forEach(k=>(S[k]||[]).forEach(r=>a.push(r)));return a}
+function sigOf(r){return JSON.stringify(r,(key,v)=>key==="u"?undefined:v)}
+function stampAll(reset){
+  if(reset)sigs.clear();
+  const now=Date.now();
+  allRecs().forEach(r=>{
+    const j=sigOf(r);
+    if(reset){sigs.set(r.id,j);return}
+    if(sigs.get(r.id)!==j){r.u=now;sigs.set(r.id,j)}
+  });
+}
+function mutate(fn){
+  const ids=allRecs().map(r=>r.id),b0=S.budget;
+  fn();
+  const now=Date.now(),after=new Set(allRecs().map(r=>r.id));
+  if(!S.del)S.del={};
+  ids.forEach(id=>{if(!after.has(id))S.del[id]=now});
+  if(S.budget!==b0)S.budgetAt=now;
+  stampAll(false);
+  S.updatedAt=now;persist();renderAll();
+}
+/* 2つの状態を1つにまとめる(家族で共有するときに使う) */
+function mergeStates(a,b){
+  const out=Object.assign({},a);
+  const del=Object.assign({},b.del||{});
+  Object.keys(a.del||{}).forEach(id=>{del[id]=Math.max(del[id]||0,a.del[id])});
+  RK.forEach(key=>{
+    const map=new Map();
+    [].concat(b[key]||[],a[key]||[]).forEach(r=>{
+      if(!r||!r.id)return;
+      if(del[r.id]&&del[r.id]>=(r.u||0))return;
+      const ex=map.get(r.id);
+      if(!ex||(r.u||0)>=(ex.u||0))map.set(r.id,r);
+    });
+    out[key]=[...map.values()];
+  });
+  out.stores=[].concat(a.stores||[],(b.stores||[]).filter(s=>!(a.stores||[]).includes(s)));
+  if((b.budgetAt||0)>(a.budgetAt||0)){out.budget=b.budget;out.budgetAt=b.budgetAt}
+  out.updatedAt=Math.max(a.updatedAt||0,b.updatedAt||0);
+  out.del=del;
+  out.sample=false;
+  return out;
+}
+/* 並び順に関係なく中身が同じか比べるための文字列 */
+function canonState(st){
+  const o={s:(st.stores||[]).slice().sort(),b:st.budget||0,d:Object.keys(st.del||{}).sort().map(id=>id+":"+st.del[id])};
+  RK.forEach(k=>{o[k]=(st[k]||[]).filter(r=>!r.sample).map(sigOf).sort()});
+  return JSON.stringify(o);
+}
 let toastT=null;
 function toast(msg){
   const t=$("toast");t.textContent=msg;t.hidden=false;
@@ -1293,7 +1407,7 @@ $("bc-file").addEventListener("change",async()=>{
 /* ---------- Claude (photo reading) ---------- */
 /*AIIMPL*/
 const CFG_KEY="kakei-note-cfg";
-const CFG={url:"",key:""};
+const CFG={url:"",key:"",sync:false};
 try{Object.assign(CFG,JSON.parse(localStorage.getItem(CFG_KEY)||"{}"))}catch(e){}
 async function callApi(path,opts,tries){
   tries=tries||0;
@@ -1348,6 +1462,8 @@ function errBase(e){
   if(c==="http_404")return "サーバーのアドレスが違うようです。設定のURLを確認してください。";
   if(c==="http_503"||c==="http_500"||c==="http_502"||c==="http_522")return "サーバーが処理の途中で止まりました。写真を1枚だけにして、もう一度試してください。";
   if(c==="no_url")return "先に右上の歯車マーク(設定)で、中継サーバーのURLを設定してください。";
+  if(c==="kv_not_configured")return "中継サーバーに保存場所(KV)がまだ設定されていません。Cloudflareで「KV」を作り、変数名「KV」で紐づけてください。";
+  if(c==="payload_too_large")return "データが大きすぎて共有できません。";
   if(c==="network")return "中継サーバーにつながりません。URLと通信状況を確認してください。";
   if(c==="unauthorized"||c==="http_401")return "合言葉が違います。設定を確認してください。";
   if(c==="cancelled")return "止めました。";
@@ -1418,11 +1534,24 @@ $("cfg-save").addEventListener("click",async()=>{
   let u=$("cfg-url").value.trim();
   if(u&&!/^https:\/\//.test(u)){say("cfg-status","URLは https:// で始めてください。",true);return}
   CFG.url=u.replace(/\/+$/,"");CFG.key=$("cfg-key").value;
+  CFG.sync=$("cfg-sync").checked;
+  if(CFG.sync&&(!CFG.url||!CFG.key)){CFG.sync=false;$("cfg-sync").checked=false;say("cfg-status","共有にはURLと合言葉の両方が必要です。",true);return}
   try{localStorage.setItem(CFG_KEY,JSON.stringify(CFG))}catch(e){}
   if(!CFG.url){say("cfg-status","保存しました(中継サーバーなし)。");return}
   say("cfg-status","つながるか確認しています…");
-  try{await callApi("/");say("cfg-status","保存しました。サーバーにつながりました。")}
+  try{await callApi("/");say("cfg-status","保存しました。サーバーにつながりました。"+(CFG.sync?"共有を始めます。":""))}
   catch(e){say("cfg-status","保存しましたが、つながりませんでした。"+errCopy(e),true)}
+  setSync("ok");
+  if(syncOn())syncNow();
+});
+$("cfg-sync").checked=!!CFG.sync;
+$("cfg-syncnow").addEventListener("click",async()=>{
+  if(!syncOn()){say("cfg-syncstatus","共有がオフです。上のチェックを入れて「保存」を押してください。",true);return}
+  say("cfg-syncstatus","同期しています…");
+  const r=await syncNow();
+  if(r&&r.ok)say("cfg-syncstatus","同期しました。("+new Date().toTimeString().slice(0,5)+")");
+  else if(r&&r.busy)say("cfg-syncstatus","同期中です。少し待ってからもう一度押してください。");
+  else say("cfg-syncstatus","同期できませんでした。"+((r&&r.err)||""),true);
 });
 let camReader=null,camAudio=null,camDone=false;
 function camClose(){
@@ -1483,7 +1612,9 @@ $("cfg-test").addEventListener("click",async()=>{
 
 /* ---------- start ---------- */
 normalize();
+stampAll(true);
 renderAll();
+startSync();
 </script>
 
 </body>
