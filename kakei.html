@@ -159,7 +159,7 @@ details.card[open]>summary{margin-bottom:12px}
 /* ledger */
 .monthbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 12px}
 .monthbar strong{font:700 18px var(--font-display)}
-.cat{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:10px;padding:5px 0;font-size:14px}
+.cat{display:grid;grid-template-columns:96px 1fr auto;align-items:center;gap:10px;padding:5px 0;font-size:14px}
 .cat .bar{height:8px;border-radius:999px;background:var(--surface2);overflow:hidden}
 .cat .bar i{display:block;height:100%;background:var(--accent);border-radius:999px}
 .dayhead{font-size:13px;font-weight:700;color:var(--muted);margin:16px 0 6px}
@@ -255,6 +255,23 @@ h3{font-size:17px}
 .recipe h3{display:flex;align-items:center;gap:8px}
 .recipe .need{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;margin:2px 6px 2px 0;background:var(--good-bg);color:var(--good)}
 .recipe .buy{display:inline-block;font-size:13px;border-radius:999px;padding:2px 10px;margin:2px 6px 2px 0;background:var(--surface2);color:var(--muted)}
+
+.btn.xs{min-height:30px;padding:3px 10px;font-size:12px;border-radius:9px}.acts{display:flex;flex-direction:column;gap:5px;align-items:stretch;flex:none}.acts .btn{white-space:nowrap}
+.searchbox{margin:8px 0}.searchbox input{width:100%;box-sizing:border-box}
+.sharebox{background:rgba(127,127,127,.08);border-radius:12px;padding:10px 12px;margin:10px 0}
+.sharebox label.chk{display:flex;gap:8px;align-items:center;margin:0;font-weight:600}
+.sharebox input[type=checkbox]{width:22px;height:22px;flex:none}
+.svgi{display:inline-block;width:var(--s,1.3em);height:var(--s,1.3em);vertical-align:-.3em;flex:none;line-height:0}.svgi svg{width:100%;height:100%;display:block}
+h1>.svgi,h2>.svgi,h3>.svgi{margin-right:8px;vertical-align:-.28em}.catn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.row .name{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.row .name .ico{margin:0 2px 0 0}.tag .svgi{margin-right:4px;vertical-align:-.25em}
+.searchbox input{padding-left:40px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='13' cy='13' r='8' fill='%23e6f2fb' stroke='%235aa7d6' stroke-width='3'/%3E%3Cpath d='M19 19l9 9' stroke='%235aa7d6' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat 11px center/20px}
+.ico{display:inline-block;margin-right:6px;font-size:1.15em;line-height:1;vertical-align:-1px}
+.empty-ico{font-size:0;line-height:1.1;margin-bottom:6px}
+.empty-t{font-weight:700;margin-bottom:2px}
+.empty{border:1.5px dashed var(--line)}
+.summary .empty{border:0}
+.top h1 span{display:inline-block;margin-right:4px}
+h2{font-size:19px}
 [hidden]{display:none!important}
 html,body{margin:0}
 .top-right{display:flex;align-items:center;gap:8px}
@@ -300,7 +317,7 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
 </script>
 
 <header class="top">
-  <h1>家計ノート</h1>
+  <h1><span data-i="receipt" data-s="32px"></span>家計ノート</h1>
   <span class="top-right"><span class="sync" id="sync">この端末に保存</span><button class="gear" type="button" id="gear" aria-label="設定" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></span>
 </header>
 
@@ -318,16 +335,16 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
       <div class="meter" id="h-meterwrap"><span id="h-meter"></span></div>
       <div class="sub" id="h-budget"></div>
     </div>
-    <h2>今日の特売</h2>
+    <h2><span data-i="tag"></span>今日の特売</h2>
     <div id="h-deals" class="stack"></div>
-    <h2>店ごとの最安</h2>
+    <h2><span data-i="trophy"></span>店ごとの最安</h2>
     <div id="h-best" class="stack"></div>
   </section>
 
   <!-- 価格比較 -->
   <section class="view" id="view-prices" hidden>
     <div class="head-row">
-      <h2>お店の値段を比べる</h2>
+      <h2><span data-i="scale"></span>お店の値段を比べる</h2>
       <button class="btn sm primary" type="button" id="pf-toggle">価格を記録</button>
     </div>
     <form class="card form" id="pf" hidden>
@@ -343,8 +360,12 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
         <label for="pf-newstore">新しいお店の名前</label>
         <input id="pf-newstore" type="text" placeholder="例: C店" autocomplete="off">
       </div>
-      <label for="pf-price">値段(円)</label>
-      <input id="pf-price" type="text" inputmode="numeric" placeholder="198" autocomplete="off">
+      <div class="row2">
+        <div><label for="pf-price">値段(円)</label>
+        <input id="pf-price" type="text" inputmode="numeric" placeholder="198" autocomplete="off"></div>
+        <div><label for="pf-tax">税</label>
+        <select id="pf-tax"><option value="in">税込</option><option value="ex8">税抜(8%)</option><option value="ex10">税抜(10%)</option></select></div>
+      </div>
       <div class="row2">
         <div>
           <label for="pf-qty">内容量(任意)</label>
@@ -362,13 +383,14 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
       <button class="btn primary" type="submit">記録する</button>
     </form>
     <p class="small muted" style="margin:6px 0 12px">内容量を入れると、100gや100mlあたりで比べます。</p>
+    <div class="searchbox"><input id="p-q" type="search" placeholder="商品名・お店で探す" autocomplete="off" aria-label="商品名・お店で探す"></div>
     <div id="p-tally"></div>
     <div id="p-list" class="stack" style="margin-top:12px"></div>
   </section>
 
   <!-- チラシ -->
   <section class="view" id="view-flyer" hidden>
-    <h2>チラシの写真から特売を登録</h2>
+    <h2><span data-i="camera"></span>チラシの写真から特売を登録</h2>
     <div class="card form">
       <label for="fl-store">お店</label>
       <select id="fl-store"></select>
@@ -394,7 +416,7 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
       <div id="fl-result"></div>
     </div>
 
-    <h2>安い日カレンダー</h2>
+    <h2><span data-i="calendar"></span>安い日カレンダー</h2>
     <div class="strip" id="fl-strip" role="group" aria-label="今日から2週間"></div>
     <div id="fl-day" class="stack"></div>
 
@@ -409,8 +431,12 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
         </div>
         <label for="fm-name">商品名</label>
         <input id="fm-name" type="text" placeholder="例: 卵 10個" autocomplete="off">
-        <label for="fm-price">特売価格(円)</label>
-        <input id="fm-price" type="text" inputmode="numeric" placeholder="158" autocomplete="off">
+        <div class="row2">
+          <div><label for="fm-price">特売価格(円)</label>
+          <input id="fm-price" type="text" inputmode="numeric" placeholder="158" autocomplete="off"></div>
+          <div><label for="fm-tax">税</label>
+          <select id="fm-tax"><option value="in">税込</option><option value="ex8">税抜(8%)</option><option value="ex10">税抜(10%)</option></select></div>
+        </div>
         <label id="fm-wd-label">曜日で決まっている場合</label>
         <div class="wd" role="group" aria-labelledby="fm-wd-label" id="fm-wd"></div>
         <div class="row2">
@@ -423,7 +449,8 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
       </form>
     </details>
 
-    <h2>登録済みの特売</h2>
+    <h2><span data-i="clip"></span>登録済みの特売</h2>
+    <div class="searchbox"><input id="fl-q" type="search" placeholder="商品名・お店・メモで探す" autocomplete="off" aria-label="商品名・お店・メモで探す"></div>
     <div id="fl-all" class="stack"></div>
   </section>
 
@@ -442,7 +469,7 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
       <input id="lg-budget" type="text" inputmode="numeric" placeholder="60000" autocomplete="off">
     </div>
     <div class="card" id="rc-card" style="margin-top:12px">
-      <h3 style="margin:0 0 6px">📷 レシートの写真から入力</h3>
+      <h3 style="margin:0 0 6px"><span data-i="camera"></span>レシートの写真から入力</h3>
       <p class="small muted" style="margin:0 0 10px">レシートを撮ると、日付・お店・合計・分類を自動で入れます。内容を確認してから記録します。</p>
       <input id="rc-file" type="file" accept="image/*">
       <button class="btn primary" type="button" id="rc-run" style="margin-top:10px">レシートを読み取る</button>
@@ -455,7 +482,7 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
       <form class="form" id="lg-form">
         <div class="row2">
           <div><label for="lg-date">日付</label><input id="lg-date" type="date"></div>
-          <div><label for="lg-amount">金額(円)</label><input id="lg-amount" type="text" inputmode="numeric" placeholder="1280" autocomplete="off"></div>
+          <div><label for="lg-amount">金額(円・税込)</label><input id="lg-amount" type="text" inputmode="numeric" placeholder="1280" autocomplete="off"></div>
         </div>
         <div class="row2">
           <div><label for="lg-cat">分類</label><select id="lg-cat"></select></div>
@@ -463,15 +490,29 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
         </div>
         <label for="lg-memo">メモ(任意)</label>
         <input id="lg-memo" type="text" placeholder="例: 週末のまとめ買い" autocomplete="off">
+        <div class="sharebox">
+          <label class="chk" for="lg-share"><input id="lg-share" type="checkbox">値段比較にも入れる</label>
+          <div id="lg-sharewrap" hidden>
+            <p class="small muted" style="margin:6px 0">この金額を、下の商品の「このお店の値段」として比較に登録します。</p>
+            <label for="lg-pname">商品名</label>
+            <input id="lg-pname" type="text" placeholder="例: 牛乳 1L" list="lg-plist" autocomplete="off">
+            <datalist id="lg-plist"></datalist>
+            <div class="row2">
+              <div><label for="lg-pqty">内容量(任意)</label><input id="lg-pqty" type="text" inputmode="decimal" placeholder="1000" autocomplete="off"></div>
+              <div><label for="lg-punit">単位</label><select id="lg-punit"><option value="">なし</option><option value="g">g</option><option value="ml">ml</option><option value="個">個</option><option value="枚">枚</option></select></div>
+            </div>
+          </div>
+        </div>
         <button class="btn primary" type="submit">記録する</button>
       </form>
     </details>
+    <div class="searchbox"><input id="lg-q" type="search" placeholder="メモ・お店・分類で探す(全期間)" autocomplete="off" aria-label="メモ・お店・分類で探す(全期間)"></div>
     <div id="lg-list"></div>
   </section>
 
   <!-- 商品 -->
   <section class="view" id="view-items" hidden>
-    <h2>バーコードで商品を呼び出す</h2>
+    <h2><span data-i="barcode"></span>バーコードで商品を呼び出す</h2>
     <div class="card form">
       <form id="bc-form">
         <label for="bc-input">バーコードの番号</label>
@@ -488,7 +529,8 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
       <div id="bc-found"></div>
     </div>
     <p class="small muted" style="margin-top:10px">右上の歯車マークの設定で中継サーバーを設定すると、初めてのバーコードでもネットから商品名を探します。設定がなければ、商品名を一度登録すると次から番号だけで呼び出せます。</p>
-    <h2>登録した商品</h2>
+    <h2><span data-i="bag"></span>登録した商品</h2>
+    <div class="searchbox"><input id="it-q" type="search" placeholder="商品名・バーコードで探す" autocomplete="off" aria-label="商品名・バーコードで探す"></div>
     <div id="it-list" class="stack"></div>
   </section>
 
@@ -558,14 +600,18 @@ function eanOk(c){
   d.reverse().forEach((x,i)=>{s+=x*(i%2===0?3:1)});
   return (10-(s%10))%10===chk;
 }
+const taxInc=e=>e&&e.tax==="ex"?Math.floor(e.price*(100+(e.rate||8))/100):(e?e.price:0);
+const parseTax=v=>v==="ex10"?{tax:"ex",rate:10}:v==="ex8"?{tax:"ex",rate:8}:{tax:"in"};
+const taxVal=e=>e&&e.tax==="ex"?(e.rate===10?"ex10":"ex8"):"in";
+const taxLabel=e=>e&&e.tax==="ex"?"税抜"+yen(e.price)+"("+(e.rate||8)+"%)":"税込";
 function unitPrice(e){
   if(!(e.qty>0)||!e.unit)return null;
-  return e.price/e.qty*((e.unit==="g"||e.unit==="ml")?100:1);
+  return taxInc(e)/e.qty*((e.unit==="g"||e.unit==="ml")?100:1);
 }
 function perLabel(u){return (u==="g"||u==="ml")?"100"+u:"1"+u}
 function compareSet(list){
   const allU=list.length>0&&list.every(e=>unitPrice(e)!=null&&e.unit===list[0].unit);
-  return {byUnit:allU,rows:list.map(e=>({e:e,m:allU?unitPrice(e):e.price})).sort((a,b)=>a.m-b.m)};
+  return {byUnit:allU,rows:list.map(e=>({e:e,m:allU?unitPrice(e):taxInc(e)})).sort((a,b)=>a.m-b.m)};
 }
 function daysBetween(a,b){return Math.round((parseYmd(b)-parseYmd(a))/86400000)}
 function relDate(ds,t){
@@ -582,7 +628,7 @@ function prevPrice(prices,e){
 function trendDelta(e,p){
   if(!p)return null;
   const useU=unitPrice(e)!=null&&unitPrice(p)!=null&&e.unit===p.unit;
-  return {d:useU?unitPrice(e)-unitPrice(p):e.price-p.price};
+  return {d:useU?unitPrice(e)-unitPrice(p):taxInc(e)-taxInc(p)};
 }
 function tallyOf(sets){
   const w={};let n=0;
@@ -833,14 +879,122 @@ function storeTag(n){
   return h("span",{class:"tag hue",style:"--h:"+(i>=0?(i*67+210)%360:hueOf(name)),text:name});
 }
 function catHue(c){const i=CATS.indexOf(c);return i>=0?[150,25,350,205,275,45][i]:hueOf(c)}
-function catTag(c){return h("span",{class:"tag hue",style:"--h:"+catHue(c),text:c})}
+function catTag(c){return h("span",{class:"tag hue",style:"--h:"+catHue(c)},svgIco(catIco(c),"20px"),c)}
+
+/* ---------- イラスト(SVG) ---------- */
+const rnd=c=>'<circle cx="16" cy="18" r="11" fill="'+c+'"/><path d="M10 9c3 1 4 0 6-2 2 2 3 3 6 2-2 2-4 3-6 3s-4-1-6-3z" fill="#4c9e45"/><ellipse cx="11" cy="15" rx="2" ry="3" fill="#fff" opacity=".35"/>';
+const pot=c=>'<ellipse cx="16" cy="17" rx="12" ry="9" fill="'+c+'" transform="rotate(-15 16 17)"/><circle cx="12" cy="15" r="1" fill="#0003"/><circle cx="19" cy="19" r="1" fill="#0003"/><circle cx="21" cy="14" r="1" fill="#0003"/>';
+const cup=(c,st)=>'<path d="M5 12h19v6a8 8 0 01-8 8h-3a8 8 0 01-8-8z" fill="#fff"/><path d="M24 14h2a3 3 0 010 7h-3" fill="none" stroke="#aab" stroke-width="2.2"/><ellipse cx="14.5" cy="12" rx="9.5" ry="2.2" fill="'+c+'"/>'+(st?'<path d="M10 8c-1-2 1-3 0-5M16 8c-1-2 1-3 0-5M21 8c-1-2 1-3 0-5" fill="none" stroke="#9aa" stroke-width="1.5" stroke-linecap="round"/>':'');
+const IL={
+meat:'<path d="M5 18c0-7 7-12 14-11 6 1 9 6 7 11s-8 8-14 7c-4-1-7-3-7-7z" fill="#e0525e"/><path d="M10 17c2-4 6-6 10-5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/><circle cx="21" cy="19" r="3" fill="#f6d6c8"/>',
+chicken:'<ellipse cx="13" cy="13" rx="9" ry="8" fill="#d98a3d" transform="rotate(-30 13 13)"/><rect x="17" y="18" width="4.4" height="10" rx="2.2" fill="#f4ead8" transform="rotate(-40 19 23)"/><circle cx="25" cy="25" r="2.3" fill="#f4ead8"/><circle cx="21.5" cy="28" r="2.3" fill="#f4ead8"/>',
+ham:'<rect x="4" y="9" width="24" height="14" rx="5" fill="#f0a3a3"/><path d="M8 14h16M8 18h12" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/>',
+fish:'<path d="M3 16c5-7 14-8 20-2l6-4v12l-6-4c-6 6-15 5-20-2z" fill="#5aa7d6"/><circle cx="9" cy="15" r="1.5" fill="#fff"/><path d="M14 11c2 3 2 7 0 10" stroke="#fff" stroke-width="1.5" fill="none" opacity=".6"/>',
+shrimp:'<path d="M8 8c9-3 18 2 17 11-1 5-5 7-9 6 5-1 7-5 5-9-2-4-8-5-13-3z" fill="#f08a5d"/><circle cx="9" cy="9" r="1.3" fill="#333"/><path d="M5 5l4 3M4 9l4 1" stroke="#f08a5d" stroke-width="1.5" fill="none"/>',
+sushi:'<rect x="4" y="16" width="24" height="9" rx="4" fill="#f6f1e4"/><path d="M3 15c4-6 22-6 26 0-6 3-20 3-26 0z" fill="#f2765f"/>',
+egg:'<path d="M16 3c6 0 10 9 10 15a10 10 0 01-20 0c0-6 4-15 10-15z" fill="#f6ecd2"/><ellipse cx="12" cy="12" rx="2" ry="3.5" fill="#fff" opacity=".7"/>',
+milk:'<path d="M9 12l4-7h10v7z" fill="#cfe3f5"/><rect x="8" y="12" width="16" height="16" rx="1.5" fill="#fff"/><rect x="8" y="16" width="16" height="7" fill="#5aa7d6"/><circle cx="16" cy="19.5" r="2" fill="#fff"/>',
+cheese:'<path d="M3 20L26 8v14a2 2 0 01-2 2H5a2 2 0 01-2-2z" fill="#f4c542"/><circle cx="12" cy="20" r="2" fill="#e0a92e"/><circle cx="19" cy="17" r="1.6" fill="#e0a92e"/><circle cx="21" cy="21" r="1.4" fill="#e0a92e"/>',
+butter:'<rect x="4" y="12" width="24" height="12" rx="2" fill="#f8e08e"/><path d="M4 16h24" stroke="#e8c85a" stroke-width="1.5"/>',
+tofu:'<path d="M6 12l10-5 10 5v10l-10 5-10-5z" fill="#fbf6e8"/><path d="M6 12l10 5 10-5M16 17v10" stroke="#d8cfb4" stroke-width="1.2" fill="none"/>',
+beans:'<ellipse cx="11" cy="18" rx="5" ry="7" fill="#a8743f" transform="rotate(-20 11 18)"/><ellipse cx="21" cy="14" rx="5" ry="7" fill="#c18a52" transform="rotate(25 21 14)"/>',
+bread:'<path d="M6 13a6 6 0 013-8h14a6 6 0 013 8v13a2 2 0 01-2 2H8a2 2 0 01-2-2z" fill="#e9b872"/><path d="M6 14h20" stroke="#c98f48" stroke-width="1.5"/>',
+rice:'<path d="M5 15h22c0 8-4 13-11 13S5 23 5 15z" fill="#e8553f"/><path d="M7 15c0-6 4-9 9-9s9 3 9 9z" fill="#fffdf6"/>',
+noodle:'<path d="M4 15h24c0 8-5 13-12 13S4 23 4 15z" fill="#3f7fc4"/><path d="M7 15c1-4 4-5 9-5s8 1 9 5z" fill="#f4d98a"/><path d="M20 3l-4 8M24 4l-5 7" stroke="#8a5a33" stroke-width="1.6" stroke-linecap="round"/>',
+leaf:'<circle cx="16" cy="17" r="11" fill="#8fcf6a"/><path d="M16 6c-3 5-3 11 0 22M10 9c-2 5-1 11 3 17M22 9c2 5 1 11-3 17" stroke="#5fa842" stroke-width="1.3" fill="none"/>',
+onion:'<path d="M16 3c1 4 1 5 0 6M16 7c8 3 11 9 9 14-2 5-6 7-9 7s-7-2-9-7c-2-5 1-11 9-14z" fill="#e8c6e0"/><path d="M16 9c-5 4-5 14 0 19M16 9c5 4 5 14 0 19" stroke="#c898bd" stroke-width="1.2" fill="none"/>',
+carrot:'<path d="M7 11c4-4 12-3 15 1 3 4 1 9-3 12L6 29 5 28z" fill="#f08a2c" transform="rotate(-8 16 18)"/><path d="M20 8l3-5M23 10l6-2M17 7l1-5" stroke="#5fb04a" stroke-width="2.2" stroke-linecap="round" fill="none"/>',
+potato:pot("#c99a5b"),sweet:pot("#b0567a"),
+daikon:'<path d="M16 12c5 0 7 5 6 10-1 4-3 6-6 8-3-2-5-4-6-8-1-5 1-10 6-10z" fill="#f6f6ee"/><path d="M13 12c-1-4-4-6-6-6M16 11V3M19 12c1-4 4-6 6-6" stroke="#5fb04a" stroke-width="2.4" stroke-linecap="round" fill="none"/>',
+tomato:rnd("#e8454f"),apple:rnd("#d93a3a"),orange:rnd("#f39a2c"),strawberry:rnd("#ef4a6a"),pumpkin:rnd("#f0922c"),peach:rnd("#f6a0a0"),avocado:rnd("#6a9a3a"),
+lemon:'<ellipse cx="16" cy="17" rx="13" ry="9" fill="#f6dc3f" transform="rotate(-20 16 17)"/><ellipse cx="11" cy="14" rx="2" ry="3" fill="#fff" opacity=".4"/>',
+eggplant:'<path d="M20 8c6 1 8 8 4 14-3 5-9 8-13 6-4-2-3-6 0-9 3-3 3-6 5-9 1-2 3-3 4-2z" fill="#7a4a9e"/><path d="M19 8c1-3 3-4 6-4-1 3-2 4-4 5z" fill="#4c9e45"/>',
+pepper:'<path d="M9 10c-2 8 0 16 4 17 4 1 7-2 8-8 1-6 0-9-4-9-3 0-6-1-8 0z" fill="#53b04a"/><path d="M18 10c0-4 2-6 5-7" stroke="#3f8a38" stroke-width="2.4" stroke-linecap="round" fill="none"/>',
+mushroom:'<path d="M3 17C3 9 9 4 16 4s13 5 13 13z" fill="#d9674f"/><circle cx="10" cy="11" r="2" fill="#fff" opacity=".85"/><circle cx="19" cy="9" r="2.2" fill="#fff" opacity=".85"/><circle cx="23" cy="14" r="1.6" fill="#fff" opacity=".85"/><path d="M11 17h10l-1 10a2 2 0 01-2 2h-4a2 2 0 01-2-2z" fill="#f4ead8"/>',
+cucumber:'<rect x="2" y="12" width="28" height="9" rx="4.5" fill="#4fae4f" transform="rotate(-25 16 16)"/><circle cx="10" cy="20" r=".9" fill="#a8e0a0"/><circle cx="16" cy="16" r=".9" fill="#a8e0a0"/><circle cx="22" cy="12" r=".9" fill="#a8e0a0"/>',
+broccoli:'<circle cx="10" cy="12" r="6" fill="#3f9e4a"/><circle cx="16" cy="9" r="7" fill="#4fb057"/><circle cx="22" cy="12" r="6" fill="#3f9e4a"/><path d="M13 16h6l1 12h-8z" fill="#8fcf6a"/>',
+corn:'<path d="M16 3c6 3 8 12 5 20-1 3-3 5-5 5s-4-2-5-5c-3-8-1-17 5-20z" fill="#f4d03f"/><path d="M16 3v25M11 10h10M10 16h12" stroke="#d6a91e" stroke-width="1" fill="none"/>',
+banana:'<path d="M5 6c-1 14 8 22 23 18-1 3-4 5-8 5C9 29 2 18 5 6z" fill="#f4d03f"/><path d="M5 6l3-2" stroke="#8a6a1e" stroke-width="2" stroke-linecap="round"/>',
+grape:'<circle cx="11" cy="14" r="4.5" fill="#8a4fb0"/><circle cx="21" cy="14" r="4.5" fill="#8a4fb0"/><circle cx="16" cy="19" r="4.5" fill="#9a5fc0"/><circle cx="12" cy="23" r="4" fill="#8a4fb0"/><circle cx="20" cy="24" r="4" fill="#8a4fb0"/><path d="M16 12c0-4 2-7 7-8" stroke="#4c9e45" stroke-width="2.4" stroke-linecap="round" fill="none"/>',
+melon:'<path d="M3 13a13 13 0 0026 0z" fill="#e8454f"/><path d="M3 13a13 13 0 0026 0" fill="none" stroke="#4c9e45" stroke-width="2.6"/><circle cx="11" cy="17" r="1" fill="#333"/><circle cx="16" cy="20" r="1" fill="#333"/><circle cx="21" cy="17" r="1" fill="#333"/>',
+tea:cup("#8fcf6a",true),coffee:cup("#6b4226",true),
+juice:'<rect x="8" y="9" width="16" height="19" rx="2" fill="#fff"/><rect x="8" y="14" width="16" height="9" fill="#f08a2c"/><path d="M17 9l4-6" stroke="#555" stroke-width="2" stroke-linecap="round"/>',
+beer:'<rect x="5" y="9" width="16" height="19" rx="2.5" fill="#f4c542"/><path d="M21 12h4a2 2 0 012 2v6a2 2 0 01-2 2h-4" fill="none" stroke="#999" stroke-width="2.4"/><path d="M5 9a4 4 0 014-4 4 4 0 018 0 4 4 0 014 4z" fill="#fff"/>',
+sake:'<path d="M13 3h6v6l3 4v13a2 2 0 01-2 2h-8a2 2 0 01-2-2V13l3-4z" fill="#cfe3f5"/><rect x="10" y="16" width="12" height="8" fill="#fff"/>',
+wine:'<path d="M9 3h14c1 9-2 13-7 13S8 12 9 3z" fill="#b8324f"/><path d="M16 16v10M10 28h12" stroke="#777" stroke-width="2.2" stroke-linecap="round" fill="none"/>',
+water:'<path d="M16 3c6 8 9 12 9 17a9 9 0 01-18 0c0-5 3-9 9-17z" fill="#5aa7d6"/><ellipse cx="12.5" cy="20" rx="1.8" ry="3" fill="#fff" opacity=".5"/>',
+soda:'<path d="M7 10h18l-2 18H9z" fill="#e8454f"/><path d="M17 8l3-6" stroke="#555" stroke-width="2" stroke-linecap="round"/><rect x="6" y="7" width="20" height="4" rx="2" fill="#fff"/>',
+icecream:'<path d="M9 15h14l-7 15z" fill="#e8b46a"/><circle cx="16" cy="11" r="7.5" fill="#f4a6c0"/>',
+choco:'<rect x="5" y="6" width="22" height="20" rx="2.5" fill="#7a4a2e"/><path d="M5 13h22M5 20h22M12 6v20M20 6v20" stroke="#5a3520" stroke-width="1.2" fill="none"/>',
+cookie:'<circle cx="16" cy="16" r="12" fill="#d9a05b"/><circle cx="11" cy="12" r="1.8" fill="#6b4226"/><circle cx="20" cy="11" r="1.8" fill="#6b4226"/><circle cx="14" cy="20" r="1.8" fill="#6b4226"/><circle cx="22" cy="19" r="1.8" fill="#6b4226"/>',
+snack:'<circle cx="11" cy="9" r="3.5" fill="#fbf1c8"/><circle cx="16" cy="7" r="3.5" fill="#fbf1c8"/><circle cx="21" cy="9" r="3.5" fill="#fbf1c8"/><path d="M8 11h16l-2 17H10z" fill="#e8454f"/><path d="M14 11l-1 17M18 11l1 17" stroke="#fff" stroke-width="2" opacity=".8"/>',
+candy:'<circle cx="16" cy="16" r="7" fill="#f06aa0"/><path d="M9 16L2 11v10zM23 16l7-5v10z" fill="#f9a9c8"/>',
+curry:'<ellipse cx="16" cy="22" rx="14" ry="6" fill="#fff"/><path d="M4 21c0-7 5-10 11-9 4 1 5 4 5 9z" fill="#fffdf6"/><path d="M14 13c6-3 14 1 14 8-3 2-9 3-13 1z" fill="#c9843a"/>',
+frozen:'<path d="M16 3v26M5 9l22 14M27 9L5 23" stroke="#5aa7d6" stroke-width="2.6" stroke-linecap="round" fill="none"/><circle cx="16" cy="16" r="3" fill="#cfe9f7"/>',
+shaker:'<path d="M9 12h14l1 14a2 2 0 01-2 2H10a2 2 0 01-2-2z" fill="#fff"/><path d="M10 12a6 6 0 0112 0z" fill="#8a8f98"/><rect x="9" y="17" width="14" height="6" fill="#e8454f"/>',
+oil:'<path d="M13 3h6v5l4 5v14a2 2 0 01-2 2H11a2 2 0 01-2-2V13l4-5z" fill="#d8c74a"/><rect x="11" y="17" width="10" height="7" fill="#fff"/>',
+soap:'<path d="M12 3h8v4h3l2 4v16a2 2 0 01-2 2H9a2 2 0 01-2-2V11l2-4h3z" fill="#5aa7d6"/><rect x="9" y="15" width="14" height="9" rx="1" fill="#fff"/><circle cx="16" cy="19.5" r="2.5" fill="#f4c542"/>',
+tissue:'<rect x="4" y="12" width="24" height="15" rx="2.5" fill="#8fcf6a"/><path d="M10 12c0-6 5-8 6-8s6 2 6 8z" fill="#fff"/>',
+brush:'<rect x="2" y="20" width="26" height="5" rx="2.5" fill="#5aa7d6" transform="rotate(-30 15 22)"/><rect x="19" y="3" width="9" height="7" rx="1.5" fill="#fff" transform="rotate(-30 23 6)"/>',
+battery:'<rect x="3" y="9" width="24" height="14" rx="3" fill="#4fae4f"/><rect x="27" y="13" width="3" height="6" rx="1" fill="#777"/><path d="M15 12l-3 5h4l-2 4" stroke="#fff" stroke-width="1.8" fill="none" stroke-linejoin="round"/>',
+cart:'<path d="M8 9h20l-3 11H11z" fill="#5aa7d6"/><path d="M3 4h4l4 17h14" fill="none" stroke="#3a6f94" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="26" r="2.6" fill="#555"/><circle cx="23" cy="26" r="2.6" fill="#555"/>',
+train:'<rect x="6" y="4" width="20" height="21" rx="5" fill="#4a90d9"/><rect x="9" y="8" width="14" height="8" rx="2" fill="#fff"/><circle cx="11.5" cy="20" r="1.8" fill="#fff"/><circle cx="20.5" cy="20" r="1.8" fill="#fff"/><path d="M10 25l-3 4M22 25l3 4" stroke="#555" stroke-width="2.2" stroke-linecap="round" fill="none"/>',
+game:'<rect x="3" y="9" width="26" height="15" rx="7" fill="#8a6fd6"/><path d="M10 13v7M6.5 16.5h7" stroke="#fff" stroke-width="2.2" fill="none"/><circle cx="21" cy="15" r="1.8" fill="#fff"/><circle cx="24.5" cy="18.5" r="1.8" fill="#fff"/>',
+box:'<path d="M4 11l12-6 12 6v13l-12 6-12-6z" fill="#d9a05b"/><path d="M4 11l12 6 12-6M16 17v13" stroke="#a97536" stroke-width="1.4" fill="none"/>',
+tag:'<path d="M4 4h12l12 12-12 12L4 16z" fill="#e8454f"/><circle cx="10" cy="10" r="2.5" fill="#fff"/>',
+trophy:'<path d="M9 4h14v8a7 7 0 01-14 0z" fill="#f4c542"/><path d="M9 7H4c0 5 2 7 5 7M23 7h5c0 5-2 7-5 7" stroke="#f4c542" stroke-width="2.2" fill="none"/><rect x="14" y="19" width="4" height="5" fill="#d9a92a"/><rect x="9" y="24" width="14" height="4" rx="1.5" fill="#d9a92a"/>',
+scale:'<path d="M16 5v21M9 26h14M5 10h22" stroke="#5a6572" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M5 10l-3 8a4 4 0 006 0zM27 10l-3 8a4 4 0 006 0z" fill="#5aa7d6"/>',
+search:'<circle cx="13" cy="13" r="8" fill="#e6f2fb" stroke="#5aa7d6" stroke-width="3"/><path d="M19 19l9 9" stroke="#5aa7d6" stroke-width="4" stroke-linecap="round" fill="none"/>',
+camera:'<rect x="3" y="9" width="26" height="18" rx="3.5" fill="#5a6572"/><path d="M11 9l2-4h6l2 4z" fill="#5a6572"/><circle cx="16" cy="18" r="6" fill="#fff"/><circle cx="16" cy="18" r="3.5" fill="#5aa7d6"/>',
+calendar:'<rect x="4" y="6" width="24" height="22" rx="3" fill="#fff"/><path d="M4 9a3 3 0 013-3h18a3 3 0 013 3v4H4z" fill="#e8454f"/><path d="M10 3v6M22 3v6" stroke="#555" stroke-width="2.4" stroke-linecap="round" fill="none"/><circle cx="11" cy="19" r="1.8" fill="#5aa7d6"/><circle cx="16" cy="19" r="1.8" fill="#5aa7d6"/><circle cx="21" cy="19" r="1.8" fill="#5aa7d6"/><circle cx="11" cy="24" r="1.8" fill="#5aa7d6"/><circle cx="16" cy="24" r="1.8" fill="#5aa7d6"/>',
+clip:'<rect x="6" y="5" width="20" height="24" rx="3" fill="#fff"/><rect x="11" y="3" width="10" height="5" rx="2" fill="#8a6fd6"/><path d="M10 14h12M10 19h12M10 24h8" stroke="#aab" stroke-width="2" stroke-linecap="round" fill="none"/>',
+receipt:'<path d="M7 3h18v26l-3-2-3 2-3-2-3 2-3-2-3 2z" fill="#fff"/><path d="M11 9h10M11 14h10M11 19h6" stroke="#5aa7d6" stroke-width="2" stroke-linecap="round" fill="none"/>',
+bag:'<path d="M5 11h22l-2 17H7z" fill="#e87aa5"/><path d="M11 14V9a5 5 0 0110 0v5" stroke="#b44a78" stroke-width="2.4" fill="none" stroke-linecap="round"/>',
+pan:'<circle cx="14" cy="17" r="11" fill="#6b7480"/><circle cx="14" cy="17" r="8.5" fill="#fff"/><circle cx="14" cy="17" r="4" fill="#f4c542"/><rect x="23" y="15" width="8" height="4" rx="2" fill="#6b7480"/>',
+barcode:'<rect x="3" y="5" width="26" height="22" rx="3" fill="#fff"/><path d="M8 9v14M11 9v14M15 9v14M18 9v14M22 9v14M25 9v14" stroke="#333" stroke-width="1.8" fill="none"/>'
+};
+function svgIco(k,size){
+  const s=document.createElement("span");s.className="svgi";s.setAttribute("aria-hidden","true");
+  if(size)s.style.setProperty("--s",size);
+  s.innerHTML='<svg viewBox="0 0 32 32" stroke="rgba(0,0,0,.22)" stroke-width="1" stroke-linejoin="round">'+(IL[k]||IL.cart)+'</svg>';
+  return s;
+}
+
+document.querySelectorAll("[data-i]").forEach(e=>e.replaceWith(svgIco(e.getAttribute("data-i"),e.getAttribute("data-s")||"28px")));
+/* ---------- 絵(アイコン) ---------- */
+const FOOD_ICONS=[["ひき肉","meat"],["鶏","chicken"],["チキン","chicken"],["豚","meat"],["牛肉","meat"],["肉","meat"],["ハム","ham"],["ベーコン","ham"],["ウインナー","ham"],["ソーセージ","ham"],
+ ["鮭","fish"],["さば","fish"],["サバ","fish"],["ぶり","fish"],["魚","fish"],["刺身","sushi"],["えび","shrimp"],["エビ","shrimp"],["ツナ","fish"],
+ ["卵","egg"],["たまご","egg"],["牛乳","milk"],["ヨーグルト","milk"],["チーズ","cheese"],["バター","butter"],["豆腐","tofu"],["納豆","beans"],
+ ["食パン","bread"],["パン","bread"],["米","rice"],["ごはん","rice"],["パスタ","noodle"],["スパゲ","noodle"],["うどん","noodle"],["そば","noodle"],["ラーメン","noodle"],["麺","noodle"],
+ ["キャベツ","leaf"],["レタス","leaf"],["白菜","leaf"],["ほうれん草","leaf"],["小松菜","leaf"],["玉ねぎ","onion"],["たまねぎ","onion"],["にんじん","carrot"],["人参","carrot"],
+ ["じゃがいも","potato"],["さつまいも","sweet"],["大根","daikon"],["ねぎ","daikon"],["もやし","daikon"],["トマト","tomato"],["なす","eggplant"],["ピーマン","pepper"],["きのこ","mushroom"],["しめじ","mushroom"],["えのき","mushroom"],
+ ["かぼちゃ","pumpkin"],["きゅうり","cucumber"],["ブロッコリー","broccoli"],["とうもろこし","corn"],["アボカド","avocado"],
+ ["りんご","apple"],["バナナ","banana"],["みかん","orange"],["いちご","strawberry"],["ぶどう","grape"],["レモン","lemon"],["スイカ","melon"],["もも","peach"],["果物","grape"],
+ ["お茶","tea"],["コーヒー","coffee"],["ジュース","juice"],["ビール","beer"],["酒","sake"],["ワイン","wine"],["水","water"],["炭酸","soda"],
+ ["アイス","icecream"],["チョコ","choco"],["クッキー","cookie"],["スナック","snack"],["お菓子","candy"],["カレー","curry"],["冷凍","frozen"],
+ ["醤油","shaker"],["味噌","shaker"],["砂糖","shaker"],["塩","shaker"],["油","oil"],["洗剤","soap"],["シャンプー","soap"],["ティッシュ","tissue"],["トイレ","tissue"],["歯","brush"],["電池","battery"]];
+function foodIcon(name){
+  const n=String(name||"").normalize("NFKC");
+  for(const p of FOOD_ICONS)if(n.indexOf(p[0])>=0)return p[1];
+  return "cart";
+}
+function ico(name){const e=svgIco(foodIcon(name),"34px");e.classList.add("ico");return e}
+const CAT_ICON={"食費":"rice","日用品":"soap","外食":"noodle","交通":"train","趣味":"game","その他":"box"};
+const catIco=c=>CAT_ICON[c]||"box";
+function emptyBox(icon,title,hint,btn,fn){
+  return h("div",{class:"empty"},
+    h("div",{class:"empty-ico","aria-hidden":"true"},svgIco(icon,"64px")),
+    h("div",{class:"empty-t",text:title}),
+    hint?h("div",{class:"small muted",text:hint}):null,
+    btn?h("button",{class:"btn sm",type:"button",style:"margin-top:10px",text:btn,onclick:fn}):null);
+}
 function dealRow(d,withDelete,showWhen){
   const ended=d.end&&d.end<today();
   return h("div",{class:"row"+(ended?" ended":"")},
     h("div",{class:"grow"},
-      h("div",{class:"name"},storeTag(d.store),d.name),
+      h("div",{class:"name"},ico(d.name),storeTag(d.store),d.name),
       h("div",{class:"meta"},showWhen?dealWhen(d):"",(showWhen&&d.note?" ・ ":""),d.note||"",ended?" ・ 終了":"")),
-    h("div",{class:"price num"},yen(d.price)),
+    h("div",{class:"price num"},yen(taxInc(d)),h("small",{text:taxLabel(d)})),
     withDelete?h("button",{class:"btn sm danger",type:"button","aria-label":d.name+"を削除",text:"削除",onclick:()=>mutate(()=>{S.deals=S.deals.filter(x=>x.id!==d.id)})}):null);
 }
 
@@ -886,7 +1040,7 @@ function renderHome(){
   }else{
     let next=null;
     for(let i=1;i<=14&&!next;i++){const ds=addDays(t,i),n=dealsOn(ds);if(n.length)next={ds:ds,n:n.length}}
-    box.append(h("div",{class:"empty"},"今日の特売はありません。"+(next?"次は "+mdWd(next.ds)+" に "+next.n+"件あります。":"「チラシ」タブで登録できます。")));
+    box.append(emptyBox("cart","今日の特売はありません",next?"次は "+mdWd(next.ds)+" に "+next.n+"件あります。":"チラシを登録すると、ここに出ます。",next?null:"チラシを登録する",()=>go("flyer")));
   }
 
   const best=$("h-best");clear(best);
@@ -900,12 +1054,12 @@ function renderHome(){
   });
   items.sort((a,b)=>b.rel-a.rel);
   if(!items.length){
-    best.append(h("div",{class:"empty"},"2軒以上の値段を記録すると、ここに安い店が出ます。"));
+    best.append(emptyBox("trophy","まだ比べられません","2軒以上のお店の値段を記録すると、安いお店が出ます。","値段を比べる",()=>go("prices")));
   }else{
     best.append(foldList("homeBest",items,4,shown=>h("div",{class:"card"},h("div",{class:"rows"},shown.map(it=>
       h("div",{class:"row best"},
         h("div",{class:"grow"},h("div",{class:"name",text:it.p.name}),h("div",{class:"meta"},h("span",{class:"tag best",text:it.lo.store}),it.diff>0?"高い店より "+(it.byUnit?perLabel(it.lo.unit)+"あたり ":"")+yen(it.diff)+" 安い":"同じ値段")),
-        h("div",{class:"price num"},yen(it.lo.price))))))));
+        h("div",{class:"price num"},yen(taxInc(it.lo)),h("small",{text:"税込"}))))))));
   }
 }
 
@@ -913,8 +1067,10 @@ function renderPrices(){
   const box=$("p-list");clear(box);
   const tbox=$("p-tally");clear(tbox);
   const t=today();
-  if(!S.products.length){box.append(h("div",{class:"empty"},"まだ商品がありません。「価格を記録」から追加してください。"));return}
-  const sets=S.products.map(p=>compareSet(latestByStore(p.id)));
+  if(!S.products.length){box.append(emptyBox("scale","まだ商品がありません","右上の「価格を記録」から、商品とお店ごとの値段を入れてみましょう。"));return}
+  const PRODS=S.products.filter(p=>qHit(SQ.p,[p.name,p.barcode||""].concat(S.prices.filter(x=>x.pid===p.id).map(x=>x.store))));
+  if(!PRODS.length){box.append(emptyBox("search","「"+SQ.p+"」は見つかりません","別の言葉で探してみてください。"));return}
+  const sets=PRODS.map(p=>compareSet(latestByStore(p.id)));
 
   const ty=tallyOf(sets);
   if(ty.n>0){
@@ -930,13 +1086,13 @@ function renderPrices(){
   }
 
   const cards=[];
-  S.products.forEach((p,pi)=>{
+  PRODS.forEach((p,pi)=>{
     const set=sets[pi];
     const rows=set.rows;
     const all=S.prices.filter(x=>x.pid===p.id);
     const hist=all.slice().sort((a,b)=>b.date.localeCompare(a.date));
     const card=h("article",{class:"card"},
-      h("div",{class:"head-row",style:"margin-bottom:10px"},h("h3",{text:p.name}),
+      h("div",{class:"head-row",style:"margin-bottom:10px"},h("h3",{},ico(p.name),p.name),
         h("button",{class:"btn sm quiet",type:"button","aria-label":p.name+"の価格を記録",text:"記録",onclick:()=>openPriceForm(p.id)})));
     if(!rows.length){
       card.append(h("div",{class:"small muted"},"まだ値段がありません。"));
@@ -966,9 +1122,9 @@ function renderPrices(){
         return h("div",{class:"cmp-row"+(isBest?" best":"")},
           h("div",{class:"top"},
             h("div",{class:"nm"},isBest?h("span",{class:"tag best",text:"最安"}):null,more,storeTag(e.store)),
-            h("div",{class:"val num"},yen(r.m),h("small",{text:set.byUnit?"/"+perLabel(e.unit):""}))),
+            h("div",{class:"val num"},yen(r.m),h("small",{text:(set.byUnit?"/"+perLabel(e.unit)+" ":"")+"税込"}))),
           h("div",{class:"track",role:"img","aria-label":e.store+" "+yen(r.m)},h("span",{class:"fill",style:"width:"+Math.max(4,r.m/max*100)+"%"})),
-          h("div",{class:"mt"},relDate(e.date,t)+"に確認"+(set.byUnit?" ・ 棚の値段 "+yen(e.price)+"("+e.qty+e.unit+")":""),trendEl?" ・ ":"",trendEl));
+          h("div",{class:"mt"},relDate(e.date,t)+"に確認"+(set.byUnit?" ・ 棚の値段 "+yen(e.price)+"("+e.qty+e.unit+")":"")+(e.tax==="ex"?" ・ "+taxLabel(e):""),trendEl?" ・ ":"",trendEl));
       })));
     }
     if(hist.length>0){
@@ -977,7 +1133,7 @@ function renderPrices(){
         h("div",{class:"rows",style:"margin-top:8px"},hist.map(e=>
           h("div",{class:"row"},
             h("div",{class:"grow small"},mdShort(e.date)+" ・ "+e.store+(e.qty>0&&e.unit?" ・ "+e.qty+e.unit:"")),
-            h("div",{class:"num"},yen(e.price)),
+            h("div",{class:"num"},yen(taxInc(e)),e.tax==="ex"?h("small",{class:"muted",text:" "+taxLabel(e)}):null),
             h("button",{class:"btn sm danger",type:"button","aria-label":"この記録を削除",text:"削除",onclick:()=>mutate(()=>{S.prices=S.prices.filter(x=>x.id!==e.id)})})))));
       if(openHist.has(p.id))det.open=true;
       det.addEventListener("toggle",()=>{if(det.open)openHist.add(p.id);else openHist.delete(p.id)});
@@ -985,7 +1141,7 @@ function renderPrices(){
     }
     cards.push(card);
   });
-  box.append(foldList("priceCards",cards,4,l=>h("div",{class:"stack"},l)));
+  box.append(foldList("priceCards",cards,SQ.p?999:4,l=>h("div",{class:"stack"},l)));
 }
 function openPriceForm(pid){
   go("prices");$("pf").hidden=false;
@@ -1069,10 +1225,10 @@ function renderRecipes(box,list,label){
   const m=recipeMatch(list);
   if(!list.length)return;
   box.append(h("h3",{style:"margin-top:18px",text:label+" の特売でできるレシピ"}));
-  if(!m.length){box.append(h("div",{class:"empty"},"特売の品名に合うレシピが見つかりませんでした。"));return}
+  if(!m.length){box.append(emptyBox("pan","合うレシピが見つかりませんでした","特売が増えると、おすすめが出ます。"));return}
   box.append(foldList("recipes",m,3,l=>h("div",{class:"stack"},l.map(x=>h("div",{class:"card recipe"},
-    h("h3",{style:"margin:0 0 8px",text:"🍳 "+x.r.n}),
-    h("div",{},x.hit.map(y=>h("span",{class:"need",text:"✔ "+y.g+" "+y.d.price+"円"})),x.miss.map(g=>h("span",{class:"buy",text:"買い足し: "+g}))),
+    h("h3",{style:"margin:0 0 8px"},svgIco("pan","28px"),x.r.n),
+    h("div",{},x.hit.map(y=>h("span",{class:"need",text:"✔ "+y.g+" "+taxInc(y.d)+"円"})),x.miss.map(g=>h("span",{class:"buy",text:"買い足し: "+g}))),
     h("div",{class:"small",style:"margin-top:8px"},x.r.s))))));
   box.append(h("p",{class:"small muted",text:"品名のことばから自動で選んだ目安です。調味料はご家庭にあるものを使ってください。"}));
 }
@@ -1093,16 +1249,18 @@ function renderFlyer(){
   dayBox.append(h("h3",{style:"margin-top:4px",text:mdWd(selDay)+" の特売"}));
   dayBox.append(list.length
     ?foldList("dayDeals",list,5,l=>h("div",{class:"card"},h("div",{class:"rows"},l.map(d=>dealRow(d,false,false)))))
-    :h("div",{class:"empty"},"この日の特売は登録されていません。"));
+    :emptyBox("calendar","この日の特売は登録されていません","上のチラシの写真から取り込めます。"));
   renderRecipes(dayBox,list,mdWd(selDay));
 
   const all=$("fl-all");clear(all);
-  if(!S.deals.length){all.append(h("div",{class:"empty"},"まだ特売がありません。"));return}
-  const sorted=S.deals.slice().sort((a,b)=>{
+  if(!S.deals.length){all.append(emptyBox("clip","まだ特売がありません","チラシの写真を読み取ると、ここに並びます。"));return}
+  const found=S.deals.filter(d=>qHit(SQ.fl,[d.name,d.store||"",d.note||""]));
+  if(!found.length){all.append(emptyBox("search","「"+SQ.fl+"」は見つかりません","別の言葉で探してみてください。"));return}
+  const sorted=found.sort((a,b)=>{
     const ea=a.end&&a.end<t?1:0,eb=b.end&&b.end<t?1:0;
     return ea-eb||(a.store||"").localeCompare(b.store||"","ja")||a.name.localeCompare(b.name,"ja");
   });
-  all.append(foldList("allDeals",sorted,5,l=>h("div",{class:"card"},h("div",{class:"rows"},l.map(d=>dealRow(d,true,true))))));
+  all.append(foldList("allDeals",sorted,SQ.fl?999:5,l=>h("div",{class:"card"},h("div",{class:"rows"},l.map(d=>dealRow(d,true,true))))));
 }
 
 function renderFlyerResult(){
@@ -1126,7 +1284,9 @@ function renderFlyerResult(){
         h("div",{class:"row2",style:"margin-top:6px"},
           h("div",{},h("label",{for:"fr-p-"+i,class:"small",style:"margin:0 0 2px"},"価格(円)"),
             h("input",{id:"fr-p-"+i,type:"text",inputmode:"numeric",value:String(it.price),oninput:ev=>{it.price=num(ev.target.value)}})),
-          h("div",{class:"small muted",style:"align-self:end;padding-bottom:10px"},dealWhen(it)+(it.note?" ・ "+it.note:"")))
+          h("div",{},h("label",{for:"fr-t-"+i,class:"small",style:"margin:0 0 2px"},"税"),
+            h("select",{id:"fr-t-"+i,onchange:ev=>{it.taxv=ev.target.value}},opt("in","税込",it.taxv==="in"),opt("ex8","税抜(8%)",it.taxv==="ex8"),opt("ex10","税抜(10%)",it.taxv==="ex10")))),
+        h("div",{class:"small muted",style:"margin-top:4px"},dealWhen(it)+(it.note?" ・ "+it.note:""))
       )));
   });
   box.append(rows);
@@ -1145,7 +1305,7 @@ function saveFlyerItems(){
   }
   mutate(()=>{
     if(!S.stores.includes(store))S.stores.push(store);
-    chosen.forEach(i=>S.deals.push({id:uid(),store:store,name:i.name.trim(),price:Math.round(i.price),weekdays:i.weekdays,start:i.start,end:i.end,note:i.note||""}));
+    chosen.forEach(i=>S.deals.push(Object.assign({id:uid(),store:store,name:i.name.trim(),price:Math.round(i.price),weekdays:i.weekdays,start:i.start,end:i.end,note:i.note||""},parseTax(i.taxv))));
   });
   flItems=null;renderFlyerResult();
   $("fl-store").value=store;flStore=store;$("fl-newstore").value="";$("fl-newstorewrap").hidden=true;
@@ -1153,6 +1313,36 @@ function saveFlyerItems(){
   toast(chosen.length+"件の特売を登録しました");
 }
 
+let shareFor="";
+function shareForm(e){
+  const f=h("form",{class:"sharebox form"});
+  const nm=h("input",{id:"sx-name",type:"text",value:e.memo||"",placeholder:"例: 牛乳 1L",list:"sx-list",autocomplete:"off"});
+  const dl=h("datalist",{id:"sx-list"},S.products.map(p=>h("option",{value:p.name})));
+  const st=h("select",{id:"sx-store"},S.stores.map(s=>opt(s,s,s===e.store)));
+  const qty=h("input",{id:"sx-qty",type:"text",inputmode:"decimal",placeholder:"1000",autocomplete:"off"});
+  const un=h("select",{id:"sx-unit"},opt("","なし",true),opt("g","g",false),opt("ml","ml",false),opt("個","個",false),opt("枚","枚",false));
+  f.append(
+    h("p",{class:"small muted",style:"margin:0 0 6px"},yen(e.amount)+" を、このお店の値段として比較に登録します。"),
+    h("label",{for:"sx-name"},"商品名"),nm,dl,
+    h("label",{for:"sx-store"},"お店"),st,
+    h("div",{class:"row2"},h("div",{},h("label",{for:"sx-qty"},"内容量(任意)"),qty),h("div",{},h("label",{for:"sx-unit"},"単位"),un)),
+    h("button",{class:"btn primary",type:"submit",style:"margin-top:8px",text:"比較に入れる"}));
+  f.addEventListener("submit",ev=>{
+    ev.preventDefault();
+    const pname=nm.value.trim(),store=st.value;
+    if(!pname){toast("商品名を入力してください");nm.focus();return}
+    if(!store){toast("お店を選んでください");return}
+    const q=num(qty.value),u=un.value;
+    mutate(()=>{
+      let p=S.products.find(x=>x.name===pname);
+      if(!p){p={id:uid(),name:pname,barcode:""};S.products.push(p)}
+      S.prices.push({id:uid(),pid:p.id,store:store,price:e.amount,qty:q>0&&u?q:0,unit:q>0&&u?u:"",date:e.date,tax:"in"});
+      const x=S.expenses.find(y=>y.id===e.id);if(x)x.shared=true;
+    });
+    shareFor="";renderLedger();toast("値段比較に入れました");
+  });
+  return f;
+}
 function renderLedger(){
   const m=ledMonth;
   $("lg-month").textContent=m.slice(0,4)+"年"+(+m.slice(5))+"月";
@@ -1167,20 +1357,26 @@ function renderLedger(){
   const max=ent.length?ent[0][1]:1;
   if(!ent.length)cats.append(h("p",{class:"small muted"},"この月の支出はまだありません。"));
   ent.forEach(c=>cats.append(h("div",{class:"cat",style:"--h:"+catHue(c[0])},
-    h("span",{text:c[0]}),
+    h("span",{class:"catn"},svgIco(catIco(c[0]),"24px"),c[0]),
     h("div",{class:"bar",role:"img","aria-label":c[0]+" "+Math.round(c[1]/total*100)+"%"},h("i",{style:"width:"+(c[1]/max*100)+"%"})),
     h("span",{class:"num",text:yen(c[1])}))));
   const box=$("lg-list");clear(box);
-  const days=[...new Set(list.map(e=>e.date))].sort().reverse();
-  box.append(foldList("ledDays",days,4,shownDays=>{const frag=h("div",{});
+  const LL=SQ.lg?S.expenses.filter(e=>qHit(SQ.lg,[e.memo||"",e.store||"",e.cat||""])):list;
+  if(SQ.lg&&!LL.length){box.append(emptyBox("search","「"+SQ.lg+"」は見つかりません","別の言葉で探してみてください。"));return}
+  const days=[...new Set(LL.map(e=>e.date))].sort().reverse();
+  box.append(foldList("ledDays",days,SQ.lg?999:4,shownDays=>{const frag=h("div",{});
   shownDays.forEach(ds=>{
     frag.append(h("div",{class:"dayhead",text:mdWd(ds)}));
     frag.append(h("div",{class:"card"},h("div",{class:"rows"},
-      list.filter(e=>e.date===ds).map(e=>h("div",{class:"row"},
+      LL.filter(e=>e.date===ds).flatMap(e=>[h("div",{class:"row"},
         h("div",{class:"grow"},h("div",{class:"name"},catTag(e.cat),e.memo||e.store||"支出"),
-          h("div",{class:"meta",text:e.memo&&e.store?e.store:""})),
+          h("div",{class:"meta",text:e.memo&&e.store?e.store:""}),
+          e.shared?h("div",{class:"small",style:"color:var(--good);font-weight:700;margin-top:4px",text:"✔ 比較に入れ済み"}):null),
         h("div",{class:"price num"},yen(e.amount)),
-        h("button",{class:"btn sm danger",type:"button","aria-label":"この支出を削除",text:"削除",onclick:()=>mutate(()=>{S.expenses=S.expenses.filter(x=>x.id!==e.id)})}))))));
+        h("div",{class:"acts"},
+          e.shared?null:h("button",{class:"btn xs",type:"button","aria-label":"値段比較に入れる",text:shareFor===e.id?"とじる":"比較に入れる",onclick:()=>{shareFor=shareFor===e.id?"":e.id;renderLedger()}}),
+          h("button",{class:"btn xs danger",type:"button","aria-label":"この支出を削除",text:"削除",onclick:()=>mutate(()=>{S.expenses=S.expenses.filter(x=>x.id!==e.id)})}))),
+        shareFor===e.id&&!e.shared?shareForm(e):null].filter(Boolean)))));
   });
   return frag;}));
 }
@@ -1188,14 +1384,16 @@ function renderLedger(){
 let foundCode="";
 function renderItems(){
   const box=$("it-list");clear(box);
-  if(!S.products.length){box.append(h("div",{class:"empty"},"登録した商品がここに並びます。"));return}
-  box.append(foldList("itemsList",S.products,6,shownP=>h("div",{class:"card"},h("div",{class:"rows"},shownP.map(p=>{
+  if(!S.products.length){box.append(emptyBox("bag","まだ商品がありません","バーコードを読み取るか、番号を入れて登録しましょう。"));return}
+  const IT=S.products.filter(p=>qHit(SQ.it,[p.name,p.barcode||""]));
+  if(!IT.length){box.append(emptyBox("search","「"+SQ.it+"」は見つかりません","別の言葉で探してみてください。"));return}
+  box.append(foldList("itemsList",IT,SQ.it?999:6,shownP=>h("div",{class:"card"},h("div",{class:"rows"},shownP.map(p=>{
     const n=S.prices.filter(x=>x.pid===p.id).length;
     return h("div",{class:"row"},
-      h("div",{class:"grow"},h("div",{class:"name",text:p.name}),
+      h("div",{class:"grow"},h("div",{class:"name"},ico(p.name),p.name),
         h("div",{class:"meta num"},(p.barcode?p.barcode:"バーコード未登録")+" ・ 値段 "+n+"件")),
-      h("button",{class:"btn sm",type:"button","aria-label":p.name+"の値段を記録",text:"値段",onclick:()=>openPriceForm(p.id)}),
-      h("button",{class:"btn sm danger",type:"button","aria-label":p.name+"を削除",text:"削除",onclick:()=>mutate(()=>{
+      h("button",{class:"btn xs",type:"button","aria-label":p.name+"を値段比較に入れる",text:"比較に入れる",onclick:()=>openPriceForm(p.id)}),
+      h("button",{class:"btn xs danger",type:"button","aria-label":p.name+"を削除",text:"削除",onclick:()=>mutate(()=>{
         S.products=S.products.filter(x=>x.id!==p.id);S.prices=S.prices.filter(x=>x.pid!==p.id);
       })}));
   })))));
@@ -1208,12 +1406,12 @@ function showFound(code,nameHint){
   if(p){
     const set=compareSet(latestByStore(p.id));
     box.append(h("div",{class:"found"},
-      h("h3",{text:p.name}),
+      h("h3",{},ico(p.name),p.name),
       warn,
       set.rows.length?h("div",{class:"rows",style:"margin-top:8px"},set.rows.map((r,i)=>
         h("div",{class:"row"+(i===0&&set.rows.length>1?" best":"")},
           h("div",{class:"grow"},h("div",{class:"name"},i===0&&set.rows.length>1?h("span",{class:"tag best",text:"最安"}):null,r.e.store),h("div",{class:"meta",text:mdShort(r.e.date)+"に確認"})),
-          h("div",{class:"price num"},yen(r.e.price))))):h("p",{class:"small muted",style:"margin-top:6px"},"まだ値段がありません。"),
+          h("div",{class:"price num"},yen(taxInc(r.e)),h("small",{text:"税込"}))))):h("p",{class:"small muted",style:"margin-top:6px"},"まだ値段がありません。"),
       h("button",{class:"btn primary",style:"width:100%;margin-top:14px",type:"button",text:"この商品の値段を記録",onclick:()=>openPriceForm(p.id)})));
   }else{
     box.append(h("div",{class:"found"},
@@ -1275,7 +1473,7 @@ $("pf").addEventListener("submit",ev=>{
   mutate(()=>{
     if(newStore&&!S.stores.includes(newStore))S.stores.push(newStore);
     if(pid==="__new"){const p={id:uid(),name:newName,barcode:""};S.products.push(p);pid=p.id}
-    S.prices.push({id:uid(),pid:pid,store:store,price:Math.round(price),qty:qty>0?qty:0,unit:qty>0?unit:"",date:date});
+    S.prices.push(Object.assign({id:uid(),pid:pid,store:store,price:Math.round(price),qty:qty>0?qty:0,unit:qty>0?unit:"",date:date},parseTax($("pf-tax").value)));
   });
   $("pf-price").value="";$("pf-qty").value="";$("pf-newname").value="";$("pf-newstore").value="";
   $("pf-product").value=pid;$("pf-store").value=store;
@@ -1302,7 +1500,7 @@ $("fm").addEventListener("submit",ev=>{
   if(start&&end&&end<start){toast("終了日が開始日より前です");return}
   let store=$("fm-store").value;
   if(store==="__new"){store=$("fm-newstore").value.trim();if(!store){toast("お店の名前を入力してください");$("fm-newstore").focus();return}}
-  mutate(()=>{if(!S.stores.includes(store))S.stores.push(store);S.deals.push({id:uid(),store:store,name:name,price:Math.round(price),weekdays:wds,start:start,end:end,note:$("fm-note").value.trim()})});
+  mutate(()=>{if(!S.stores.includes(store))S.stores.push(store);S.deals.push(Object.assign({id:uid(),store:store,name:name,price:Math.round(price),weekdays:wds,start:start,end:end,note:$("fm-note").value.trim()},parseTax($("fm-tax").value)))});
   $("fm-name").value="";$("fm-price").value="";$("fm-note").value="";$("fm-start").value="";$("fm-end").value="";
   wdBox.querySelectorAll("input").forEach(i=>{i.checked=false});
   $("fm-store").value=store;$("fm-newstore").value="";$("fm-newstorewrap").hidden=true;
@@ -1317,6 +1515,16 @@ $("lg-budget").addEventListener("change",()=>{
   const v=num($("lg-budget").value);
   mutate(()=>{S.budget=v>0?Math.round(v):0});
 });
+$("lg-share").addEventListener("change",()=>{
+  $("lg-sharewrap").hidden=!$("lg-share").checked;
+  const dl=$("lg-plist");clear(dl);S.products.forEach(p=>dl.append(h("option",{value:p.name})));
+});
+const SQ={p:"",fl:"",it:"",lg:""};
+const qn=s=>String(s||"").normalize("NFKC").toLowerCase().replace(/\s+/g," ").trim();
+const qHit=(q,arr)=>{const t=qn(q);if(!t)return true;const hay=qn(arr.join(" "));return t.split(" ").every(w=>hay.indexOf(w)>=0)};
+[["p-q","p",()=>renderPrices()],["fl-q","fl",()=>renderFlyer()],["it-q","it",()=>renderItems()],["lg-q","lg",()=>renderLedger()]].forEach(a=>{
+  $(a[0]).addEventListener("input",ev=>{SQ[a[1]]=ev.target.value;a[2]()});
+});
 $("lg-form").addEventListener("submit",ev=>{
   ev.preventDefault();
   const amount=num($("lg-amount").value);
@@ -1324,11 +1532,25 @@ $("lg-form").addEventListener("submit",ev=>{
   const date=$("lg-date").value||today();
   let store=$("lg-store").value;
   if(store==="__new"){store=$("lg-newstore").value.trim();if(!store){toast("お店の名前を入力してください");$("lg-newstore").focus();return}}
-  mutate(()=>{if(store&&!S.stores.includes(store))S.stores.push(store);S.expenses.push({id:uid(),date:date,store:store,cat:$("lg-cat").value,amount:Math.round(amount),memo:$("lg-memo").value.trim()})});
+  const share=$("lg-share").checked;
+  const pname=$("lg-pname").value.trim();
+  if(share){
+    if(!pname){toast("比較に入れる商品名を入力してください");$("lg-pname").focus();return}
+    if(!store){toast("比較にはお店の指定が必要です");return}
+  }
+  mutate(()=>{if(store&&!S.stores.includes(store))S.stores.push(store);
+    S.expenses.push({id:uid(),date:date,store:store,cat:$("lg-cat").value,amount:Math.round(amount),memo:$("lg-memo").value.trim()||(share?pname:""),shared:share||undefined});
+    if(share){
+      let p=S.products.find(x=>x.name===pname);
+      if(!p){p={id:uid(),name:pname,barcode:""};S.products.push(p)}
+      const q=num($("lg-pqty").value),u=$("lg-punit").value;
+      S.prices.push({id:uid(),pid:p.id,store:store,price:Math.round(amount),qty:q>0&&u?q:0,unit:q>0&&u?u:"",date:date,tax:"in"});
+    }
+  });
   ledMonth=date.slice(0,7);renderLedger();
-  $("lg-amount").value="";$("lg-memo").value="";
+  $("lg-amount").value="";$("lg-memo").value="";$("lg-pname").value="";$("lg-pqty").value="";$("lg-punit").value="";$("lg-share").checked=false;$("lg-sharewrap").hidden=true;
   $("lg-store").value=store;$("lg-newstore").value="";$("lg-newstorewrap").hidden=true;
-  toast("記録しました");
+  toast(share?"記録して、値段比較にも入れました":"記録しました");
 });
 
 /* ---------- barcode ---------- */
@@ -1641,7 +1863,8 @@ function ingestFlyer(data){
     const wds=Array.isArray(x&&x.weekdays)?x.weekdays.map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<=6):[];
     let start=cleanDate(x&&x.start)||pStart,end=cleanDate(x&&x.end)||pEnd;
     if(!wds.length&&!start&&!end){start=t;end=addDays(t,6)}
-    return {name:name,price:price,weekdays:wds,start:start,end:end,note:x&&typeof x.note==="string"?x.note.trim():"",on:false};
+    const taxv=String(x&&x.tax||"").toLowerCase()==="ex"?(Number(x.rate)===10?"ex10":"ex8"):"in";
+    return {name:name,price:price,taxv:taxv,weekdays:wds,start:start,end:end,note:x&&typeof x.note==="string"?x.note.trim():"",on:false};
   }).filter(i=>i.name&&i.price>0).slice(0,40);
   if(data&&typeof data.store==="string"&&data.store){
     const m=S.stores.find(s=>data.store.indexOf(s)>=0||s.indexOf(data.store)>=0);
