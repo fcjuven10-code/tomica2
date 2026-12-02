@@ -268,6 +268,8 @@ h3{font-size:17px}
 .slide.sm .knob{border-width:2px;font-size:15px}
 .btn.xs{min-height:30px;padding:3px 10px;font-size:12px;border-radius:9px}.acts{display:flex;flex-direction:column;gap:5px;align-items:stretch;flex:none}.acts .btn{white-space:nowrap}
 .cheap{font-weight:800;color:var(--good);background:var(--good-bg);border-radius:10px;padding:8px 12px}.cheap small{font-weight:600}
+.pen{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer;flex:none}.pen svg{width:16px;height:16px}.pen:active{background:rgba(127,127,127,.2)}
+.row.editing{flex-wrap:wrap}.row.editing>.editbox{flex:1 1 100%;margin:8px 0 0}
 .later{font-size:12px;font-weight:700;color:var(--warn);background:var(--warn-bg);border-radius:8px;padding:3px 8px;margin-top:5px;display:inline-block}.latergood{font-size:12px;font-weight:700;color:var(--good);margin-top:4px}
 .searchbox{margin:8px 0}.searchbox input{width:100%;box-sizing:border-box}
 .sharebox{background:rgba(127,127,127,.08);border-radius:12px;padding:10px 12px;margin:10px 0}
@@ -1046,18 +1048,101 @@ function pruneDeals(){
   mutate(()=>{S.deals=S.deals.filter(d=>!(d.end&&d.end<t&&!d.sample))});
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){pruneDeals();renderAll()}});
+
+/* ---------- 編集(鉛筆) ---------- */
+let editing=null;
+const PENSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zM20.7 7.04a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" fill="currentColor"/></svg>';
+function penBtn(kind,id,label){
+  const b=h("button",{class:"pen",type:"button","aria-label":(label||"")+"を編集",onclick:ev=>{
+    ev.stopPropagation();editing=(editing&&editing.id===id)?null:{k:kind,id:id};renderAll();
+  }});
+  b.innerHTML=PENSVG;return b;
+}
+const isEd=(kind,id)=>!!(editing&&editing.k===kind&&editing.id===id);
+function editForm(kind,id){
+  const arr={exp:"expenses",deal:"deals",prod:"products",price:"prices"}[kind];
+  const r=S[arr].find(x=>x.id===id);
+  if(!r)return null;
+  const f=h("form",{class:"sharebox form editbox"});
+  const R={};
+  const add=(key,label,el)=>{R[key]=el;f.append(h("label",{},label),el)};
+  const txt=(v,ph,mode)=>h("input",{type:"text",value:v==null?"":String(v),placeholder:ph||"",inputmode:mode||"",autocomplete:"off"});
+  const dt=v=>h("input",{type:"date",value:v||""});
+  const storeSel=(cur,blank)=>{
+    const list=(!cur||S.stores.includes(cur))?S.stores:S.stores.concat([cur]);
+    return h("select",{},(blank?[opt("","指定なし",!cur)]:[]).concat(list.map(s=>opt(s,s,s===cur))));
+  };
+  const taxSel=()=>{const v=taxVal(r);return h("select",{},opt("in","税込",v==="in"),opt("ex8","税抜(8%)",v==="ex8"),opt("ex10","税抜(10%)",v==="ex10"))};
+  if(kind==="exp"){
+    add("date","日付",dt(r.date));add("amount","金額(円・税込)",txt(r.amount,"",""));
+    add("store","お店",storeSel(r.store,true));
+    add("cat","分類",h("select",{},CATS.map(c=>opt(c,c,c===r.cat))));
+    add("memo","メモ",txt(r.memo||""));
+  }else if(kind==="deal"){
+    add("store","お店",storeSel(r.store,false));add("name","商品名",txt(r.name));
+    add("price","特売価格(円)",txt(r.price,"","numeric"));add("tax","税",taxSel());
+    add("start","開始日",dt(r.start));add("end","終了日",dt(r.end));add("note","条件",txt(r.note||""));
+  }else if(kind==="prod"){
+    add("name","商品名",txt(r.name));add("barcode","バーコード番号(任意)",txt(r.barcode||"","","numeric"));
+  }else{
+    add("store","お店",storeSel(r.store,false));add("price","値段(円)",txt(r.price,"","numeric"));add("tax","税",taxSel());
+    add("qty","内容量(任意)",txt(r.qty>0?r.qty:"","","decimal"));
+    add("unit","単位",h("select",{},opt("","なし",!r.unit),opt("g","g",r.unit==="g"),opt("ml","ml",r.unit==="ml"),opt("個","個",r.unit==="個"),opt("枚","枚",r.unit==="枚")));
+    add("date","日付",dt(r.date));
+  }
+  const bar=h("div",{class:"inline",style:"margin-top:12px;gap:8px"},
+    h("button",{class:"btn primary",type:"submit",style:"flex:1",text:"保存"}),
+    h("button",{class:"btn",type:"button",text:"やめる",onclick:()=>{editing=null;renderAll()}}));
+  f.append(bar);
+  f.addEventListener("submit",ev=>{
+    ev.preventDefault();
+    const v={};Object.keys(R).forEach(key=>{v[key]=R[key].value.trim?R[key].value.trim():R[key].value});
+    const bad=m=>{toast(m)};
+    let patch={};
+    if(kind==="exp"){
+      const a=Math.round(num(v.amount));
+      if(!(a>0))return bad("金額を入れてください");
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(v.date))return bad("日付を入れてください");
+      patch={date:v.date,amount:a,store:v.store,cat:v.cat,memo:v.memo};
+    }else if(kind==="deal"){
+      const p=Math.round(num(v.price));
+      if(!v.name)return bad("商品名を入れてください");
+      if(!(p>0))return bad("価格を入れてください");
+      if(v.start&&v.end&&v.end<v.start)return bad("終了日が開始日より前です");
+      patch=Object.assign({store:v.store,name:v.name,price:p,start:v.start||null,end:v.end||null,note:v.note},parseTax(v.tax));
+    }else if(kind==="prod"){
+      if(!v.name)return bad("商品名を入れてください");
+      const bc=v.barcode.replace(/\s/g,"");
+      if(bc&&!/^\d{8,13}$/.test(bc))return bad("バーコードは8〜13桁の数字です");
+      if(bc&&S.products.some(x=>x.id!==id&&x.barcode===bc))return bad("その番号は別の商品に使われています");
+      patch={name:v.name,barcode:bc};
+    }else{
+      const p=Math.round(num(v.price)),q=num(v.qty);
+      if(!(p>0))return bad("値段を入れてください");
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(v.date))return bad("日付を入れてください");
+      patch=Object.assign({store:v.store,price:p,qty:q>0&&v.unit?q:0,unit:q>0&&v.unit?v.unit:"",date:v.date},parseTax(v.tax));
+    }
+    mutate(()=>{
+      const cur=S[arr].find(x=>x.id===id);
+      if(cur){if(patch.tax==="in")delete cur.rate;Object.assign(cur,patch)}
+    });
+    editing=null;renderAll();toast("直しました");
+  });
+  return f;
+}
 function dealRow(d,withDelete,showWhen,ds){
   const ended=d.end&&d.end<today();
   const lt=!ended?laterDeal(d,ds||today()):null;
   const note=lt?(lt.kind==="cheaper"
     ?h("div",{class:"later"},"▼ "+lt.best.e.store+"が"+(lt.best.day===today()?"今日":mdWd(lt.best.day))+"にもっと安い "+yen(lt.best.p)+"(−"+yen(lt.best.diff)+")")
     :h("div",{class:"latergood"},"✔ 1週間でいちばん安い")):null;
-  return h("div",{class:"row"+(ended?" ended":"")},
+  return h("div",{class:"row"+(ended?" ended":"")+(isEd("deal",d.id)?" editing":"")},
     h("div",{class:"grow"},
-      h("div",{class:"name"},ico(d.name),storeTag(d.store),d.name),
+      h("div",{class:"name"},ico(d.name),storeTag(d.store),d.name,withDelete?penBtn("deal",d.id,d.name):null),
       h("div",{class:"meta"},showWhen?dealWhen(d):"",(showWhen&&d.note?" ・ ":""),d.note||"",ended?" ・ 終了":""),note),
     h("div",{class:"price num"},yen(taxInc(d)),h("small",{text:taxLabel(d)})),
-    withDelete?h("div",{class:"acts"},slideDel(d.name,()=>mutate(()=>{S.deals=S.deals.filter(x=>x.id!==d.id)}))):null);
+    withDelete?h("div",{class:"acts"},slideDel(d.name,()=>mutate(()=>{S.deals=S.deals.filter(x=>x.id!==d.id)}))):null,
+    isEd("deal",d.id)?editForm("deal",d.id):null);
 }
 
 /* ---------- rendering ---------- */
@@ -1193,11 +1278,12 @@ function renderPrices(){
       const det=h("details",{class:"hist",style:"margin-top:12px"},
         h("summary",{class:"small muted",style:"cursor:pointer;min-height:28px"},"記録のようす("+hist.length+"件)"),
         h("div",{class:"rows",style:"margin-top:8px"},hist.map(e=>
-          h("div",{class:"row"},
-            h("div",{class:"grow small"},mdShort(e.date)+" ・ "+e.store+(e.qty>0&&e.unit?" ・ "+e.qty+e.unit:"")),
+          h("div",{class:"row"+(isEd("price",e.id)?" editing":"")},
+            h("div",{class:"grow small"},mdShort(e.date)+" ・ "+e.store+(e.qty>0&&e.unit?" ・ "+e.qty+e.unit:""),penBtn("price",e.id,"この記録")),
             h("div",{class:"num"},yen(taxInc(e)),e.tax==="ex"?h("small",{class:"muted",text:" "+taxLabel(e)}):null),
-            slideDel("この記録",()=>mutate(()=>{S.prices=S.prices.filter(x=>x.id!==e.id)}))))));
-      if(openHist.has(p.id))det.open=true;
+            slideDel("この記録",()=>mutate(()=>{S.prices=S.prices.filter(x=>x.id!==e.id)})),
+            isEd("price",e.id)?editForm("price",e.id):null))));
+      if(openHist.has(p.id)||(editing&&editing.k==="price"&&hist.some(x=>x.id===editing.id)))det.open=true;
       det.addEventListener("toggle",()=>{if(det.open)openHist.add(p.id);else openHist.delete(p.id)});
       card.append(det);
     }
@@ -1428,14 +1514,15 @@ function renderLedger(){
   shownDays.forEach(ds=>{
     frag.append(h("div",{class:"dayhead",text:mdWd(ds)}));
     frag.append(h("div",{class:"card"},h("div",{class:"rows"},
-      LL.filter(e=>e.date===ds).flatMap(e=>[h("div",{class:"row"},
-        h("div",{class:"grow"},h("div",{class:"name"},catTag(e.cat),e.memo||e.store||"支出"),
+      LL.filter(e=>e.date===ds).flatMap(e=>[h("div",{class:"row"+(isEd("exp",e.id)?" editing":"")},
+        h("div",{class:"grow"},h("div",{class:"name"},catTag(e.cat),e.memo||e.store||"支出",penBtn("exp",e.id,e.memo||"この支出")),
           h("div",{class:"meta",text:e.memo&&e.store?e.store:""}),
           e.shared?h("div",{class:"small",style:"color:var(--good);font-weight:700;margin-top:4px",text:"✔ 比較に入れ済み"}):null),
         h("div",{class:"price num"},yen(e.amount)),
         h("div",{class:"acts"},
           e.shared?null:h("button",{class:"btn xs",type:"button","aria-label":"値段比較に入れる",text:shareFor===e.id?"とじる":"比較に入れる",onclick:()=>{shareFor=shareFor===e.id?"":e.id;renderLedger()}}),
-          slideDel("この支出",()=>mutate(()=>{S.expenses=S.expenses.filter(x=>x.id!==e.id)})))),
+          slideDel("この支出",()=>mutate(()=>{S.expenses=S.expenses.filter(x=>x.id!==e.id)}))),
+        isEd("exp",e.id)?editForm("exp",e.id):null),
         shareFor===e.id&&!e.shared?shareForm(e):null].filter(Boolean)))));
   });
   return frag;}));
@@ -1449,14 +1536,15 @@ function renderItems(){
   if(!IT.length){box.append(emptyBox("search","「"+SQ.it+"」は見つかりません","別の言葉で探してみてください。"));return}
   box.append(foldList("itemsList",IT,SQ.it?999:6,shownP=>h("div",{class:"card"},h("div",{class:"rows"},shownP.map(p=>{
     const n=S.prices.filter(x=>x.pid===p.id).length;
-    return h("div",{class:"row"},
-      h("div",{class:"grow"},h("div",{class:"name"},ico(p.name),p.name),
+    return h("div",{class:"row"+(isEd("prod",p.id)?" editing":"")},
+      h("div",{class:"grow"},h("div",{class:"name"},ico(p.name),p.name,penBtn("prod",p.id,p.name)),
         h("div",{class:"meta num"},(p.barcode?p.barcode:"バーコード未登録")+" ・ 値段 "+n+"件")),
       h("div",{class:"acts"},
         h("button",{class:"btn xs",type:"button","aria-label":p.name+"を値段比較に入れる",text:"比較に入れる",onclick:()=>openPriceForm(p.id)}),
         slideDel(p.name,()=>mutate(()=>{
           S.products=S.products.filter(x=>x.id!==p.id);S.prices=S.prices.filter(x=>x.pid!==p.id);
-        }))));
+        }))),
+      isEd("prod",p.id)?editForm("prod",p.id):null);
   })))));
 }
 function cheapNote(p,set){
@@ -1523,7 +1611,7 @@ function showFound(code,nameHint){
 
 /* ---------- navigation ---------- */
 function go(t){
-  tab=t;
+  tab=t;editing=null;
   ["home","prices","flyer","ledger","items","settings"].forEach(k=>{$("view-"+k).hidden=k!==t});
   $("gear").setAttribute("aria-pressed",t==="settings"?"true":"false");
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t?"true":"false"));
