@@ -256,6 +256,14 @@ h3{font-size:17px}
 .recipe .need{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;margin:2px 6px 2px 0;background:var(--good-bg);color:var(--good)}
 .recipe .buy{display:inline-block;font-size:13px;border-radius:999px;padding:2px 10px;margin:2px 6px 2px 0;background:var(--surface2);color:var(--muted)}
 
+.slide{--k:48px;position:relative;height:50px;box-sizing:border-box;border-radius:999px;margin:4px 0 12px;overflow:hidden;background:linear-gradient(90deg,rgba(217,58,58,.38) var(--p),rgba(217,58,58,.12) var(--p));border:1px solid rgba(217,58,58,.45);user-select:none;-webkit-user-select:none}
+.slide span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#d93a3a;pointer-events:none;padding-left:var(--k)}
+.slide .knob svg{width:58%;height:58%;display:block;pointer-events:none}
+.slide .knob{position:absolute;left:0;top:0;width:var(--k);height:var(--k);box-sizing:border-box;border-radius:50%;background:#d93a3a;border:3px solid #fff;color:#fff;font-size:20px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;box-shadow:0 1px 4px rgba(0,0,0,.35);transition:transform .18s}
+.slide.drag .knob{transition:none;cursor:grabbing}
+.slide.sm{--k:28px;height:30px;width:122px;margin:0}
+.slide.sm span{font-size:11px}
+.slide.sm .knob{border-width:2px;font-size:15px}
 .btn.xs{min-height:30px;padding:3px 10px;font-size:12px;border-radius:9px}.acts{display:flex;flex-direction:column;gap:5px;align-items:stretch;flex:none}.acts .btn{white-space:nowrap}
 .searchbox{margin:8px 0}.searchbox input{width:100%;box-sizing:border-box}
 .sharebox{background:rgba(127,127,127,.08);border-radius:12px;padding:10px 12px;margin:10px 0}
@@ -988,6 +996,25 @@ function emptyBox(icon,title,hint,btn,fn){
     hint?h("div",{class:"small muted",text:hint}):null,
     btn?h("button",{class:"btn sm",type:"button",style:"margin-top:10px",text:btn,onclick:fn}):null);
 }
+function slideKill(label,fn,small){
+  const w=h("div",{class:"slide"+(small?" sm":""),style:"--p:0px",role:"group","aria-label":label});
+  const sp=h("span",{text:label+(small?" ›":"  ›››")});
+  const kn=h("div",{class:"knob",role:"button",tabindex:"0","aria-label":label+"(右にドラッグして実行)"});
+  kn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  w.append(sp,kn);
+  let down=false,x0=0,x=0,done=false;
+  const max=()=>Math.max(1,w.clientWidth-kn.offsetWidth);
+  const put=v=>{x=Math.max(0,Math.min(max(),v));kn.style.transform="translateX("+x+"px)";w.style.setProperty("--p",(x+kn.offsetWidth)+"px")};
+  kn.addEventListener("pointerdown",ev=>{if(done)return;down=true;x0=ev.clientX-x;w.classList.add("drag");try{kn.setPointerCapture(ev.pointerId)}catch(e){}ev.preventDefault()});
+  kn.addEventListener("pointermove",ev=>{if(down)put(ev.clientX-x0)});
+  const up=()=>{
+    if(!down)return;down=false;w.classList.remove("drag");
+    if(x>=max()*0.94&&!done){done=true;put(max());fn()}else put(0);
+  };
+  kn.addEventListener("pointerup",up);kn.addEventListener("pointercancel",up);
+  return w;
+}
+const slideDel=(what,fn)=>slideKill("スライドで削除",fn,true);
 function dealRow(d,withDelete,showWhen){
   const ended=d.end&&d.end<today();
   return h("div",{class:"row"+(ended?" ended":"")},
@@ -995,7 +1022,7 @@ function dealRow(d,withDelete,showWhen){
       h("div",{class:"name"},ico(d.name),storeTag(d.store),d.name),
       h("div",{class:"meta"},showWhen?dealWhen(d):"",(showWhen&&d.note?" ・ ":""),d.note||"",ended?" ・ 終了":"")),
     h("div",{class:"price num"},yen(taxInc(d)),h("small",{text:taxLabel(d)})),
-    withDelete?h("button",{class:"btn sm danger",type:"button","aria-label":d.name+"を削除",text:"削除",onclick:()=>mutate(()=>{S.deals=S.deals.filter(x=>x.id!==d.id)})}):null);
+    withDelete?h("div",{class:"acts"},slideDel(d.name,()=>mutate(()=>{S.deals=S.deals.filter(x=>x.id!==d.id)}))):null);
 }
 
 /* ---------- rendering ---------- */
@@ -1134,7 +1161,7 @@ function renderPrices(){
           h("div",{class:"row"},
             h("div",{class:"grow small"},mdShort(e.date)+" ・ "+e.store+(e.qty>0&&e.unit?" ・ "+e.qty+e.unit:"")),
             h("div",{class:"num"},yen(taxInc(e)),e.tax==="ex"?h("small",{class:"muted",text:" "+taxLabel(e)}):null),
-            h("button",{class:"btn sm danger",type:"button","aria-label":"この記録を削除",text:"削除",onclick:()=>mutate(()=>{S.prices=S.prices.filter(x=>x.id!==e.id)})})))));
+            slideDel("この記録",()=>mutate(()=>{S.prices=S.prices.filter(x=>x.id!==e.id)}))))));
       if(openHist.has(p.id))det.open=true;
       det.addEventListener("toggle",()=>{if(det.open)openHist.add(p.id);else openHist.delete(p.id)});
       card.append(det);
@@ -1248,7 +1275,7 @@ function renderFlyer(){
   const list=dealsOn(selDay);
   dayBox.append(h("h3",{style:"margin-top:4px",text:mdWd(selDay)+" の特売"}));
   dayBox.append(list.length
-    ?foldList("dayDeals",list,5,l=>h("div",{class:"card"},h("div",{class:"rows"},l.map(d=>dealRow(d,false,false)))))
+    ?foldList("dayDeals",list,5,l=>h("div",{class:"card"},h("div",{class:"rows"},l.map(d=>dealRow(d,true,false)))))
     :emptyBox("calendar","この日の特売は登録されていません","上のチラシの写真から取り込めます。"));
   renderRecipes(dayBox,list,mdWd(selDay));
 
@@ -1375,7 +1402,7 @@ function renderLedger(){
         h("div",{class:"price num"},yen(e.amount)),
         h("div",{class:"acts"},
           e.shared?null:h("button",{class:"btn xs",type:"button","aria-label":"値段比較に入れる",text:shareFor===e.id?"とじる":"比較に入れる",onclick:()=>{shareFor=shareFor===e.id?"":e.id;renderLedger()}}),
-          h("button",{class:"btn xs danger",type:"button","aria-label":"この支出を削除",text:"削除",onclick:()=>mutate(()=>{S.expenses=S.expenses.filter(x=>x.id!==e.id)})}))),
+          slideDel("この支出",()=>mutate(()=>{S.expenses=S.expenses.filter(x=>x.id!==e.id)})))),
         shareFor===e.id&&!e.shared?shareForm(e):null].filter(Boolean)))));
   });
   return frag;}));
@@ -1392,10 +1419,11 @@ function renderItems(){
     return h("div",{class:"row"},
       h("div",{class:"grow"},h("div",{class:"name"},ico(p.name),p.name),
         h("div",{class:"meta num"},(p.barcode?p.barcode:"バーコード未登録")+" ・ 値段 "+n+"件")),
-      h("button",{class:"btn xs",type:"button","aria-label":p.name+"を値段比較に入れる",text:"比較に入れる",onclick:()=>openPriceForm(p.id)}),
-      h("button",{class:"btn xs danger",type:"button","aria-label":p.name+"を削除",text:"削除",onclick:()=>mutate(()=>{
-        S.products=S.products.filter(x=>x.id!==p.id);S.prices=S.prices.filter(x=>x.pid!==p.id);
-      })}));
+      h("div",{class:"acts"},
+        h("button",{class:"btn xs",type:"button","aria-label":p.name+"を値段比較に入れる",text:"比較に入れる",onclick:()=>openPriceForm(p.id)}),
+        slideDel(p.name,()=>mutate(()=>{
+          S.products=S.products.filter(x=>x.id!==p.id);S.prices=S.prices.filter(x=>x.pid!==p.id);
+        }))));
   })))));
 }
 function showFound(code,nameHint){
