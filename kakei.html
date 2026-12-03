@@ -2206,7 +2206,7 @@ async function lookupAndShow(code,hint){
       say("bc-status","ネットで見つかりました("+(r.source||"検索")+")。"+(reg?"":"名前を直して登録できます。"));
       if(reg)showFound(code,null,r);else showFound(code,r.name,r);
     }
-    else say("bc-status","ネットでは見つかりませんでした。商品名を入れて登録してください。");
+    else say("bc-status","ネットでは見つかりませんでした。商品名を入れて登録してください。"+(r&&r.debug?"(理由: "+r.debug+")":""));
   }catch(e){if(foundCode===code)say("bc-status",errCopy(e),true)}
 }
 $("bc-form").addEventListener("submit",ev=>{
