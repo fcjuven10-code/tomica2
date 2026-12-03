@@ -507,6 +507,13 @@ h2.fold-h:active{opacity:.7}
 #h-pace:empty{display:none}
 .addrow input{flex:1 1 100%!important}.addrow select{flex:1 1 0!important}
 #st-list+p{margin-top:14px}
+/* 曜日ボタンと日付欄のずれ直し */
+.wd label{padding:0!important;overflow:hidden}
+.wd input{position:absolute!important;inset:0;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;opacity:0}
+.wd label>span{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;pointer-events:none}
+.view input[type=date]{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;min-height:48px}
+.view div:has(>input[type=date]){min-width:0}
+.wd{gap:4px;flex-wrap:nowrap}.wd label{width:40px!important;height:40px!important;flex:none}
 [hidden]{display:none!important}
 html,body{margin:0}
 .top-right{display:flex;align-items:center;gap:8px}
