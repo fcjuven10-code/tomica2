@@ -793,23 +793,12 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
       <h2>設定</h2>
       <button class="btn sm" type="button" id="cfg-back">戻る</button>
     </div>
-    <div class="card form">
-      <label for="cfg-url">中継サーバーのURL</label>
-      <input id="cfg-url" type="url" inputmode="url" placeholder="https://kakei-proxy.あなた.workers.dev" autocomplete="off">
-      <label for="cfg-key">合言葉(サーバーに設定した場合)</label>
-      <input id="cfg-key" type="password" autocomplete="off">
-      <button class="btn primary" type="button" id="cfg-save">保存</button>
-      <button class="btn" type="button" id="cfg-test" style="margin-top:10px;width:100%">AIの接続テスト</button>
-      <p class="status" id="cfg-status" role="status"></p>
-      <p class="small muted">チラシの写真読み取りとバーコードのネット検索に使います。この端末のブラウザにだけ保存されます。</p>
-    </div>
-
     <h2>家族と共有</h2>
     <div class="card form">
       <label class="chk" for="cfg-sync" style="display:flex;align-items:center;gap:10px;font-size:16px;color:var(--ink)">
         <input type="checkbox" id="cfg-sync"><span>家族とデータを共有する</span>
       </label>
-      <p class="small muted" style="margin-top:8px">同じURLと合言葉を入れた家族のスマホと、記録が自動で同じになります。上の「保存」を押すと有効になります。</p>
+      <p class="small muted" style="margin-top:8px">同じURLと合言葉を入れた家族のスマホと、記録が自動で同じになります。一番下の「サーバー設定」で保存すると有効になります。</p>
       <button class="btn" type="button" id="cfg-syncnow" style="margin-top:10px;width:100%">今すぐ同期する</button>
       <p class="status" id="cfg-syncstatus" role="status"></p>
     </div>
@@ -836,6 +825,20 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
       <button class="btn" type="button" id="intro-open" style="margin-top:10px;width:100%">使い方を見る</button>
       <p class="small muted">ホーム画面に追加: Safariの共有ボタン → 「ホーム画面に追加」</p>
     </div>
+
+    <details class="card srv" id="srv-box" style="margin-top:22px">
+      <summary style="font-size:18px;font-weight:700;cursor:pointer;list-style:none;padding:2px 0">サーバー設定</summary>
+      <div class="form" style="margin-top:12px">
+      <label for="cfg-url">中継サーバーのURL</label>
+      <input id="cfg-url" type="url" inputmode="url" placeholder="https://kakei-proxy.あなた.workers.dev" autocomplete="off">
+      <label for="cfg-key">合言葉(サーバーに設定した場合)</label>
+      <input id="cfg-key" type="password" autocomplete="off">
+      <button class="btn primary" type="button" id="cfg-save">保存</button>
+      <button class="btn" type="button" id="cfg-test" style="margin-top:10px;width:100%">AIの接続テスト</button>
+      <p class="status" id="cfg-status" role="status"></p>
+      <p class="small muted">チラシの写真読み取りとバーコードのネット検索に使います。この端末のブラウザにだけ保存されます。</p>
+      </div>
+    </details>
   </section>
 </main>
 
