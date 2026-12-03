@@ -421,8 +421,8 @@ h2.fold-h:active{opacity:.7}
 .fold{margin-top:0}
 /* 画面切り替えのやわらかい動き */
 @media (prefers-reduced-motion:no-preference){
-  .view:not([hidden]){animation:vin .22s ease-out}
-  @keyframes vin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .view:not([hidden]){animation:vin .42s cubic-bezier(.16,1,.3,1) both}
+  @keyframes vin{from{opacity:0;transform:translateY(42px)}to{opacity:1;transform:none}}
 }
 /* iPhone風 スライド削除 */
 .slide{background:linear-gradient(90deg,rgba(255,59,48,.22) var(--p),rgba(120,120,128,.14) var(--p))!important;border:0!important;box-shadow:inset 0 0 0 .5px rgba(60,60,67,.12)}
@@ -524,11 +524,6 @@ h2.fold-h:active{opacity:.7}
   @keyframes chkpop{0%{transform:scale(.7)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
   @keyframes gone{to{opacity:0;transform:translateX(60px);max-height:0;padding-top:0;padding-bottom:0;margin:0}}
   @keyframes ovin{from{opacity:0}to{opacity:1}}
-  .view:not([hidden])>.card,.view:not([hidden])>.fold>.card,.view:not([hidden])>.head-row,.view:not([hidden])>.searchbox{animation:cin .38s cubic-bezier(.2,.8,.2,1) both}
-  .view:not([hidden])>:nth-child(2){animation-delay:.04s}.view:not([hidden])>:nth-child(3){animation-delay:.08s}
-  .view:not([hidden])>:nth-child(4){animation-delay:.12s}.view:not([hidden])>:nth-child(5){animation-delay:.16s}
-  .view:not([hidden])>:nth-child(n+6){animation-delay:.2s}
-  .fold:not([hidden]){animation:fin .26s cubic-bezier(.2,.8,.2,1)}
   details[open]>:not(summary){animation:fin .24s cubic-bezier(.2,.8,.2,1)}
   .toast:not([hidden]){animation:tpop .42s cubic-bezier(.2,.8,.2,1) both}
   .tabs button[aria-selected="true"] svg{animation:tabpop .38s cubic-bezier(.3,1.4,.5,1)}
