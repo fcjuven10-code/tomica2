@@ -1238,9 +1238,11 @@ function renderPrices(){
     const rows=set.rows;
     const all=S.prices.filter(x=>x.pid===p.id);
     const hist=all.slice().sort((a,b)=>b.date.localeCompare(a.date));
+    const inCmp=e=>rows.some(r=>r.e.id===e.id);
     const card=h("article",{class:"card"},
-      h("div",{class:"head-row",style:"margin-bottom:10px"},h("h3",{},ico(p.name),p.name),
+      h("div",{class:"head-row",style:"margin-bottom:10px"},h("h3",{},ico(p.name),p.name,penBtn("prod",p.id,p.name)),
         h("button",{class:"btn sm quiet",type:"button","aria-label":p.name+"の価格を記録",text:"記録",onclick:()=>openPriceForm(p.id)})));
+    if(isEd("prod",p.id))card.append(editForm("prod",p.id));
     if(!rows.length){
       card.append(h("div",{class:"small muted"},"まだ値段がありません。"));
     }else{
@@ -1268,22 +1270,23 @@ function renderPrices(){
         const more=!isBest&&rows.length>1&&r.m-best.m>=0.005?h("span",{class:"tag more",text:"+"+yen(r.m-best.m)}):null;
         return h("div",{class:"cmp-row"+(isBest?" best":"")},
           h("div",{class:"top"},
-            h("div",{class:"nm"},isBest?h("span",{class:"tag best",text:"最安"}):null,more,storeTag(e.store)),
+            h("div",{class:"nm"},isBest?h("span",{class:"tag best",text:"最安"}):null,more,storeTag(e.store),penBtn("price",e.id,e.store+"の値段")),
             h("div",{class:"val num"},yen(r.m),h("small",{text:(set.byUnit?"/"+perLabel(e.unit)+" ":"")+"税込"}))),
           h("div",{class:"track",role:"img","aria-label":e.store+" "+yen(r.m)},h("span",{class:"fill",style:"width:"+Math.max(4,r.m/max*100)+"%"})),
-          h("div",{class:"mt"},relDate(e.date,t)+"に確認"+(set.byUnit?" ・ 棚の値段 "+yen(e.price)+"("+e.qty+e.unit+")":"")+(e.tax==="ex"?" ・ "+taxLabel(e):""),trendEl?" ・ ":"",trendEl));
+          h("div",{class:"mt"},relDate(e.date,t)+"に確認"+(set.byUnit?" ・ 棚の値段 "+yen(e.price)+"("+e.qty+e.unit+")":"")+(e.tax==="ex"?" ・ "+taxLabel(e):""),trendEl?" ・ ":"",trendEl),
+          isEd("price",e.id)?editForm("price",e.id):null);
       })));
     }
     if(hist.length>0){
       const det=h("details",{class:"hist",style:"margin-top:12px"},
         h("summary",{class:"small muted",style:"cursor:pointer;min-height:28px"},"記録のようす("+hist.length+"件)"),
         h("div",{class:"rows",style:"margin-top:8px"},hist.map(e=>
-          h("div",{class:"row"+(isEd("price",e.id)?" editing":"")},
+          h("div",{class:"row"+(isEd("price",e.id)&&!inCmp(e)?" editing":"")},
             h("div",{class:"grow small"},mdShort(e.date)+" ・ "+e.store+(e.qty>0&&e.unit?" ・ "+e.qty+e.unit:""),penBtn("price",e.id,"この記録")),
             h("div",{class:"num"},yen(taxInc(e)),e.tax==="ex"?h("small",{class:"muted",text:" "+taxLabel(e)}):null),
             slideDel("この記録",()=>mutate(()=>{S.prices=S.prices.filter(x=>x.id!==e.id)})),
-            isEd("price",e.id)?editForm("price",e.id):null))));
-      if(openHist.has(p.id)||(editing&&editing.k==="price"&&hist.some(x=>x.id===editing.id)))det.open=true;
+            isEd("price",e.id)&&!inCmp(e)?editForm("price",e.id):null))));
+      if(openHist.has(p.id)||(editing&&editing.k==="price"&&hist.some(x=>x.id===editing.id&&!inCmp(x))))det.open=true;
       det.addEventListener("toggle",()=>{if(det.open)openHist.add(p.id);else openHist.delete(p.id)});
       card.append(det);
     }
