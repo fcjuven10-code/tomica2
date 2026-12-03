@@ -458,6 +458,15 @@ h2.fold-h:active{opacity:.7}
 .dsw-tr{cursor:default!important}.dsw-kn{cursor:grab;touch-action:none}
 .dsw-tr{background:linear-gradient(90deg,rgba(255,59,48,calc(var(--p,0)*.9)),rgba(255,59,48,calc(var(--p,0)*.9))),rgba(120,120,128,.32)}
 .dsw.on .dsw-tr{background:#ff3b30}
+/* 編集フォーム・削除・バーコード値段 */
+.editbox input,.editbox select{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;-webkit-appearance:none;appearance:none}
+.editbox input[type=date]{min-height:44px;line-height:1.2;text-align:left;inline-size:100%}
+.editbox input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0}
+.del-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(120,120,128,.25)}
+.bigprice{display:flex;align-items:baseline;gap:8px;margin-top:10px;flex-wrap:wrap}
+.bigprice b{font-size:16px}.bigprice .num{font-size:28px;font-weight:800;color:var(--good,#1f9d4c)}.bigprice small{color:var(--muted)}
+.editbox select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238e8e93' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:12px;padding-right:36px}
+.editbox .inline{align-items:center}.editbox .inline .btn{min-height:48px}
 [hidden]{display:none!important}
 html,body{margin:0}
 .top-right{display:flex;align-items:center;gap:8px}
@@ -1289,6 +1298,13 @@ function editForm(kind,id){
     h("button",{class:"btn primary",type:"submit",style:"flex:1",text:"保存"}),
     h("button",{class:"btn",type:"button",text:"やめる",onclick:()=>{editing=null;renderAll()}}));
   f.append(bar);
+  const delFn=()=>{editing=null;mutate(()=>{
+    if(kind==="exp")S.expenses=S.expenses.filter(x=>x.id!==id);
+    else if(kind==="deal")S.deals=S.deals.filter(x=>x.id!==id);
+    else if(kind==="prod"){S.products=S.products.filter(x=>x.id!==id);S.prices=S.prices.filter(x=>x.pid!==id)}
+    else S.prices=S.prices.filter(x=>x.id!==id);
+  })};
+  f.append(h("div",{class:"del-row"},h("span",{class:"small muted",text:"この記録を消す"}),slideDel("削除",delFn)));
   f.addEventListener("submit",ev=>{
     ev.preventDefault();
     const v={};Object.keys(R).forEach(key=>{v[key]=R[key].value.trim?R[key].value.trim():R[key].value});
@@ -1336,7 +1352,6 @@ function dealRow(d,withDelete,showWhen,ds){
       h("div",{class:"name"},ico(d.name),storeTag(d.store),d.name),
       h("div",{class:"meta"},showWhen?dealWhen(d):"",(showWhen&&d.note?" ・ ":""),d.note||"",ended?" ・ 終了":""),note),
     h("div",{class:"price num"},yen(taxInc(d)),h("small",{text:taxLabel(d)})),
-    withDelete?h("div",{class:"acts"},slideDel(d.name,()=>mutate(()=>{S.deals=S.deals.filter(x=>x.id!==d.id)}))):null,
     withDelete?penBtn("deal",d.id,d.name):null,
     isEd("deal",d.id)?editForm("deal",d.id):null);
 }
@@ -1443,7 +1458,7 @@ function renderPrices(){
     const card=h("details",{class:"card pcard"},
       h("summary",{class:"psum"},
         h("div",{class:"ptitle"},h("h3",{},ico(p.name),p.name),h("div",{class:"psub",text:sub})),
-        h("button",{class:"btn sm quiet",type:"button","aria-label":p.name+"の価格を記録",text:"記録",onclick:ev=>{ev.preventDefault();ev.stopPropagation();openPriceForm(p.id)}}),penBtn("prod",p.id,p.name)));
+        penBtn("prod",p.id,p.name)));
     if(openP.has(p.id)||SQ.p||(editing&&((editing.k==="prod"&&editing.id===p.id)||(editing.k==="price"&&all.some(x=>x.id===editing.id)))))card.open=true;
     card.addEventListener("toggle",()=>{if(card.open)openP.add(p.id);else openP.delete(p.id)});
     if(isEd("prod",p.id))card.append(editForm("prod",p.id));
@@ -1488,7 +1503,6 @@ function renderPrices(){
           h("div",{class:"row"+(isEd("price",e.id)&&!inCmp(e)?" editing":"")},
             h("div",{class:"grow small"},mdShort(e.date)+" ・ "+e.store+(e.qty>0&&e.unit?" ・ "+e.qty+e.unit:"")),
             h("div",{class:"num"},yen(taxInc(e)),e.tax==="ex"?h("small",{class:"muted",text:" "+taxLabel(e)}):null),
-            slideDel("この記録",()=>mutate(()=>{S.prices=S.prices.filter(x=>x.id!==e.id)})),
             penBtn("price",e.id,"この記録"),
             isEd("price",e.id)&&!inCmp(e)?editForm("price",e.id):null))));
       if(openHist.has(p.id)||(editing&&editing.k==="price"&&hist.some(x=>x.id===editing.id&&!inCmp(x))))det.open=true;
@@ -1728,8 +1742,7 @@ function renderLedger(){
           e.shared?h("div",{class:"small",style:"color:var(--good);font-weight:700;margin-top:4px",text:"✔ 比較に入れ済み"}):null),
         h("div",{class:"price num"},ym(e.amount)),
         h("div",{class:"acts"},
-          e.shared?null:h("button",{class:"btn xs",type:"button","aria-label":"値段比較に入れる",text:shareFor===e.id?"とじる":"比較に入れる",onclick:()=>{shareFor=shareFor===e.id?"":e.id;renderLedger()}}),
-          slideDel("この支出",()=>mutate(()=>{S.expenses=S.expenses.filter(x=>x.id!==e.id)}))),
+          e.shared?null:h("button",{class:"btn xs",type:"button","aria-label":"値段比較に入れる",text:shareFor===e.id?"とじる":"比較に入れる",onclick:()=>{shareFor=shareFor===e.id?"":e.id;renderLedger()}})),
         penBtn("exp",e.id,e.memo||"この支出"),
         isEd("exp",e.id)?editForm("exp",e.id):null),
         shareFor===e.id&&!e.shared?shareForm(e):null].filter(Boolean)))));
@@ -1749,10 +1762,7 @@ function renderItems(){
       h("div",{class:"grow"},h("div",{class:"name"},ico(p.name),p.name),
         h("div",{class:"meta num"},(p.barcode?p.barcode:"バーコード未登録")+" ・ 値段 "+n+"件")),
       h("div",{class:"acts"},
-        h("button",{class:"btn xs",type:"button","aria-label":p.name+"を値段比較に入れる",text:"比較に入れる",onclick:()=>openPriceForm(p.id)}),
-        slideDel(p.name,()=>mutate(()=>{
-          S.products=S.products.filter(x=>x.id!==p.id);S.prices=S.prices.filter(x=>x.pid!==p.id);
-        }))),
+        h("button",{class:"btn xs",type:"button","aria-label":p.name+"を値段比較に入れる",text:"比較に入れる",onclick:()=>openPriceForm(p.id)})),
       penBtn("prod",p.id,p.name),
       isEd("prod",p.id)?editForm("prod",p.id):null);
   })))));
@@ -1782,6 +1792,29 @@ function cheapNote(p,set){
   }
   return out.length?h("div",{class:"stack",style:"margin-top:8px;gap:6px"},out):null;
 }
+function dealsFor(name){
+  const kp=dealKey(name),t=today(),seen={},out=[];
+  if(!kp)return out;
+  for(let i=0;i<=7;i++){
+    const day=addDays(t,i);
+    for(const e of S.deals){
+      if(seen[e.id]||!dealOn(e,day)||!keyMatch(kp,dealKey(e.name)))continue;
+      seen[e.id]=1;out.push({e:e,day:day,p:taxInc(e)});
+    }
+  }
+  return out.sort((a,b)=>a.p-b.p).slice(0,3);
+}
+function dealLines(list){
+  if(!list.length)return null;
+  return h("div",{class:"rows",style:"margin-top:8px"},list.map(x=>
+    h("div",{class:"row"},
+      h("div",{class:"grow"},h("div",{class:"name"},h("span",{class:"tag more",text:"特売"}),x.e.store),h("div",{class:"meta",text:(x.day===today()?"今日":mdWd(x.day))+" ・ "+x.e.name})),
+      h("div",{class:"price num"},yen(x.p),h("small",{text:taxLabel(x.e)})))));
+}
+function bigPrice(set){
+  const r=set.rows[0];
+  return h("div",{class:"bigprice"},h("span",{class:"tag best",text:"最安"}),h("b",{text:r.e.store}),h("span",{class:"num",text:yen(Math.round(taxInc(r.e)))}),h("small",{text:"税込"}));
+}
 function showFound(code,nameHint){
   foundCode=code;
   const box=$("bc-found");clear(box);
@@ -1792,7 +1825,9 @@ function showFound(code,nameHint){
     box.append(h("div",{class:"found"},
       h("h3",{},ico(p.name),p.name),
       warn,
+      set.rows.length?bigPrice(set):null,
       cheapNote(p,set),
+      dealLines(dealsFor(p.name)),
       set.rows.length?h("div",{class:"rows",style:"margin-top:8px"},set.rows.map((r,i)=>
         h("div",{class:"row"+(i===0&&set.rows.length>1?" best":"")},
           h("div",{class:"grow"},h("div",{class:"name"},i===0&&set.rows.length>1?h("span",{class:"tag best",text:"最安"}):null,r.e.store),h("div",{class:"meta",text:mdShort(r.e.date)+"に確認"})),
@@ -1802,6 +1837,16 @@ function showFound(code,nameHint){
     box.append(h("div",{class:"found"},
       h("p",{class:"small"},"このバーコードは未登録です。商品名を入れて登録すると、次から呼び出せます。"),
       warn,
+      (()=>{
+        if(!nameHint)return null;
+        const q=dealKey(nameHint),pr=S.products.find(x=>keyMatch(q,dealKey(x.name)));
+        const set=pr?compareSet(latestByStore(pr.id)):null;
+        const dl=dealLines(dealsFor(nameHint));
+        if(!(set&&set.rows.length)&&!dl)return null;
+        return h("div",{style:"margin-top:8px"},
+          h("div",{class:"small muted",text:"近い商品の値段"+(pr?"("+pr.name+")":"")}),
+          set&&set.rows.length?bigPrice(set):null,dl);
+      })(),
       h("div",{class:"inline",style:"flex-wrap:wrap;margin-top:6px"},
         [["Amazon","https://www.amazon.co.jp/s?k="+encodeURIComponent(code)],
          ["楽天","https://search.rakuten.co.jp/search/mall/"+encodeURIComponent(code)+"/"],
