@@ -514,6 +514,30 @@ h2.fold-h:active{opacity:.7}
 .view input[type=date]{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;min-height:48px}
 .view div:has(>input[type=date]){min-width:0}
 .wd{gap:4px;flex-wrap:nowrap}.wd label{width:40px!important;height:40px!important;flex:none}
+
+/* ---- 動き(アニメーション) ---- */
+@media (prefers-reduced-motion:no-preference){
+  @keyframes cin{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+  @keyframes fin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+  @keyframes tpop{0%{opacity:0;transform:translate(-50%,16px) scale(.92)}60%{opacity:1;transform:translate(-50%,-3px) scale(1.02)}100%{transform:translate(-50%,0) scale(1)}}
+  @keyframes tabpop{0%{transform:scale(1)}40%{transform:scale(1.22) translateY(-2px)}100%{transform:scale(1)}}
+  @keyframes chkpop{0%{transform:scale(.7)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+  @keyframes gone{to{opacity:0;transform:translateX(60px);max-height:0;padding-top:0;padding-bottom:0;margin:0}}
+  @keyframes ovin{from{opacity:0}to{opacity:1}}
+  .view:not([hidden])>.card,.view:not([hidden])>.fold>.card,.view:not([hidden])>.head-row,.view:not([hidden])>.searchbox{animation:cin .38s cubic-bezier(.2,.8,.2,1) both}
+  .view:not([hidden])>:nth-child(2){animation-delay:.04s}.view:not([hidden])>:nth-child(3){animation-delay:.08s}
+  .view:not([hidden])>:nth-child(4){animation-delay:.12s}.view:not([hidden])>:nth-child(5){animation-delay:.16s}
+  .view:not([hidden])>:nth-child(n+6){animation-delay:.2s}
+  .fold:not([hidden]){animation:fin .26s cubic-bezier(.2,.8,.2,1)}
+  details[open]>:not(summary){animation:fin .24s cubic-bezier(.2,.8,.2,1)}
+  .toast:not([hidden]){animation:tpop .42s cubic-bezier(.2,.8,.2,1) both}
+  .tabs button[aria-selected="true"] svg{animation:tabpop .38s cubic-bezier(.3,1.4,.5,1)}
+  input[type="checkbox"]:checked{animation:chkpop .28s ease-out}
+  .gone{animation:gone .32s ease-in forwards;overflow:hidden;pointer-events:none}
+  [class*="overlay"],.intro{animation:ovin .25s ease-out}
+  .btn,.day,.plusbtn,.pen,.more-btn,h2.fold-h,summary{transition:transform .15s cubic-bezier(.2,.8,.2,1),opacity .15s,background .2s}
+  .row:active,summary:active{transform:scale(.99)}
+}
 [hidden]{display:none!important}
 html,body{margin:0}
 .top-right{display:flex;align-items:center;gap:8px}
@@ -1321,7 +1345,7 @@ function slideKill(label,fn,small){
   let done=false,x0=null,x=0;
   const max=()=>Math.max(1,tr.clientWidth-kn.offsetWidth-4);
   const put=v=>{x=Math.max(0,Math.min(max(),v));kn.style.left=(2+x)+"px";tr.style.setProperty("--p",x/max())};
-  const fire=()=>{if(done)return;done=true;kn.style.left="";kn.style.transition="";w.classList.add("on");w.setAttribute("aria-checked","true");setTimeout(fn,300)};
+  const fire=()=>{if(done)return;done=true;kn.style.left="";kn.style.transition="";w.classList.add("on");w.setAttribute("aria-checked","true");setTimeout(()=>{const r=w.closest(".row,.item,li")||w.parentElement;if(r&&!matchMedia("(prefers-reduced-motion:reduce)").matches)r.classList.add("gone");setTimeout(fn,r?300:0)},250)};
   kn.addEventListener("pointerdown",ev=>{if(done)return;x0=ev.clientX-x;kn.style.transition="none";try{kn.setPointerCapture(ev.pointerId)}catch(e){}ev.preventDefault()});
   kn.addEventListener("pointermove",ev=>{if(x0!==null)put(ev.clientX-x0)});
   const up=()=>{if(x0===null)return;x0=null;kn.style.transition="";if(x>=max()*0.92)fire();else put(0)};
