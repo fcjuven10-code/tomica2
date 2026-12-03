@@ -1815,7 +1815,7 @@ function bigPrice(set){
   const r=set.rows[0];
   return h("div",{class:"bigprice"},h("span",{class:"tag best",text:"最安"}),h("b",{text:r.e.store}),h("span",{class:"num",text:yen(Math.round(taxInc(r.e)))}),h("small",{text:"税込"}));
 }
-function showFound(code,nameHint){
+function showFound(code,nameHint,net){
   foundCode=code;
   const box=$("bc-found");clear(box);
   const p=S.products.find(x=>x.barcode===code);
@@ -1825,7 +1825,7 @@ function showFound(code,nameHint){
     box.append(h("div",{class:"found"},
       h("h3",{},ico(p.name),p.name),
       warn,
-      set.rows.length?bigPrice(set):null,
+      set.rows.length?bigPrice(set):(net&&net.price>0?h("div",{class:"bigprice"},h("span",{class:"tag more",text:"ネット"}),h("span",{class:"num",text:yen(net.price)}),h("small",{text:"目安"})):null),
       cheapNote(p,set),
       dealLines(dealsFor(p.name)),
       set.rows.length?h("div",{class:"rows",style:"margin-top:8px"},set.rows.map((r,i)=>
@@ -1838,12 +1838,13 @@ function showFound(code,nameHint){
       h("p",{class:"small"},"このバーコードは未登録です。商品名を入れて登録すると、次から呼び出せます。"),
       warn,
       (()=>{
-        if(!nameHint)return null;
+        const netEl=net&&net.price>0?h("div",{class:"bigprice"},h("span",{class:"tag more",text:"ネット"}),h("span",{class:"num",text:yen(net.price)}),h("small",{text:"目安"})):null;
+        if(!nameHint)return netEl;
         const q=dealKey(nameHint),pr=S.products.find(x=>keyMatch(q,dealKey(x.name)));
         const set=pr?compareSet(latestByStore(pr.id)):null;
         const dl=dealLines(dealsFor(nameHint));
-        if(!(set&&set.rows.length)&&!dl)return null;
-        return h("div",{style:"margin-top:8px"},
+        if(!(set&&set.rows.length)&&!dl)return netEl;
+        return h("div",{style:"margin-top:8px"},netEl,
           h("div",{class:"small muted",text:"近い商品の値段"+(pr?"("+pr.name+")":"")}),
           set&&set.rows.length?bigPrice(set):null,dl);
       })(),
@@ -2195,12 +2196,16 @@ async function readBarcodeFromFile(f){
 }
 async function lookupAndShow(code,hint){
   showFound(code,hint);
-  if(!AI.net||hint||S.products.some(p=>p.barcode===code))return;
+  const reg=S.products.find(p=>p.barcode===code);
+  if(!AI.net||hint||(reg&&S.prices.some(x=>x.pid===reg.id)))return;
   say("bc-status","ネットで商品を探しています…");
   try{
     const r=await AI.barcode(code);
     if(foundCode!==code)return;
-    if(r&&r.name){say("bc-status","ネットで見つかりました("+(r.source||"検索")+")。名前を直して登録できます。");showFound(code,r.name)}
+    if(r&&(r.name||r.price>0)){
+      say("bc-status","ネットで見つかりました("+(r.source||"検索")+")。"+(reg?"":"名前を直して登録できます。"));
+      if(reg)showFound(code,null,r);else showFound(code,r.name,r);
+    }
     else say("bc-status","ネットでは見つかりませんでした。商品名を入れて登録してください。");
   }catch(e){if(foundCode===code)say("bc-status",errCopy(e),true)}
 }
