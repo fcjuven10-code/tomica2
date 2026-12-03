@@ -506,6 +506,7 @@ h2.fold-h:active{opacity:.7}
 #fx-form .inline select{flex:0 0 130px}
 #h-pace:empty{display:none}
 .addrow input{flex:1 1 100%!important}.addrow select{flex:1 1 0!important}
+#st-list+p{margin-top:14px}
 [hidden]{display:none!important}
 html,body{margin:0}
 .top-right{display:flex;align-items:center;gap:8px}
@@ -806,6 +807,12 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
       <p class="status" id="cfg-syncstatus" role="status"></p>
     </div>
 
+    <h2>お店</h2>
+    <div class="card form">
+      <div id="st-list"></div>
+      <p class="small muted">消しても、その店の記録は残ります。</p>
+    </div>
+
     <h2>バックアップ</h2>
     <div class="card form">
       <button class="btn primary" type="button" id="bk-out" style="width:100%">データを書き出す</button>
@@ -1088,6 +1095,7 @@ function mutate(fn){
   if(!S.del)S.del={};
   ids.forEach(id=>{if(!after.has(id))S.del[id]=now});
   if(S.budget!==b0)S.budgetAt=now;
+  if(S.sm)Object.keys(S.sm).forEach(n=>{if(S.sm[n].d&&S.stores.includes(n))S.sm[n]={t:now,d:0}});
   stampAll(false);
   S.updatedAt=now;persist();renderAll();
 }
@@ -1107,6 +1115,10 @@ function mergeStates(a,b){
     out[key]=[...map.values()];
   });
   out.stores=[].concat(a.stores||[],(b.stores||[]).filter(s=>!(a.stores||[]).includes(s)));
+  const sm=Object.assign({},b.sm||{});
+  Object.keys(a.sm||{}).forEach(n=>{if(!sm[n]||a.sm[n].t>=sm[n].t)sm[n]=a.sm[n]});
+  out.sm=sm;
+  out.stores=out.stores.filter(n=>!(sm[n]&&sm[n].d));
   if((b.budgetAt||0)>(a.budgetAt||0)){out.budget=b.budget;out.budgetAt=b.budgetAt}
   out.updatedAt=Math.max(a.updatedAt||0,b.updatedAt||0);
   out.del=del;
@@ -1115,7 +1127,7 @@ function mergeStates(a,b){
 }
 /* 並び順に関係なく中身が同じか比べるための文字列 */
 function canonState(st){
-  const o={s:(st.stores||[]).slice().sort(),b:st.budget||0,d:Object.keys(st.del||{}).sort().map(id=>id+":"+st.del[id])};
+  const o={s:(st.stores||[]).slice().sort(),m:JSON.stringify(st.sm||{}),b:st.budget||0,d:Object.keys(st.del||{}).sort().map(id=>id+":"+st.del[id])};
   RK.forEach(k=>{o[k]=(st[k]||[]).filter(r=>!r.sample).map(sigOf).sort()});
   return JSON.stringify(o);
 }
@@ -1465,7 +1477,20 @@ function dealRow(d,withDelete,showWhen,ds){
 
 /* ---------- rendering ---------- */
 function renderAll(){
-  fillSelects();renderBanner();renderHome();renderPrices();renderFlyer();renderLedger();renderFixed();renderItems();
+  fillSelects();renderBanner();renderHome();renderPrices();renderFlyer();renderLedger();renderFixed();renderItems();renderStoreMgr();
+}
+function renderStoreMgr(){
+  const box=$("st-list");if(!box)return;
+  clear(box);
+  if(!S.stores.length){box.append(h("p",{class:"small muted",text:"お店はまだありません。"}));return}
+  box.append(h("div",{class:"rows"},S.stores.map(n=>
+    h("div",{class:"row"},
+      h("div",{class:"grow"},h("div",{class:"name"},storeTag(n))),
+      slideKill("削除",()=>{
+        const snap=JSON.stringify(S);
+        mutate(()=>{S.stores=S.stores.filter(x=>x!==n);if(!S.sm)S.sm={};S.sm[n]={t:Date.now(),d:1}});
+        toast("お店を消しました",{label:"元に戻す",fn:()=>{mutate(()=>{if(!S.stores.includes(n))S.stores.push(n)});toast("元に戻しました")}});
+      })))));
 }
 function renderFixed(){
   const box=$("fx-list");if(!box)return;
