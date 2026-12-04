@@ -562,6 +562,7 @@ h2.fold-h:active{opacity:.7}
 .subd{margin:10px 0 4px;padding:10px 0 12px;border-bottom:.5px solid color-mix(in srgb,var(--muted) 30%,transparent)}
 .subd>summary{font-weight:600}
 #an-seg button{padding:0 4px}
+.rc-catrow{display:flex;align-items:center;gap:10px}.rc-catrow select{flex:1;min-width:0}.rc-catrow .num{font-weight:700;white-space:nowrap}
 [hidden]{display:none!important}
 html,body{margin:0}
 .top-right{display:flex;align-items:center;gap:8px}
@@ -807,6 +808,7 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
             </div>
           </div>
         </div>
+        <p class="small" id="lg-split" hidden style="margin:10px 2px 0;font-weight:700"></p>
         <button class="btn primary" type="submit">記録する</button>
       </form>
     </details>
@@ -2521,8 +2523,21 @@ $("lg-form").addEventListener("submit",ev=>{
     if(!pname){toast("比較に入れる商品名を入力してください");$("lg-pname").focus();return}
     if(!store){toast("比較にはお店の指定が必要です");return}
   }
+  let parts=null;
+  if(RC.active&&!share&&Math.round(amount)===RC.total){
+    const {g,sum}=rcGroups(),ks=Object.keys(g);
+    if(ks.length>=2){
+      const big=ks.slice().sort((a,b)=>g[b]-g[a])[0],gg=Object.assign({},g);
+      gg[big]+=Math.round(amount)-sum;
+      if(ks.every(k=>gg[k]>0))parts=ks.map(k=>{
+        const names=RC.items.filter(it=>it.price>0&&it.cat===k).map(it=>it.name).filter(Boolean);
+        return {cat:k,amount:gg[k],memo:(names.slice(0,5).join("、")+(names.length>5?" ほか"+(names.length-5)+"点":"")).slice(0,80)};
+      });
+    }
+  }
   mutate(()=>{if(store&&!S.stores.includes(store))S.stores.push(store);
-    S.expenses.push({id:uid(),date:date,store:store,cat:$("lg-cat").value,amount:Math.round(amount),memo:$("lg-memo").value.trim()||(share?pname:""),shared:share||undefined,by:ME()||undefined});
+    if(parts)parts.forEach(x=>S.expenses.push({id:uid(),date:date,store:store,cat:x.cat,amount:x.amount,memo:x.memo,by:ME()||undefined}));
+    else S.expenses.push({id:uid(),date:date,store:store,cat:$("lg-cat").value,amount:Math.round(amount),memo:$("lg-memo").value.trim()||(share?pname:""),shared:share||undefined,by:ME()||undefined});
     if(share){
       let p=S.products.find(x=>x.name===pname);
       if(!p){p={id:uid(),name:pname,barcode:""};S.products.push(p)}
@@ -2533,7 +2548,8 @@ $("lg-form").addEventListener("submit",ev=>{
   ledMonth=date.slice(0,7);renderLedger();
   $("lg-amount").value="";$("lg-memo").value="";$("lg-pname").value="";$("lg-pqty").value="";$("lg-punit").value="";$("lg-share").checked=false;$("lg-sharewrap").hidden=true;
   $("lg-store").value=store;$("lg-newstore").value="";$("lg-newstorewrap").hidden=true;
-  toast(share?"記録して、値段比較にも入れました":"記録しました");
+  RC={items:[],total:0,active:false};rcRefresh();
+  toast(parts?parts.length+"件に分けて記録しました":(share?"記録して、値段比較にも入れました":"記録しました"));
 });
 
 /* ---------- barcode ---------- */
@@ -2896,6 +2912,23 @@ $("fl-run").addEventListener("click",async()=>{
 });
 
 /* ---------- receipt ---------- */
+let RC={items:[],total:0,active:false};
+const DAILY_RE=/洗剤|柔軟剤|シャンプー|リンス|コンディショナー|石鹸|せっけん|ハンドソープ|ボディソープ|歯ブラシ|歯みがき|歯磨|ティッシュ|トイレット|ペーパー|ラップ|ホイル|アルミ|スポンジ|ゴミ袋|ポリ袋|電池|マスク|ばんそうこう|綿棒|化粧|洗顔|おむつ|オムツ|ナプキン|食器用|漂白|消臭|芳香|カミソリ|除菌|キッチンペーパー/;
+function guessItemCat(name,base){return DAILY_RE.test(String(name).normalize("NFKC"))?"日用品":base}
+function rcGroups(){
+  const g={};let sum=0;
+  RC.items.forEach(it=>{if(it.price>0){g[it.cat]=(g[it.cat]||0)+it.price;sum+=it.price}});
+  return {g:g,sum:sum};
+}
+function rcRefresh(){
+  const el=$("lg-split");if(!el)return;
+  const {g:g0,sum}=rcGroups(),g=Object.assign({},g0),ks=Object.keys(g);
+  if(!RC.active||!ks.length){el.hidden=true;return}
+  if(RC.total>0)g[ks.slice().sort((x,y)=>g[y]-g[x])[0]]+=RC.total-sum;
+  if(ks.length===1)$("lg-cat").value=ks[0];
+  el.hidden=ks.length<2;
+  if(ks.length>=2)el.textContent="分類ごとに分けて記録します: "+ks.sort((a,b)=>g[b]-g[a]).map(k=>k+" "+yen(g[k])).join(" / ");
+}
 function applyReceipt(d){
   if(!d||typeof d!=="object")throw {code:"invalid_json"};
   const total=Math.round(num(d.total));
@@ -2920,9 +2953,14 @@ function applyReceipt(d){
   const memo=items.slice(0,6).map(x=>String(x.name).trim()).join("、")+(items.length>6?" ほか"+(items.length-6)+"点":"");
   $("lg-memo").value=memo.slice(0,80);
   const list=$("rc-items");clear(list);
+  RC={items:[],total:total,active:true};
   items.forEach(x=>{
     const price=Math.round(num(x.price));
+    const it={name:String(x.name).trim(),price:price,cat:guessItemCat(x.name,cat)};RC.items.push(it);
+    const csel=h("select",{class:"rc-cat","aria-label":"分類"},CATS.map(c=>opt(c,c,c===it.cat)));
+    csel.addEventListener("change",()=>{it.cat=csel.value;rcRefresh()});
     const nm=h("input",{type:"text",value:String(x.name).trim(),class:"rc-nm","aria-label":"商品名(直せます)"});
+    nm.addEventListener("input",()=>{it.name=nm.value.trim()});
     const bP=h("button",{class:"btn xs",type:"button",text:"商品に登録"});
     const bC=h("button",{class:"btn xs",type:"button",text:"比較に入れる"});
     const lock=()=>{nm.disabled=true};
@@ -2950,12 +2988,13 @@ function applyReceipt(d){
       bC.disabled=true;bC.textContent="✔ 入れ済み";bP.disabled=true;bP.textContent="✔ 登録済み";lock();
       toast("「"+pname+"」を値段比較に入れました");
     });
-    list.append(h("div",{class:"rc-item"},nm,h("div",{class:"rc-act"},h("span",{class:"num",text:price>0?yen(price):"–"}),h("span",{class:"rc-btns"},bP,bC))));
+    list.append(h("div",{class:"rc-item"},nm,h("div",{class:"rc-catrow"},csel,h("span",{class:"num",text:price>0?yen(price):"–"})),h("div",{class:"rc-act"},h("span",{class:"rc-btns"},bP,bC))));
   });
   $("rc-items-wrap").hidden=!items.length;$("rc-items-wrap").open=items.length>0;
+  rcRefresh();
   $("lg-wrap").open=true;
-  say("rc-status","読み取りました。"+(store||"店名なし")+" / 合計 "+yen(total)+" / "+date+"。下の欄を確認して、よければ「記録する」を押してください。");
-  try{$("lg-form").scrollIntoView({behavior:"smooth",block:"center"})}catch(e){}
+  say("rc-status","読み取りました。"+(store||"店名なし")+" / 合計 "+yen(total)+" / "+date+"。"+(items.length?"品目ごとの分類を確認して、下の「記録する」を押してください。":"下の欄を確認して、よければ「記録する」を押してください。"));
+  try{(items.length?$("rc-items-wrap"):$("lg-form")).scrollIntoView({behavior:"smooth",block:"center"})}catch(e){}
 }
 $("rc-run").addEventListener("click",async()=>{
   const files=[...$("rc-file").files];
