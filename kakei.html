@@ -538,12 +538,12 @@ h2.fold-h:active{opacity:.7}
 .cat.over .cbp{color:#ffd60a;font-weight:800}
 .cbrow{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:center;margin:6px 0}
 .cbrow .catn{display:flex;align-items:center;gap:6px}
-.cmp{display:grid;grid-template-columns:minmax(78px,1.1fr) 1fr 1fr 1fr;gap:6px;align-items:center;padding:7px 0;font-size:13px;border-top:.5px solid color-mix(in srgb,var(--muted) 25%,transparent)}
-.cmp.head{border-top:0;color:var(--muted);font-size:12px;font-weight:700}
-.cmp.head span,.cmp .num{text-align:right}
-.cmp.strong{font-weight:800;font-size:14px}
-.cmp .up{color:var(--bad);font-weight:700}.cmp .down{color:var(--good);font-weight:700}
-.cmp .muted{color:var(--muted)}
+.yyr{display:grid;grid-template-columns:minmax(78px,1.1fr) 1fr 1fr 1fr;gap:6px;align-items:center;padding:7px 0;font-size:13px;border-top:.5px solid color-mix(in srgb,var(--muted) 25%,transparent)}
+.yyr.head{border-top:0;color:var(--muted);font-size:12px;font-weight:700}
+.yyr.head span,.yyr .num{text-align:right}
+.yyr.strong{font-weight:800;font-size:14px}
+.yyr .up{color:var(--bad);font-weight:700}.yyr .down{color:var(--good);font-weight:700}
+.yyr .muted{color:var(--muted)}
 .seg{display:flex;gap:6px;margin-bottom:6px}
 .seg button{flex:1;min-height:36px;border-radius:10px;border:0;background:var(--surface2);color:var(--muted);font:600 14px var(--font-body)}
 .seg button.on{background:var(--accent-now,var(--c-ledger));color:#fff}
@@ -1709,10 +1709,10 @@ function renderList(){
     box.append(ms);
   }
   const info=L0.map(it=>({it:it,best:it.done?null:bestOf(it.name)}));
-  const gkey=x=>x.it.store||((LS&&x.best&&x.best.store===LS)?LS:"");
+  const gkey=x=>x.it.store||(x.best?x.best.store:"");
   const rowEl=(x,done)=>{
     const it=x.it,hint=done?"":listHint(it,x.best);
-    const sel=h("select",{class:"li-store","aria-label":it.name+"のお店"},[opt("","お店なし",!it.store)].concat(
+    const sel=h("select",{class:"li-store","aria-label":it.name+"のお店"},[opt("",x.best&&!done?"最安: "+x.best.store:"お店なし",!it.store)].concat(
       ((!it.store||S.stores.includes(it.store))?S.stores:S.stores.concat([it.store])).map(s=>opt(s,s,s===it.store))));
     sel.addEventListener("change",()=>mutate(()=>{it.store=sel.value}));
     return h("div",{class:"row li"+(done?" done":"")},
@@ -2124,8 +2124,8 @@ function renderLedX(m,list){
   const ta=Object.values(a).reduce((s,v)=>s+v,0),tl=Object.values(b).reduce((s,v)=>s+v,0);
   if(!yl.length){yb.append(h("p",{class:"small muted",text:(y-1)+"年"+mo+"月の記録がまだありません。1年使うと、去年と比べられます。"}))}
   else{
-    yb.append(h("div",{class:"cmp head"},h("span"),h("span",{text:y+"年"}),h("span",{text:(y-1)+"年"}),h("span",{text:"差"})));
-    const row=(label,x,z,strong)=>{const d=x-z;return h("div",{class:"cmp"+(strong?" strong":"")},label,h("span",{class:"num",text:ym(x)}),h("span",{class:"num muted",text:ym(z)}),h("span",{class:"num "+(d>0?"up":d<0?"down":""),text:d===0?"±0":(d>0?"+":"−")+ym(Math.abs(d))}))};
+    yb.append(h("div",{class:"yyr head"},h("span"),h("span",{text:y+"年"}),h("span",{text:(y-1)+"年"}),h("span",{text:"差"})));
+    const row=(label,x,z,strong)=>{const d=x-z;return h("div",{class:"yyr"+(strong?" strong":"")},label,h("span",{class:"num",text:ym(x)}),h("span",{class:"num muted",text:ym(z)}),h("span",{class:"num "+(d>0?"up":d<0?"down":""),text:d===0?"±0":(d>0?"+":"−")+ym(Math.abs(d))}))};
     keys.forEach(k=>yb.append(row(catTag(k),a[k]||0,b[k]||0)));
     yb.append(row(h("span",{text:"合計"}),ta,tl,true));
   }
