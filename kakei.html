@@ -533,6 +533,31 @@ h2.fold-h:active{opacity:.7}
   .btn,.day,.plusbtn,.pen,.more-btn,h2.fold-h,summary{transition:transform .15s cubic-bezier(.2,.8,.2,1),opacity .15s,background .2s}
   .row:active,summary:active{transform:scale(.985)}.btn:active,.day:active,.plusbtn:active{transform:scale(.9)!important}.btn,.day,.plusbtn{transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .2s,background .2s}
 }
+/* ---- 分類予算・去年比・推移 ---- */
+.cat.over .bar i{background:#ff3b30}
+.cat.over .cbp{color:#ffd60a;font-weight:800}
+.cbrow{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:center;margin:6px 0}
+.cbrow .catn{display:flex;align-items:center;gap:6px}
+.cmp{display:grid;grid-template-columns:minmax(78px,1.1fr) 1fr 1fr 1fr;gap:6px;align-items:center;padding:7px 0;font-size:13px;border-top:.5px solid color-mix(in srgb,var(--muted) 25%,transparent)}
+.cmp.head{border-top:0;color:var(--muted);font-size:12px;font-weight:700}
+.cmp.head span,.cmp .num{text-align:right}
+.cmp.strong{font-weight:800;font-size:14px}
+.cmp .up{color:var(--bad);font-weight:700}.cmp .down{color:var(--good);font-weight:700}
+.cmp .muted{color:var(--muted)}
+.seg{display:flex;gap:6px;margin-bottom:6px}
+.seg button{flex:1;min-height:36px;border-radius:10px;border:0;background:var(--surface2);color:var(--muted);font:600 14px var(--font-body)}
+.seg button.on{background:var(--accent-now,var(--c-ledger));color:#fff}
+.trend{display:flex;align-items:stretch;gap:4px;height:190px;margin-top:8px}
+.trend .col{flex:1;min-width:0;display:flex;flex-direction:column;border:0;background:none;padding:0;cursor:pointer;color:var(--muted)}
+.trend .area{flex:1;display:flex;align-items:flex-end;min-height:0}
+.trend .stk{width:100%;display:flex;flex-direction:column-reverse;border-radius:6px 6px 3px 3px;overflow:hidden;min-height:2px}
+.trend .stk i{display:block;width:100%;background:hsl(var(--h) 65% 52%)}
+.trend .lab{font-size:11px;text-align:center;margin-top:4px}
+.trend .tv{font-size:9px;text-align:center;height:14px;white-space:nowrap;overflow:visible}
+.trend .col.cur .lab{color:var(--accent-now,var(--c-ledger));font-weight:800}
+.trend .col.cur .stk{box-shadow:0 0 0 2px var(--accent-now,var(--c-ledger))}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px}.legend i{width:10px;height:10px;border-radius:50%;background:hsl(var(--h) 65% 52%)}
 [hidden]{display:none!important}
 html,body{margin:0}
 .top-right{display:flex;align-items:center;gap:8px}
@@ -732,6 +757,22 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
       <label for="lg-budget" style="margin-top:14px">毎月の予算(円)</label>
       <input id="lg-budget" type="text" inputmode="numeric" placeholder="60000" autocomplete="off">
     </div>
+    <details class="card" id="cb-card" style="margin-top:12px">
+      <summary class="rc-sum"><span data-i="tag"></span>分類ごとの予算</summary>
+      <div id="cb-form" style="margin-top:8px"></div>
+    </details>
+    <details class="card" id="yy-card" style="margin-top:12px">
+      <summary class="rc-sum"><span data-i="scale"></span>去年の同じ月と比べる</summary>
+      <div id="yy-body" style="margin-top:8px"></div>
+    </details>
+    <details class="card" id="tr-card" style="margin-top:12px">
+      <summary class="rc-sum"><span data-i="calendar"></span>月ごとの推移</summary>
+      <div id="tr-body" style="margin-top:8px"></div>
+    </details>
+    <details class="card" id="wh-card" style="margin-top:12px">
+      <summary class="rc-sum"><span data-i="receipt"></span>だれがいくら</summary>
+      <div id="wh-body" style="margin-top:8px"></div>
+    </details>
     <details class="card" id="rc-card" style="margin-top:12px">
       <summary class="rc-sum"><span data-i="camera"></span>レシート・明細書の写真から入力</summary>
       <input id="rc-file" type="file" accept="image/*">
@@ -834,8 +875,17 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
       <button class="btn primary" type="button" id="bk-out" style="width:100%">データを書き出す</button>
       <label class="btn" for="bk-in" style="margin-top:10px;width:100%;text-align:center;box-sizing:border-box">書き出したデータを読み込む</label>
       <input type="file" id="bk-in" accept=".json,application/json" hidden>
+      <button class="btn" type="button" id="csv-out" style="margin-top:10px;width:100%">支出をCSVで書き出す(Excel用)</button>
       <p class="status" id="bk-status" role="status"></p>
+      <p class="small muted" id="bk-last"></p>
       <p class="small muted">ホーム画面に追加すると、記録の保存場所が別になります。先に書き出して、追加したあとで読み込んでください。</p>
+    </div>
+
+    <h2>データの整理</h2>
+    <div class="card form">
+      <p class="small muted" id="arc-info" style="margin:0 0 8px"></p>
+      <button class="btn" type="button" id="arc-run" style="width:100%">1年より前の記録をまとめる</button>
+      <p class="small muted">支出は月・分類ごとの合計1件になります(合計は変わりません)。同じ店・同じ品の古い値段も整理します。「元に戻す」で戻せます。</p>
     </div>
 
     <h2>そのほか</h2>
@@ -1004,6 +1054,7 @@ function normalize(){
   S.stores=Array.isArray(S.stores)?S.stores:["A店","B店"];
   for(const k of ["products","prices","deals","expenses","list","fixed"])if(!Array.isArray(S[k]))S[k]=[];
   if(typeof S.budget!=="number")S.budget=0;
+  if(!S.cb||typeof S.cb!=="object"||Array.isArray(S.cb))S.cb={};
   if(!S.updatedAt)S.updatedAt=0;
 }
 function load(){
@@ -1119,12 +1170,13 @@ function stampAll(reset){
   });
 }
 function mutate(fn){
-  const ids=allRecs().map(r=>r.id),b0=S.budget;
+  const ids=allRecs().map(r=>r.id),b0=S.budget,c0=JSON.stringify(S.cb||{});
   fn();
   const now=Date.now(),after=new Set(allRecs().map(r=>r.id));
   if(!S.del)S.del={};
   ids.forEach(id=>{if(!after.has(id))S.del[id]=now});
   if(S.budget!==b0)S.budgetAt=now;
+  if(JSON.stringify(S.cb||{})!==c0)S.cbAt=now;
   if(S.sm)Object.keys(S.sm).forEach(n=>{if(S.sm[n].d&&S.stores.includes(n))S.sm[n]={t:now,d:0}});
   stampAll(false);
   S.updatedAt=now;persist();renderAll();
@@ -1150,6 +1202,7 @@ function mergeStates(a,b){
   out.sm=sm;
   out.stores=out.stores.filter(n=>!(sm[n]&&sm[n].d));
   if((b.budgetAt||0)>(a.budgetAt||0)){out.budget=b.budget;out.budgetAt=b.budgetAt}
+  if((b.cbAt||0)>(a.cbAt||0)){out.cb=b.cb||{};out.cbAt=b.cbAt}
   out.updatedAt=Math.max(a.updatedAt||0,b.updatedAt||0);
   out.del=del;
   out.sample=false;
@@ -1157,7 +1210,7 @@ function mergeStates(a,b){
 }
 /* 並び順に関係なく中身が同じか比べるための文字列 */
 function canonState(st){
-  const o={s:(st.stores||[]).slice().sort(),m:JSON.stringify(st.sm||{}),b:st.budget||0,d:Object.keys(st.del||{}).sort().map(id=>id+":"+st.del[id])};
+  const o={s:(st.stores||[]).slice().sort(),m:JSON.stringify(st.sm||{}),b:st.budget||0,c:JSON.stringify(st.cb||{}),d:Object.keys(st.del||{}).sort().map(id=>id+":"+st.del[id])};
   RK.forEach(k=>{o[k]=(st[k]||[]).filter(r=>!r.sample).map(sigOf).sort()});
   return JSON.stringify(o);
 }
@@ -1284,7 +1337,10 @@ battery:'<rect x="3" y="9" width="24" height="14" rx="3" fill="#4fae4f"/><rect x
 cart:'<path d="M8 9h20l-3 11H11z" fill="#5aa7d6"/><path d="M3 4h4l4 17h14" fill="none" stroke="#3a6f94" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="26" r="2.6" fill="#555"/><circle cx="23" cy="26" r="2.6" fill="#555"/>',
 train:'<rect x="6" y="4" width="20" height="21" rx="5" fill="#4a90d9"/><rect x="9" y="8" width="14" height="8" rx="2" fill="#fff"/><circle cx="11.5" cy="20" r="1.8" fill="#fff"/><circle cx="20.5" cy="20" r="1.8" fill="#fff"/><path d="M10 25l-3 4M22 25l3 4" stroke="#555" stroke-width="2.2" stroke-linecap="round" fill="none"/>',
 game:'<rect x="3" y="9" width="26" height="15" rx="7" fill="#8a6fd6"/><path d="M10 13v7M6.5 16.5h7" stroke="#fff" stroke-width="2.2" fill="none"/><circle cx="21" cy="15" r="1.8" fill="#fff"/><circle cx="24.5" cy="18.5" r="1.8" fill="#fff"/>',
-box:'<path d="M4 11l12-6 12 6v13l-12 6-12-6z" fill="#d9a05b"/><path d="M4 11l12 6 12-6M16 17v13" stroke="#a97536" stroke-width="1.4" fill="none"/>',
+bolt:'<path d="M18 2L6 18h8l-2 12 12-17h-8z" fill="#f4c542"/>',
+phone:'<rect x="9" y="3" width="14" height="26" rx="3.5" fill="#4a90d9"/><rect x="11" y="6" width="10" height="16" rx="1.5" fill="#fff" opacity=".85"/><circle cx="16" cy="25.5" r="1.4" fill="#fff"/>',
+house:'<path d="M3 15L16 4l13 11z" fill="#e8654f"/><rect x="7" y="15" width="18" height="13" fill="#f2c27b"/><rect x="13" y="19" width="6" height="9" fill="#a97536"/>',
+  box:'<path d="M4 11l12-6 12 6v13l-12 6-12-6z" fill="#d9a05b"/><path d="M4 11l12 6 12-6M16 17v13" stroke="#a97536" stroke-width="1.4" fill="none"/>',
 tag:'<path d="M4 4h12l12 12-12 12L4 16z" fill="#e8454f"/><circle cx="10" cy="10" r="2.5" fill="#fff"/>',
 trophy:'<path d="M9 4h14v8a7 7 0 01-14 0z" fill="#f4c542"/><path d="M9 7H4c0 5 2 7 5 7M23 7h5c0 5-2 7-5 7" stroke="#f4c542" stroke-width="2.2" fill="none"/><rect x="14" y="19" width="4" height="5" fill="#d9a92a"/><rect x="9" y="24" width="14" height="4" rx="1.5" fill="#d9a92a"/>',
 scale:'<path d="M16 5v21M9 26h14M5 10h22" stroke="#5a6572" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M5 10l-3 8a4 4 0 006 0zM27 10l-3 8a4 4 0 006 0z" fill="#5aa7d6"/>',
@@ -2006,6 +2062,75 @@ function shareForm(e){
   });
   return f;
 }
+/* ---------- 分類ごとの予算・去年比・月ごとの推移・だれがいくら ---------- */
+let trN=6;
+const monthKey=(y,mo)=>y+"-"+String(mo).padStart(2,"0");
+function sumBy(list,keyf){const o={};list.forEach(e=>{const k=keyf(e);o[k]=(o[k]||0)+e.amount});return o}
+function renderCbForm(){
+  const box=$("cb-form");if(!box)return;
+  if(!box.dataset.ready){
+    box.dataset.ready="1";
+    CATS.forEach(c=>{
+      const inp=h("input",{type:"text",inputmode:"numeric",placeholder:"なし","aria-label":c+"の予算",autocomplete:"off"});
+      inp.dataset.cat=c;
+      inp.addEventListener("change",()=>{const v=Math.round(num(inp.value));mutate(()=>{if(!S.cb)S.cb={};if(v>0)S.cb[c]=v;else delete S.cb[c]})});
+      box.append(h("div",{class:"cbrow",style:"--h:"+catHue(c)},h("span",{class:"catn"},svgIco(catIco(c),"24px"),c),inp));
+    });
+    box.append(h("p",{class:"small muted",text:"金額を入れた分類は、棒が予算までの進み具合になります。超えると赤くなります。"}));
+  }
+  box.querySelectorAll("input").forEach(i=>{if(document.activeElement!==i){const v=(S.cb||{})[i.dataset.cat];i.value=v>0?String(v):""}});
+}
+function renderLedX(m,list){
+  renderCbForm();
+  const y=+m.slice(0,4),mo=+m.slice(5);
+  /* 去年の同じ月 */
+  const yl=S.expenses.filter(e=>e.date.startsWith(monthKey(y-1,mo)));
+  const a=sumBy(list,e=>e.cat),b=sumBy(yl,e=>e.cat);
+  const yb=$("yy-body");clear(yb);
+  const keys=[...new Set([...Object.keys(a),...Object.keys(b)])].sort((p,q)=>((q==="光熱費")-(p==="光熱費"))||((a[q]||0)+(b[q]||0))-((a[p]||0)+(b[p]||0)));
+  const ta=Object.values(a).reduce((s,v)=>s+v,0),tl=Object.values(b).reduce((s,v)=>s+v,0);
+  if(!yl.length){yb.append(h("p",{class:"small muted",text:(y-1)+"年"+mo+"月の記録がまだありません。1年使うと、去年と比べられます。"}))}
+  else{
+    yb.append(h("div",{class:"cmp head"},h("span"),h("span",{text:y+"年"}),h("span",{text:(y-1)+"年"}),h("span",{text:"差"})));
+    const row=(label,x,z,strong)=>{const d=x-z;return h("div",{class:"cmp"+(strong?" strong":"")},label,h("span",{class:"num",text:ym(x)}),h("span",{class:"num muted",text:ym(z)}),h("span",{class:"num "+(d>0?"up":d<0?"down":""),text:d===0?"±0":(d>0?"+":"−")+ym(Math.abs(d))}))};
+    keys.forEach(k=>yb.append(row(catTag(k),a[k]||0,b[k]||0)));
+    yb.append(row(h("span",{text:"合計"}),ta,tl,true));
+  }
+  /* 月ごとの推移 */
+  const tbx=$("tr-body");clear(tbx);
+  const months=[];for(let i=trN-1;i>=0;i--)months.push(shiftMonth(m,-i));
+  const data=months.map(k=>sumBy(S.expenses.filter(e=>e.date.startsWith(k)),e=>e.cat));
+  const tots=data.map(o=>Object.values(o).reduce((s,v)=>s+v,0));
+  const mx=Math.max(1,...tots);
+  const allc=new Set();data.forEach(o=>Object.keys(o).forEach(c=>allc.add(c)));
+  const present=CATS.filter(c=>allc.has(c)).concat([...allc].filter(c=>!CATS.includes(c)));
+  const seg=h("div",{class:"seg"},[6,12].map(n=>h("button",{type:"button",class:trN===n?"on":"",text:n+"か月",onclick:()=>{trN=n;renderLedger()}})));
+  const chart=h("div",{class:"trend"});
+  months.forEach((k,i)=>{
+    const stk=h("div",{class:"stk",style:"height:"+(tots[i]/mx*100)+"%"});
+    present.forEach(c=>{if(data[i][c])stk.append(h("i",{style:"--h:"+catHue(c)+";height:"+(data[i][c]/tots[i]*100)+"%"}))});
+    chart.append(h("button",{class:"col"+(k===m?" cur":""),type:"button","aria-label":k.slice(0,4)+"年"+(+k.slice(5))+"月",onclick:()=>{ledMonth=k;renderLedger()}},
+      h("div",{class:"tv num",text:HIDE||!tots[i]?"":(tots[i]>=10000?(Math.round(tots[i]/1000)/10)+"万":String(tots[i]))}),
+      h("div",{class:"area"},stk),
+      h("div",{class:"lab",text:(+k.slice(5))+"月"})));
+  });
+  const nz=tots.filter(v=>v>0),avg=nz.length?Math.round(nz.reduce((s,v)=>s+v,0)/nz.length):0;
+  tbx.append(seg,chart);
+  if(!nz.length)tbx.append(h("p",{class:"small muted",text:"この期間の支出はまだありません。"}));
+  else{
+    tbx.append(h("div",{class:"legend"},present.map(c=>h("span",{style:"--h:"+catHue(c)},h("i"),c))));
+    tbx.append(h("p",{class:"small muted",text:"記録のある月の平均 "+ym(avg)+"。棒をタップすると、その月を開きます。"}));
+  }
+  /* だれがいくら */
+  const wb=$("wh-body");clear(wb);
+  const w=sumBy(list,e=>e.by||"未入力"),wk=Object.keys(w).sort((p,q)=>w[q]-w[p]);
+  if(!wk.length)wb.append(h("p",{class:"small muted",text:"この月の支出はまだありません。"}));
+  else{
+    const wm=w[wk[0]];
+    wk.forEach(n=>wb.append(h("div",{class:"cat",style:"--h:210"},h("span",{class:"catn"},n==="未入力"?null:byDot(n),n),h("div",{class:"bar"},h("i",{style:"width:"+(w[n]/wm*100)+"%"})),h("span",{class:"num",text:ym(w[n])}))));
+    if(wk.length===1&&wk[0]==="未入力")wb.append(h("p",{class:"small muted",text:"設定で名前を入れると、だれが使ったかが分かれます。"}));
+  }
+}
 function renderLedger(){
   const m=ledMonth;
   $("lg-month").textContent=m.slice(0,4)+"年"+(+m.slice(5))+"月";
@@ -2024,10 +2149,11 @@ function renderLedger(){
   const ent=Object.keys(by).map(k=>[k,by[k]]).sort((a,b)=>b[1]-a[1]);
   const max=ent.length?ent[0][1]:1;
   if(!ent.length)cats.append(h("p",{class:"small muted"},"この月の支出はまだありません。"));
-  ent.forEach(c=>cats.append(h("div",{class:"cat",style:"--h:"+catHue(c[0])},
+  ent.forEach(c=>cats.append(h("div",{class:"cat"+(((S.cb||{})[c[0]]>0&&c[1]>S.cb[c[0]])?" over":""),style:"--h:"+catHue(c[0])},
     h("span",{class:"catn"},svgIco(catIco(c[0]),"24px"),c[0]),
-    h("div",{class:"bar",role:"img","aria-label":c[0]+" "+Math.round(c[1]/total*100)+"%"},h("i",{style:"width:"+(c[1]/max*100)+"%"})),
-    h("span",{class:"num"},ym(c[1]),prevT&&pby[c[0]]!==undefined&&pby[c[0]]!==c[1]?h("small",{class:"cdelta",text:(c[1]>pby[c[0]]?"↑":"↓")+ym(Math.abs(c[1]-pby[c[0]]))}):null))));
+    h("div",{class:"bar",role:"img","aria-label":c[0]+" "+Math.round(c[1]/total*100)+"%"},h("i",{style:"width:"+((S.cb||{})[c[0]]>0?Math.min(100,c[1]/S.cb[c[0]]*100):c[1]/max*100)+"%"})),
+    h("span",{class:"num"},ym(c[1]),prevT&&pby[c[0]]!==undefined&&pby[c[0]]!==c[1]?h("small",{class:"cdelta",text:(c[1]>pby[c[0]]?"↑":"↓")+ym(Math.abs(c[1]-pby[c[0]]))}):null,(S.cb||{})[c[0]]>0?h("small",{class:"cdelta cbp",text:"予算の"+Math.round(c[1]/S.cb[c[0]]*100)+"%"}):null))));
+  renderLedX(m,list);
   const box=$("lg-list");clear(box);
   const LL=SQ.lg?S.expenses.filter(e=>qHit(SQ.lg,[e.memo||"",e.store||"",e.cat||""])):list;
   if(SQ.lg&&!LL.length){box.append(emptyBox("search","「"+SQ.lg+"」は見つかりません","別の言葉で探してみてください。"));return}
@@ -2878,6 +3004,7 @@ $("bk-out").addEventListener("click",()=>{
     a.href=URL.createObjectURL(blob);a.download="kakei-note-"+today()+".json";
     document.body.append(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    LSS("kakei-lastbk",today());showBkLast();
     say("bk-status","書き出しました。");
   }catch(e){say("bk-status","書き出せませんでした。",true)}
 });
@@ -2894,6 +3021,78 @@ $("bk-in").addEventListener("change",async()=>{
   }catch(e){say("bk-status","このファイルは読み込めませんでした。",true)}
   $("bk-in").value="";
 });
+/* ---------- CSV・バックアップのお知らせ・古い記録の整理 ---------- */
+const LSG=k=>{try{return localStorage.getItem(k)||""}catch(e){return ""}},LSS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const dayDiff=(a,b)=>Math.round((new Date(b+"T00:00:00")-new Date(a+"T00:00:00"))/86400000);
+function showBkLast(){const d=LSG("kakei-lastbk");$("bk-last").textContent=d?"最後に書き出した日: "+d.slice(0,4)+"年"+(+d.slice(5,7))+"月"+(+d.slice(8))+"日":"まだ書き出していません。"}
+$("csv-out").addEventListener("click",()=>{
+  try{
+    const NL=String.fromCharCode(13,10),q=v=>'"'+String(v==null?"":v).split('"').join('""')+'"';
+    const rows=S.expenses.filter(e=>!e.sample).slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+    if(!rows.length){say("bk-status","書き出せる支出がまだありません。",true);return}
+    const out=["日付,分類,金額,お店,メモ,記入者"].concat(rows.map(e=>[e.date,e.cat,e.amount,e.store,e.memo,e.by].map(q).join(",")));
+    const blob=new Blob([String.fromCharCode(65279)+out.join(NL)],{type:"text/csv;charset=utf-8"});
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);a.download="kakei-"+today()+".csv";
+    document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    say("bk-status","支出 "+rows.length+"件をCSVで書き出しました。");
+  }catch(e){say("bk-status","書き出せませんでした。",true)}
+});
+function arcPlan(){
+  const cut=shiftMonth(today().slice(0,7),-12);
+  const oldE=S.expenses.filter(e=>!e.sample&&e.date.slice(0,7)<cut);
+  const groups={};oldE.forEach(e=>{const k=e.date.slice(0,7)+"|"+e.cat;(groups[k]=groups[k]||[]).push(e)});
+  const gs=Object.keys(groups).filter(k=>groups[k].length>1);
+  const latest={};
+  S.prices.forEach(p=>{const k=p.pid+"|"+p.store;if(!latest[k]||p.date>latest[k])latest[k]=p.date});
+  const oldP=S.prices.filter(p=>!p.sample&&p.date&&p.date.slice(0,7)<cut&&latest[p.pid+"|"+p.store]>p.date);
+  return {gs:gs,groups:groups,oldP:oldP};
+}
+function renderArc(){
+  const p=arcPlan(),n=p.gs.reduce((s,k)=>s+p.groups[k].length,0)+p.oldP.length;
+  $("arc-info").textContent="いまの記録は "+(S.expenses.length+S.prices.length)+"件です。"+(n?"1年より前の "+n+"件を、月ごとの合計にまとめられます。":"まとめられる古い記録はありません。");
+  $("arc-run").disabled=!n;
+}
+$("arc-run").addEventListener("click",()=>{
+  const p=arcPlan(),goneE=[],goneP=[],made=[];
+  mutate(()=>{
+    p.gs.forEach(k=>{
+      const m=k.split("|")[0],cat=k.split("|")[1],g=p.groups[k],sum=g.reduce((s,e)=>s+e.amount,0),id="arc-"+m+"-"+cat;
+      g.forEach(e=>goneE.push(JSON.parse(JSON.stringify(e))));
+      S.expenses=S.expenses.filter(e=>g.indexOf(e)<0);
+      S.expenses.push({id:id,date:m+"-01",store:"",cat:cat,amount:sum,memo:"(まとめ) "+m.slice(0,4)+"年"+(+m.slice(5))+"月の"+cat,arc:1});
+      made.push(id);
+    });
+    const ids=new Set(p.oldP.map(x=>x.id));
+    p.oldP.forEach(x=>goneP.push(JSON.parse(JSON.stringify(x))));
+    S.prices=S.prices.filter(x=>!ids.has(x.id));
+  });
+  renderArc();
+  toast("古い記録をまとめました",{label:"元に戻す",fn:()=>{
+    mutate(()=>{
+      S.expenses=S.expenses.filter(e=>made.indexOf(e.id)<0);
+      const now=Date.now();
+      goneE.forEach(r=>{r.u=now;if(S.del)delete S.del[r.id];S.expenses.push(r)});
+      goneP.forEach(r=>{r.u=now;if(S.del)delete S.del[r.id];S.prices.push(r)});
+    });
+    renderArc();toast("元に戻しました");
+  }});
+});
+$("gear").addEventListener("click",()=>{renderArc();showBkLast()});
+(function(){
+  if(!LSG("kakei-first"))LSS("kakei-first",today());
+  showBkLast();renderArc();
+  setTimeout(()=>{
+    const n=S.expenses.filter(e=>!e.sample).length+S.prices.filter(e=>!e.sample).length;
+    if(n<5)return;
+    const base=LSG("kakei-lastbk")||LSG("kakei-first");
+    if(dayDiff(base,today())<30||LSG("kakei-bknag")===today())return;
+    LSS("kakei-bknag",today());
+    toast("バックアップから1か月以上たちました",{label:"書き出す",fn:()=>{prevTab=tab;go("settings");renderArc();showBkLast();setTimeout(()=>{try{$("bk-out").scrollIntoView({behavior:"smooth",block:"center"})}catch(e){}},500)}});
+  },2500);
+})();
+
 let camReader=null,camAudio=null,camDone=false;
 let camStream=null,camTimer=null;
 function camClose(){
