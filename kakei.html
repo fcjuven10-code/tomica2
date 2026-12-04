@@ -563,6 +563,17 @@ h2.fold-h:active{opacity:.7}
 .subd>summary{font-weight:600}
 #an-seg button{padding:0 4px}
 .rc-catrow{display:flex;align-items:center;gap:10px}.rc-catrow select{flex:1;min-width:0}.rc-catrow .num{font-weight:700;white-space:nowrap}
+.lcard{margin-top:12px}
+.lgh{display:flex;align-items:center;gap:10px;padding:2px 0 6px;list-style:none;cursor:default}
+.ldone>summary{cursor:pointer}.ldone>summary::-webkit-details-marker{display:none}
+.ldot{width:14px;height:14px;border-radius:50%;flex:none;background:hsl(var(--h) 75% 55%)}
+.ldot.ok{background:#34c759}
+.lname{font-size:17px;font-weight:800;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lcount{color:var(--muted);font-weight:600}
+.lplus{width:32px;height:32px;border-radius:50%;border:0;background:color-mix(in srgb,var(--muted) 18%,transparent);color:var(--muted);display:grid;place-items:center;padding:0;flex:none}
+.lplus svg{width:16px;height:16px}
+.ldone .rows{margin-top:4px}
+.row.li select.li-store{max-width:42%}
 [hidden]{display:none!important}
 html,body{margin:0}
 .top-right{display:flex;align-items:center;gap:8px}
@@ -1668,6 +1679,7 @@ function listHint(it,best){
   return out.join(" ・ ");
 }
 let LS="";try{LS=localStorage.getItem("kakei-ls")||""}catch(e){}
+let DONE_OPEN=false;
 function renderList(){
   const box=$("h-list"),keep=$("li-in")?$("li-in").value:"",keepS=$("li-store")?$("li-store").value:"";
   clear(box);
@@ -1696,34 +1708,52 @@ function renderList(){
     ms.addEventListener("change",()=>{LS=ms.value;try{localStorage.setItem("kakei-ls",LS)}catch(e){}renderList()});
     box.append(ms);
   }
-  const info=L0.map(it=>{
-    const best=it.done?null:bestOf(it.name);
-    let g=1;
-    if(it.done)g=3;
-    else if(LS){
-      if(it.store===LS||(!it.store&&best&&best.store===LS))g=0;
-      else if(it.store||(best&&best.store!==LS))g=2;
-    }
-    return {it:it,best:best,g:g};
-  }).sort((a,b)=>a.g-b.g);
-  const card=h("div",{class:"card"},h("div",{class:"rows"},info.map(x=>{
-    const it=x.it,hint=it.done?"":listHint(it,x.best);
-    const here=LS&&x.g===0;
-    const sel=h("select",{class:"li-store","aria-label":it.name+"のお店"},[opt("","お店",!it.store)].concat(
+  const info=L0.map(it=>({it:it,best:it.done?null:bestOf(it.name)}));
+  const gkey=x=>x.it.store||((LS&&x.best&&x.best.store===LS)?LS:"");
+  const rowEl=(x,done)=>{
+    const it=x.it,hint=done?"":listHint(it,x.best);
+    const sel=h("select",{class:"li-store","aria-label":it.name+"のお店"},[opt("","お店なし",!it.store)].concat(
       ((!it.store||S.stores.includes(it.store))?S.stores:S.stores.concat([it.store])).map(s=>opt(s,s,s===it.store))));
     sel.addEventListener("change",()=>mutate(()=>{it.store=sel.value}));
-    return h("div",{class:"row li"+(it.done?" done":"")+(x.g===2?" dim":"")},
-      h("button",{class:"ring",type:"button","aria-label":it.name+(it.done?"を未完了に戻す":"を買った"),"aria-pressed":it.done?"true":"false",
+    return h("div",{class:"row li"+(done?" done":"")},
+      h("button",{class:"ring",type:"button","aria-label":it.name+(done?"を未購入に戻す":"を買った"),"aria-pressed":done?"true":"false",
         onclick:()=>mutate(()=>{it.done=!it.done})}),
-      h("div",{class:"grow"},h("div",{class:"name"},here?h("span",{class:"tag best",text:"ここ"}):null,it.name),hint?h("div",{class:"meta",text:hint}):null),
-      it.done?null:sel);
-  })));
-  box.append(card);
-  if(L0.some(x=>x.done))box.append(h("button",{class:"btn sm",type:"button",style:"margin-top:8px",text:"買ったものを消す",onclick:()=>{
-    const snap=JSON.stringify(S);
-    mutate(()=>{S.list=S.list.filter(x=>!x.done)});
-    toast("消しました",{label:"元に戻す",fn:()=>restoreFrom(snap)});
-  }}));
+      h("div",{class:"grow"},h("div",{class:"name",text:it.name}),done?(it.store?h("div",{class:"meta",text:it.store}):null):(hint?h("div",{class:"meta",text:hint}):null)),
+      done?null:sel);
+  };
+  const act=info.filter(x=>!x.it.done),doneL=info.filter(x=>x.it.done);
+  const groups=new Map();
+  act.forEach(x=>{const k=gkey(x);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x)});
+  const order=[];
+  if(LS&&groups.has(LS))order.push(LS);
+  S.stores.forEach(s=>{if(s!==LS&&groups.has(s))order.push(s)});
+  [...groups.keys()].forEach(k=>{if(k&&!order.includes(k))order.push(k)});
+  if(groups.has(""))order.push("");
+  if(!act.length)box.append(h("p",{class:"small muted",style:"margin:10px 4px",text:"買うものはありません。"}));
+  order.forEach(k=>{
+    const items=groups.get(k);
+    const plus=h("button",{class:"lplus",type:"button","aria-label":(k||"お店なし")+"に追加",onclick:()=>{const sl=$("li-store");if(sl)sl.value=k;const i=$("li-in");if(i){i.focus();try{i.scrollIntoView({behavior:"smooth",block:"center"})}catch(e){}}}},svgPlus());
+    box.append(h("div",{class:"card lcard"},
+      h("div",{class:"lgh"},
+        h("span",{class:"ldot",style:k?"--h:"+hueOf(k):"--h:210;filter:grayscale(.8)"}),
+        h("b",{class:"lname",text:k||"お店なし"}),
+        k&&k===LS?h("span",{class:"tag best",text:"今日"}):null,
+        h("span",{class:"lcount",text:String(items.length)}),plus),
+      h("div",{class:"rows"},items.map(x=>rowEl(x,false)))));
+  });
+  if(doneL.length){
+    const d=h("details",{class:"card lcard ldone"+(DONE_OPEN?"":"")},
+      h("summary",{class:"lgh"},h("span",{class:"ldot ok"}),h("b",{class:"lname",text:"購入済み"}),h("span",{class:"lcount",text:String(doneL.length)})),
+      h("div",{class:"rows"},doneL.map(x=>rowEl(x,true))),
+      h("button",{class:"btn sm",type:"button",style:"margin-top:10px",text:"購入済みを消す",onclick:()=>{
+        const snap=JSON.stringify(S);
+        mutate(()=>{S.list=S.list.filter(x=>!x.done)});
+        toast("消しました",{label:"元に戻す",fn:()=>restoreFrom(snap)});
+      }}));
+    d.open=DONE_OPEN;
+    d.addEventListener("toggle",()=>{DONE_OPEN=d.open});
+    box.append(d);
+  }
 }
 function renderHome(){
   renderList();
@@ -2945,9 +2975,9 @@ function applyReceipt(d){
   $("lg-amount").value=String(total);
   const items=Array.isArray(d.items)?d.items.filter(x=>x&&x.name):[];
   let cat=CATS.includes(d.category)?d.category:"その他";
-  const hay=(store+" "+items.map(x=>x.name).join(" ")).normalize("NFKC");
-  if(/電力|電気|ガス|水道|エネルギー|エナジー|でんき|ENEOS|東京ガス|大阪ガス/i.test(hay))cat="光熱費";
-  else if(/NTT|ドコモ|docomo|au\b|KDDI|ソフトバンク|SoftBank|楽天モバイル|ahamo|povo|UQ|インターネット|光回線|通信|プロバイダ|Wi-?Fi/i.test(hay))cat="通信費";
+  const hay=store.normalize("NFKC");
+  if(/電力|電気|でんき|水道|エネルギー|エナジー|東京ガス|大阪ガス|東邦ガス|西部ガス|ガス株式会社|ガス局|プロパン|ENEOS/i.test(hay))cat="光熱費";
+  else if(/NTT|ドコモ|docomo|^au$|KDDI|ソフトバンク|SoftBank|楽天モバイル|ahamo|povo|UQ|インターネット|光回線|プロバイダ|ケーブルテレビ/i.test(hay))cat="通信費";
   else if(/家賃|管理費|不動産|住宅|マンション/.test(hay))cat="住まい";
   $("lg-cat").value=cat;
   const memo=items.slice(0,6).map(x=>String(x.name).trim()).join("、")+(items.length>6?" ほか"+(items.length-6)+"点":"");
@@ -2956,7 +2986,9 @@ function applyReceipt(d){
   RC={items:[],total:total,active:true};
   items.forEach(x=>{
     const price=Math.round(num(x.price));
-    const it={name:String(x.name).trim(),price:price,cat:guessItemCat(x.name,cat)};RC.items.push(it);
+    const billCat=["光熱費","通信費","住まい"].includes(cat);
+    const aiCat=CATS.includes(x.category)&&!["光熱費","通信費","住まい"].includes(x.category)?x.category:"";
+    const it={name:String(x.name).trim(),price:price,cat:billCat?cat:(DAILY_RE.test(String(x.name).normalize("NFKC"))?"日用品":(aiCat||cat))};RC.items.push(it);
     const csel=h("select",{class:"rc-cat","aria-label":"分類"},CATS.map(c=>opt(c,c,c===it.cat)));
     csel.addEventListener("change",()=>{it.cat=csel.value;rcRefresh()});
     const nm=h("input",{type:"text",value:String(x.name).trim(),class:"rc-nm","aria-label":"商品名(直せます)"});
