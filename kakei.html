@@ -631,6 +631,19 @@ h2>.svgi,.rc-sum>.svgi{background:none!important;padding:0!important;border-radi
 .lcard{margin-bottom:16px}
 .row .meta{opacity:.9}
 .card+.card{margin-top:14px}
+/* 支出のバーと金額をそろえる */
+.summary .cat,.cat{grid-template-columns:104px minmax(0,1fr) 78px;gap:8px;align-items:center}
+.cat .catn{min-width:0;white-space:nowrap}
+.cat .num{text-align:right;justify-self:end;white-space:nowrap;display:flex;flex-direction:column;align-items:flex-end;line-height:1.25}
+.cat .num .cdelta{font-size:11px;opacity:.8}
+/* 商品カードをコンパクトに */
+.pcard{padding-top:10px;padding-bottom:10px}
+.pcard>summary{min-height:40px;gap:8px}
+.ptitle h3{display:flex;align-items:center;gap:8px;font-size:16px}
+.ptitle h3 .ico{margin:0;font-size:1.1em;flex:none}
+.ptitle h3 .svgi{margin:0!important;--s:1.3em}
+.psub{font-size:12px;margin-top:1px}
+.pcard+.pcard,.stack>.pcard{margin-top:0}
 [hidden]{display:none!important}
 html,body{margin:0}
 .top-right{display:flex;align-items:center;gap:8px}
@@ -1829,7 +1842,7 @@ function renderList(){
   order.filter(k=>!LS||k===LS).forEach(k=>{
     const items=groups.get(k);
     const plus=h("button",{class:"lplus",type:"button","aria-label":(k||"お店なし")+"に追加",onclick:()=>{const sl=$("li-store");if(sl)sl.value=k;const i=$("li-in");if(i){i.focus();try{i.scrollIntoView({behavior:"smooth",block:"center"})}catch(e){}}}},svgPlus());
-    const LIM=5,open=EXP.has(k),more=items.length>LIM;
+    const LIM=3,open=EXP.has(k),more=items.length>LIM;
     const shown=(more&&!open)?items.slice(0,LIM):items;
     box.append(h("div",{class:"card lcard",style:k?"--h:"+hueOf(k):"--h:210;filter:grayscale(.6)"},
       h("div",{class:"lgh"},
