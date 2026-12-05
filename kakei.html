@@ -574,6 +574,35 @@ h2.fold-h:active{opacity:.7}
 .lplus svg{width:16px;height:16px}
 .ldone .rows{margin-top:4px}
 .row.li select.li-store{max-width:42%}
+.mergesel{max-width:32%;min-width:0;font-size:12px;padding:5px 6px;margin-right:6px}
+.lcard{border-left:5px solid hsl(var(--h,210) 75% 55%)}
+.ltoday{background:color-mix(in srgb,hsl(35 90% 55%) 12%,var(--surface,#1c1c1e))}
+.lstar{color:#ff9f0a;font-size:18px;width:14px;text-align:center}
+.lmore{display:block;width:100%;margin-top:6px;padding:10px;border:0;border-radius:12px;background:color-mix(in srgb,var(--muted) 14%,transparent);color:var(--muted);font:600 14px var(--font-body)}
+.row.li .qty{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--accent,#34c759) 22%,transparent);color:var(--accent,#34c759);font-size:13px;font-weight:700}
+/* 文字を小さく・すっきり */
+body{font-size:15px;line-height:1.5}
+.top h1{font-size:26px}
+h2{font-size:17px;margin:20px 4px 8px}
+h3{font-size:15px}
+label{font-size:12px;margin:10px 2px 4px}
+.small{font-size:12px}
+.row .name{font-size:15px;font-weight:600}
+.row .meta{font-size:12px}
+.row .price{font-size:18px}
+.row .price small,.row .price small.diff{font-size:11px}
+.tag{font-size:11px;padding:1px 8px}
+.summary .big{font-size:34px}
+.summary .lbl,.summary .sub{font-size:12px}
+details.card>summary.rc-sum{font-size:15px}
+.lname{font-size:15px}
+.btn{font-size:15px;min-height:42px}
+.btn.sm{font-size:13px;min-height:34px}
+.form .btn.primary{font-size:16px;min-height:46px}
+.cat,.tally-row{font-size:13px}
+.cmp-row .val{font-size:18px}
+.bigprice .num{font-size:24px}
+.intro-t{font-size:20px}.intro-d{font-size:14px}
 [hidden]{display:none!important}
 html,body{margin:0}
 .top-right{display:flex;align-items:center;gap:8px}
@@ -625,7 +654,7 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
 
 <main>
   <div class="banner" id="banner" hidden>
-    <span>表示中のデータは使い方の例です。自分のデータを入れる前に消せます。</span>
+    <span>いまは例のデータです</span>
     <button class="btn sm" type="button" id="clear-sample">例を消す</button>
   </div>
 
@@ -643,14 +672,14 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
     <div id="h-list" class="stack"></div>
     <h2><span data-i="tag"></span>今日の特売</h2>
     <div id="h-deals" class="stack"></div>
-    <h2><span data-i="trophy"></span>店ごとの最安</h2>
+    <h2><span data-i="trophy"></span>お店別の最安</h2>
     <div id="h-best" class="stack"></div>
   </section>
 
   <!-- 価格比較 -->
   <section class="view" id="view-prices" hidden>
     <div class="head-row">
-      <h2><span data-i="scale"></span>お店の値段を比べる</h2>
+      <h2><span data-i="scale"></span>値段を比べる</h2>
       <button class="btn sm primary" type="button" id="pf-toggle">価格を記録</button>
     </div>
     <form class="card form" id="pf" hidden>
@@ -663,7 +692,7 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
       <label for="pf-store">お店</label>
       <select id="pf-store"></select>
       <div id="pf-newstorewrap" hidden>
-        <label for="pf-newstore">新しいお店の名前</label>
+        <label for="pf-newstore">新しいお店</label>
         <input id="pf-newstore" type="text" placeholder="例: C店" autocomplete="off">
       </div>
       <div class="row2">
@@ -674,7 +703,7 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
       </div>
       <div class="row2">
         <div>
-          <label for="pf-qty">内容量(任意)</label>
+          <label for="pf-qty">内容量</label>
           <input id="pf-qty" type="text" inputmode="decimal" placeholder="1000" autocomplete="off">
         </div>
         <div>
@@ -688,7 +717,7 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
       <input id="pf-date" type="date">
       <button class="btn primary" type="submit">記録する</button>
     </form>
-    <h2><span data-i="scale"></span>商品ごとの値段</h2>
+    <h2><span data-i="scale"></span>商品の値段</h2>
     <div class="searchbox"><input id="p-q" type="search" placeholder="商品名・お店で探す" autocomplete="off" aria-label="商品名・お店で探す"></div>
     <div id="p-tally"></div>
     <div id="p-list" class="stack" style="margin-top:12px"></div>
@@ -701,11 +730,11 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
       <label for="fl-store">お店</label>
       <select id="fl-store"></select>
       <div id="fl-newstorewrap" hidden>
-        <label for="fl-newstore">新しいお店の名前</label>
+        <label for="fl-newstore">新しいお店</label>
         <input id="fl-newstore" type="text" placeholder="例: C店" autocomplete="off">
       </div>
       <a class="btn" id="fl-find" href="https://www.google.com/search?q=%E3%83%81%E3%83%A9%E3%82%B7" target="_blank" rel="noopener noreferrer" style="margin-top:10px;display:flex;align-items:center;justify-content:center;text-decoration:none">このお店のチラシを探す(外部サイト)</a>
-      <label for="fl-file">チラシの写真(複数OK)</label>
+      <label for="fl-file">チラシの写真</label>
       <input id="fl-file" type="file" accept="image/*" multiple>
       <div class="inline" style="margin-top:14px">
         <button class="btn primary" style="margin:0;flex:1" type="button" id="fl-run">写真から読み取る</button>
@@ -727,24 +756,24 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
         <label for="fm-store">お店</label>
         <select id="fm-store"></select>
         <div id="fm-newstorewrap" hidden>
-          <label for="fm-newstore">新しいお店の名前</label>
+          <label for="fm-newstore">新しいお店</label>
           <input id="fm-newstore" type="text" placeholder="例: C店" autocomplete="off">
         </div>
         <label for="fm-name">商品名</label>
         <input id="fm-name" type="text" placeholder="例: 卵 10個" autocomplete="off">
         <div class="row2">
-          <div><label for="fm-price">特売価格(円)</label>
+          <div><label for="fm-price">特売の値段(円)</label>
           <input id="fm-price" type="text" inputmode="numeric" placeholder="158" autocomplete="off"></div>
           <div><label for="fm-tax">税</label>
           <select id="fm-tax"><option value="in">税込</option><option value="ex8">税抜(8%)</option><option value="ex10">税抜(10%)</option></select></div>
         </div>
-        <label id="fm-wd-label">曜日で決まっている場合</label>
+        <label id="fm-wd-label">曜日</label>
         <div class="wd" role="group" aria-labelledby="fm-wd-label" id="fm-wd"></div>
         <div class="row2">
           <div><label for="fm-start">開始日</label><input id="fm-start" type="date"></div>
           <div><label for="fm-end">終了日</label><input id="fm-end" type="date"></div>
         </div>
-        <label for="fm-note">条件(任意)</label>
+        <label for="fm-note">条件</label>
         <input id="fm-note" type="text" placeholder="例: お一人様2点まで" autocomplete="off">
         <button class="btn primary" type="submit">追加する</button>
       </form>
@@ -770,7 +799,7 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
       <div class="lbl">この月の支出</div>
       <div class="big" id="lg-total">¥0</div>
       <div id="lg-cats"></div>
-      <label for="lg-budget" style="margin-top:14px">毎月の予算(円)</label>
+      <label for="lg-budget" style="margin-top:14px">月の予算(円)</label>
       <input id="lg-budget" type="text" inputmode="numeric" placeholder="60000" autocomplete="off">
     </div>
     <details class="card" id="an-card" style="margin-top:12px">
@@ -792,20 +821,20 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
         <summary class="rc-sum"><span data-i="camera"></span>写真から入力(レシート・明細書)</summary>
         <input id="rc-file" type="file" accept="image/*" style="margin-top:8px">
         <button class="btn primary" type="button" id="rc-run" style="margin-top:10px">写真を読み取る</button>
-        <p class="small muted" style="margin-top:8px">電気・ガス・水道・通信の明細書もOK。金額は請求額が入ります。</p>
+        <p class="small muted" style="margin-top:8px">電気・ガス・水道の明細もOK</p>
         <p class="status" id="rc-status" role="status"></p>
         <details id="rc-items-wrap" hidden><summary>読み取った品目</summary><div id="rc-items" class="small"></div></details>
       </details>
       <form class="form" id="lg-form">
         <div class="row2">
           <div><label for="lg-date">日付</label><input id="lg-date" type="date"></div>
-          <div><label for="lg-amount">金額(円・税込)</label><input id="lg-amount" type="text" inputmode="numeric" placeholder="1280" autocomplete="off"></div>
+          <div><label for="lg-amount">金額(円)</label><input id="lg-amount" type="text" inputmode="numeric" placeholder="1280" autocomplete="off"></div>
         </div>
         <div class="row2">
           <div><label for="lg-cat">分類</label><select id="lg-cat"></select></div>
-          <div><label for="lg-store">お店</label><select id="lg-store"></select><div id="lg-newstorewrap" hidden><label for="lg-newstore">新しいお店の名前</label><input id="lg-newstore" type="text" placeholder="例: C店" autocomplete="off"></div></div>
+          <div><label for="lg-store">お店</label><select id="lg-store"></select><div id="lg-newstorewrap" hidden><label for="lg-newstore">新しいお店</label><input id="lg-newstore" type="text" placeholder="例: C店" autocomplete="off"></div></div>
         </div>
-        <label for="lg-memo">メモ(任意)</label>
+        <label for="lg-memo">メモ</label>
         <input id="lg-memo" type="text" placeholder="例: 週末のまとめ買い" autocomplete="off">
         <div class="sharebox">
           <label class="chk" for="lg-share"><input id="lg-share" type="checkbox">値段比較にも入れる</label>
@@ -814,7 +843,7 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
             <input id="lg-pname" type="text" placeholder="例: 牛乳 1L" list="lg-plist" autocomplete="off">
             <datalist id="lg-plist"></datalist>
             <div class="row2">
-              <div><label for="lg-pqty">内容量(任意)</label><input id="lg-pqty" type="text" inputmode="decimal" placeholder="1000" autocomplete="off"></div>
+              <div><label for="lg-pqty">内容量</label><input id="lg-pqty" type="text" inputmode="decimal" placeholder="1000" autocomplete="off"></div>
               <div><label for="lg-punit">単位</label><select id="lg-punit"><option value="">なし</option><option value="g">g</option><option value="ml">ml</option><option value="個">個</option><option value="枚">枚</option></select></div>
             </div>
           </div>
@@ -842,16 +871,16 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
 
   <!-- 商品 -->
   <section class="view" id="view-items" hidden>
-    <h2><span data-i="barcode"></span>バーコードで商品を呼び出す</h2>
+    <h2><span data-i="barcode"></span>バーコード</h2>
     <div class="card form">
       <form id="bc-form">
-        <label for="bc-input">バーコードの番号</label>
+        <label for="bc-input">番号</label>
         <div class="inline">
           <input id="bc-input" type="text" inputmode="numeric" placeholder="4901234567894" autocomplete="off">
           <button class="btn" type="submit">呼び出す</button>
         </div>
       </form>
-      <label for="bc-file">または写真で読み取る</label>
+      <label for="bc-file">写真で読む</label>
       <input id="bc-file" type="file" accept="image/*" capture="environment">
       <button class="btn" type="button" id="cam-start" style="margin-top:10px;width:100%">バーコード読み取り</button>
       
@@ -1484,7 +1513,7 @@ function penBtn(kind,id,label){
 }
 const isEd=(kind,id)=>!!(editing&&editing.k===kind&&editing.id===id);
 function editForm(kind,id){
-  const arr={exp:"expenses",deal:"deals",prod:"products",price:"prices",fix:"fixed"}[kind];
+  const arr={exp:"expenses",deal:"deals",prod:"products",price:"prices",fix:"fixed",li:"list"}[kind];
   const r=S[arr].find(x=>x.id===id);
   if(!r)return null;
   const f=h("form",{class:"sharebox form editbox"});
@@ -1498,23 +1527,29 @@ function editForm(kind,id){
   };
   const taxSel=()=>{const v=taxVal(r);return h("select",{},opt("in","税込",v==="in"),opt("ex8","税抜(8%)",v==="ex8"),opt("ex10","税抜(10%)",v==="ex10"))};
   if(kind==="exp"){
-    add("date","日付",dt(r.date));add("amount","金額(円・税込)",txt(r.amount,"",""));
+    add("date","日付",dt(r.date));add("amount","金額(円)",txt(r.amount,"",""));
     add("store","お店",storeSel(r.store,true));
     add("cat","分類",h("select",{},CATS.map(c=>opt(c,c,c===r.cat))));
     add("memo","メモ",txt(r.memo||""));
   }else if(kind==="deal"){
     add("store","お店",storeSel(r.store,false));add("name","商品名",txt(r.name));
-    add("price","特売価格(円)",txt(r.price,"","numeric"));add("tax","税",taxSel());
+    add("price","特売の値段(円)",txt(r.price,"","numeric"));add("tax","税",taxSel());
     add("start","開始日",dt(r.start));add("end","終了日",dt(r.end));add("note","条件",txt(r.note||""));
   }else if(kind==="fix"){
     add("name","名前",txt(r.name));add("amount","金額(円)",txt(r.amount,"","numeric"));
     add("day","毎月の日",h("select",{},Array.from({length:31},(_,i)=>opt(String(i+1),i===30?"月末":(i+1)+"日",+r.day===i+1))));
     add("cat","分類",h("select",{},CATS.map(c=>opt(c,c,c===r.cat))));
+  }else if(kind==="li"){
+    add("name","買うもの",txt(r.name));
+    add("store","お店",storeSel(r.store,true));
+    add("qty","数量",txt(r.qty||"","例: 2"));
+    add("memo","メモ",txt(r.memo||"","例: いつものやつ"));
+    add("today","いつ?",h("select",{},opt("","いつか",!r.today),opt("1","今日買う",!!r.today)));
   }else if(kind==="prod"){
     add("name","商品名",txt(r.name));add("barcode","バーコード番号(任意)",txt(r.barcode||"","","numeric"));
   }else{
     add("store","お店",storeSel(r.store,false));add("price","値段(円)",txt(r.price,"","numeric"));add("tax","税",taxSel());
-    add("qty","内容量(任意)",txt(r.qty>0?r.qty:"","","decimal"));
+    add("qty","内容量",txt(r.qty>0?r.qty:"","","decimal"));
     add("unit","単位",h("select",{},opt("","なし",!r.unit),opt("g","g",r.unit==="g"),opt("ml","ml",r.unit==="ml"),opt("個","個",r.unit==="個"),opt("枚","枚",r.unit==="枚")));
     add("date","日付",dt(r.date));
   }
@@ -1526,10 +1561,11 @@ function editForm(kind,id){
     if(kind==="exp")S.expenses=S.expenses.filter(x=>x.id!==id);
     else if(kind==="deal")S.deals=S.deals.filter(x=>x.id!==id);
     else if(kind==="fix")S.fixed=S.fixed.filter(x=>x.id!==id);
+    else if(kind==="li")S.list=S.list.filter(x=>x.id!==id);
     else if(kind==="prod"){S.products=S.products.filter(x=>x.id!==id);S.prices=S.prices.filter(x=>x.pid!==id)}
     else S.prices=S.prices.filter(x=>x.id!==id);
   });toast("削除しました",{label:"元に戻す",fn:()=>restoreFrom(snap)})};
-  f.append(h("div",{class:"del-row"},h("span",{class:"small muted",text:"この記録を消す"}),slideDel("削除",delFn)));
+  f.append(h("div",{class:"del-row"},h("span",{class:"small muted",text:"消す"}),slideDel("削除",delFn)));
   f.addEventListener("submit",ev=>{
     ev.preventDefault();
     const v={};Object.keys(R).forEach(key=>{v[key]=R[key].value.trim?R[key].value.trim():R[key].value});
@@ -1551,6 +1587,9 @@ function editForm(kind,id){
       if(!v.name)return bad("名前を入れてください");
       if(!(a>0))return bad("金額を入れてください");
       patch={name:v.name,amount:a,day:+v.day,cat:v.cat};
+    }else if(kind==="li"){
+      if(!v.name)return bad("買うものを入れてください");
+      patch={name:v.name,store:v.store,qty:v.qty,memo:v.memo,today:v.today==="1"};
     }else if(kind==="prod"){
       if(!v.name)return bad("商品名を入れてください");
       const bc=v.barcode.replace(/\s/g,"");
@@ -1599,10 +1638,32 @@ function renderAll(){
 function renderStoreMgr(){
   const box=$("st-list");if(!box)return;
   clear(box);
-  if(!S.stores.length){box.append(h("p",{class:"small muted",text:"お店はまだありません。"}));return}
+  if(!S.stores.length){box.append(h("p",{class:"small muted",text:"まだありません"}));return}
   box.append(h("div",{class:"rows"},S.stores.map(n=>
     h("div",{class:"row"},
       h("div",{class:"grow"},h("div",{class:"name"},storeTag(n))),
+      (()=>{
+        const others=S.stores.filter(x=>x!==n);
+        if(!others.length)return null;
+        const sel=h("select",{class:"mergesel","aria-label":n+"を他のお店にまとめる"},[opt("","まとめる",true)].concat(others.map(o=>opt(o,"→ "+o,false))));
+        sel.addEventListener("change",()=>{
+          const to=sel.value;if(!to)return;
+          const changed=[];
+          mutate(()=>{
+            ["prices","deals","list","expenses"].forEach(k=>(S[k]||[]).forEach(r=>{if(r.store===n){changed.push([k,r.id]);r.store=to}}));
+            S.stores=S.stores.filter(x=>x!==n);if(!S.sm)S.sm={};S.sm[n]={t:Date.now(),d:1};
+          });
+          toast("「"+n+"」を「"+to+"」にまとめました",{label:"元に戻す",fn:()=>{
+            mutate(()=>{
+              changed.forEach(c=>{const r=(S[c[0]]||[]).find(x=>x.id===c[1]);if(r)r.store=n});
+              if(!S.stores.includes(n))S.stores.push(n);
+              if(S.sm&&S.sm[n])S.sm[n]={t:Date.now(),d:0};
+            });
+            toast("元に戻しました");
+          }});
+        });
+        return sel;
+      })(),
       slideKill("削除",()=>{
         const snap=JSON.stringify(S);
         mutate(()=>{S.stores=S.stores.filter(x=>x!==n);if(!S.sm)S.sm={};S.sm[n]={t:Date.now(),d:1}});
@@ -1613,7 +1674,7 @@ function renderFixed(){
   const box=$("fx-list");if(!box)return;
   clear(box);
   const L=S.fixed||[];
-  if(!L.length){box.append(h("p",{class:"small muted",style:"margin:6px 4px",text:"家賃や通信費などを入れると、毎月自動で支出に入ります。"}));return}
+  if(!L.length){box.append(h("p",{class:"small muted",style:"margin:6px 4px",text:"毎月、自動で支出に入ります"}));return}
   box.append(h("div",{class:"card"},h("div",{class:"rows"},L.slice().sort((a,b)=>a.day-b.day).map(x=>
     h("div",{class:"row"+(isEd("fix",x.id)?" editing":"")},
       h("div",{class:"grow"},h("div",{class:"name"},x.name),h("div",{class:"meta",text:(x.day>=31?"毎月 月末":"毎月"+x.day+"日")+" ・ "+x.cat})),
@@ -1679,7 +1740,7 @@ function listHint(it,best){
   return out.join(" ・ ");
 }
 let LS="";try{LS=localStorage.getItem("kakei-ls")||""}catch(e){}
-let DONE_OPEN=false;
+let DONE_OPEN=false;const EXP=new Set();
 function renderList(){
   const box=$("h-list"),keep=$("li-in")?$("li-in").value:"",keepS=$("li-store")?$("li-store").value:"";
   clear(box);
@@ -1701,47 +1762,61 @@ function renderList(){
   });
   box.append(f);
   const L0=S.list||[];
-  if(!L0.length){box.append(h("p",{class:"small muted",style:"margin:6px 4px",text:"買うものを入れると、いちばん安いお店が出ます。"}));return}
+  if(!L0.length){box.append(h("p",{class:"small muted",style:"margin:6px 4px",text:"最安のお店が出ます"}));return}
   if(LS&&!S.stores.includes(LS))LS="";
   const info=L0.map(it=>({it:it,best:it.done?null:bestOf(it.name)}));
   const gkey=x=>x.it.store||(x.best?x.best.store:"");
   const rowEl=(x,done)=>{
     const it=x.it,hint=done?"":listHint(it,x.best);
-    const sel=h("select",{class:"li-store","aria-label":it.name+"のお店"},[opt("",x.best&&!done?"最安: "+x.best.store:"お店なし",!it.store)].concat(
-      ((!it.store||S.stores.includes(it.store))?S.stores:S.stores.concat([it.store])).map(s=>opt(s,s,s===it.store))));
-    sel.addEventListener("change",()=>mutate(()=>{it.store=sel.value}));
-    return h("div",{class:"row li"+(done?" done":"")},
+    const qtxt=it.qty?(/^\d+$/.test(String(it.qty))?"×"+it.qty:String(it.qty)):"";
+    const sub=[];
+    if(!done&&it.today)sub.push(it.store||(x.best?x.best.store:"お店なし"));
+    if(it.memo)sub.push(it.memo);
+    if(done&&it.store)sub.push(it.store);
+    const metaTxt=sub.join(" ・ ");
+    return h("div",{class:"row li"+(done?" done":"")+(isEd("li",it.id)?" editing":"")},
       h("button",{class:"ring",type:"button","aria-label":it.name+(done?"を未購入に戻す":"を買った"),"aria-pressed":done?"true":"false",
         onclick:()=>mutate(()=>{it.done=!it.done})}),
-      h("div",{class:"grow"},h("div",{class:"name",text:it.name}),done?(it.store?h("div",{class:"meta",text:it.store}):null):(hint?h("div",{class:"meta",text:hint}):null)),
-      done?null:sel);
+      h("div",{class:"grow"},
+        h("div",{class:"name"},it.name,qtxt?h("span",{class:"qty",text:qtxt}):null),
+        metaTxt?h("div",{class:"meta",text:metaTxt}):null,
+        (!done&&hint)?h("div",{class:"meta",text:hint}):null),
+      done?null:penBtn("li",it.id,it.name),
+      isEd("li",it.id)?editForm("li",it.id):null);
   };
   const act=info.filter(x=>!x.it.done),doneL=info.filter(x=>x.it.done);
   const groups=new Map();
-  act.forEach(x=>{const k=gkey(x);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x)});
+  const todayL=act.filter(x=>x.it.today);
+  act.filter(x=>!x.it.today).forEach(x=>{const k=gkey(x);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x)});
   const order=[];
   if(LS&&groups.has(LS))order.push(LS);
   S.stores.forEach(s=>{if(s!==LS&&groups.has(s))order.push(s)});
   [...groups.keys()].forEach(k=>{if(k&&!order.includes(k))order.push(k)});
   if(groups.has(""))order.push("");
   LS="";
-  if(!act.length)box.append(h("p",{class:"small muted",style:"margin:10px 4px",text:"買うものはありません。"}));
+  if(!act.length)box.append(h("p",{class:"small muted",style:"margin:10px 4px",text:"なし"}));
+  if(todayL.length)box.append(h("div",{class:"card lcard ltoday",style:"--h:35"},
+    h("div",{class:"lgh"},h("span",{class:"lstar"},"★"),h("b",{class:"lname",text:"今日買うもの"}),h("span",{class:"lcount",text:String(todayL.length)})),
+    h("div",{class:"rows"},todayL.map(x=>rowEl(x,false)))));
   order.filter(k=>!LS||k===LS).forEach(k=>{
     const items=groups.get(k);
     const plus=h("button",{class:"lplus",type:"button","aria-label":(k||"お店なし")+"に追加",onclick:()=>{const sl=$("li-store");if(sl)sl.value=k;const i=$("li-in");if(i){i.focus();try{i.scrollIntoView({behavior:"smooth",block:"center"})}catch(e){}}}},svgPlus());
-    box.append(h("div",{class:"card lcard"},
+    const LIM=5,open=EXP.has(k),more=items.length>LIM;
+    const shown=(more&&!open)?items.slice(0,LIM):items;
+    box.append(h("div",{class:"card lcard",style:k?"--h:"+hueOf(k):"--h:210;filter:grayscale(.6)"},
       h("div",{class:"lgh"},
         h("span",{class:"ldot",style:k?"--h:"+hueOf(k):"--h:210;filter:grayscale(.8)"}),
         h("b",{class:"lname",text:k||"お店なし"}),
         h("span",{class:"lcount",text:String(items.length)}),plus),
-      h("div",{class:"rows"},items.map(x=>rowEl(x,false)))));
+      h("div",{class:"rows"},shown.map(x=>rowEl(x,false))),
+      more?h("button",{class:"lmore",type:"button",text:open?"たたむ ▲":"あと"+(items.length-LIM)+"件を見る ▼",onclick:()=>{if(open)EXP.delete(k);else EXP.add(k);renderList()}}):null));
   });
   const doneV=LS?doneL.filter(x=>x.it.store===LS):doneL;
   if(doneV.length){
     const d=h("details",{class:"card lcard ldone"+(DONE_OPEN?"":"")},
       h("summary",{class:"lgh"},h("span",{class:"ldot ok"}),h("b",{class:"lname",text:"購入済み"}),h("span",{class:"lcount",text:String(doneV.length)})),
       h("div",{class:"rows"},doneV.map(x=>rowEl(x,true))),
-      h("button",{class:"btn sm",type:"button",style:"margin-top:10px",text:"購入済みを消す",onclick:()=>{
+      h("button",{class:"btn sm",type:"button",style:"margin-top:10px",text:"全部消す",onclick:()=>{
         const snap=JSON.stringify(S);
         mutate(()=>{S.list=S.list.filter(x=>!(x.done&&(!LS||x.store===LS)))});
         toast("消しました",{label:"元に戻す",fn:()=>restoreFrom(snap)});
@@ -1768,7 +1843,7 @@ function renderHome(){
     el.textContent="";
     if(HIDE||!(S.budget>0)||dN<3||total<=0||pct>1)return;
     const proj=Math.round(total/dN*dim);
-    el.textContent=proj>S.budget?"このペースだと月末に約 "+yen(proj)+"(予算を "+yen(proj-S.budget)+" 超えそう)":"このペースなら予算内です(月末の目安 "+yen(proj)+")";
+    el.textContent=proj>S.budget?"月末は約 "+yen(proj)+"(予算超え)":"月末は約 "+yen(proj)+"(予算内)";
   })();
 
   const box=$("h-deals");clear(box);
@@ -1814,7 +1889,7 @@ function renderPrices(){
   if(ty.n>0){
     const top=ty.wins[0];
     const tdet=h("details",{class:"card pcard"},
-      h("summary",{class:"psum"},h("div",{class:"ptitle"},h("h3",{text:"どのお店が安い?"}),h("div",{class:"psub",text:top[1]>0?top[0]+"が最安 ("+top[1]+"/"+ty.n+"品)":"どの店も同じ値段"}))),
+      h("summary",{class:"psum"},h("div",{class:"ptitle"},h("h3",{text:"どこが安い?"}),h("div",{class:"psub",text:top[1]>0?top[0]+"が最安 ("+top[1]+"/"+ty.n+"品)":"どの店も同じ値段"}))),
       h("p",{class:"small muted",style:"margin:2px 0 8px"},
         top[1]>0?top[0]+"が、比べた"+ty.n+"品のうち"+top[1]+"品で最安です。":"比べた"+ty.n+"品は、どの店も同じ値段です。"),
       ty.wins.map(w=>h("div",{class:"tally-row"},
@@ -1848,7 +1923,7 @@ function renderPrices(){
       const best=rows[0],worst=rows[rows.length-1];
       const per=set.byUnit?perLabel(best.e.unit)+"あたり ":"";
       if(rows.length===1){
-        card.append(h("div",{class:"verdict flat"},h("span",{text:"もう1軒の値段を記録すると、安い店がわかります。"})));
+        card.append(h("div",{class:"verdict flat"},h("span",{text:"もう1店の値段を入れてね"})));
       }else if(worst.m-best.m<0.005){
         card.append(h("div",{class:"verdict flat"},h("b",{text:"どの店も同じ値段"})));
       }else{
@@ -2017,7 +2092,7 @@ function renderFlyerResult(){
   if(!flItems)return;
   if(!flItems.length){box.append(h("p",{class:"status"},"特売商品が見つかりませんでした。写真を撮り直すか、手入力で追加してください。"));return}
   box.append(h("p",{class:"small muted",style:"margin:12px 0 4px"},"登録したい商品だけチェックしてください。"));
-  const upd=()=>{const n=flItems.filter(i=>i.on).length;const b=$("fl-save");if(b){b.textContent=n?"チェックした"+n+"件を登録":"選んだ商品を登録";b.disabled=!n}};
+  const upd=()=>{const n=flItems.filter(i=>i.on).length;const b=$("fl-save");if(b){b.textContent=n?"チェックした"+n+"件を登録":"登録";b.disabled=!n}};
   const setAll=v=>{flItems.forEach((it,i)=>{it.on=v;const c=$("fr-c-"+i);if(c)c.checked=v});upd()};
   box.append(h("div",{class:"inline",style:"margin-bottom:6px"},
     h("button",{class:"btn sm",type:"button",text:"すべて選ぶ",onclick:()=>setAll(true)}),
@@ -2040,7 +2115,7 @@ function renderFlyerResult(){
   });
   box.append(rows);
   box.append(h("div",{class:"inline",style:"margin-top:14px"},
-    h("button",{class:"btn primary",style:"margin:0;flex:1",type:"button",id:"fl-save",text:"選んだ商品を登録",onclick:saveFlyerItems}),
+    h("button",{class:"btn primary",style:"margin:0;flex:1",type:"button",id:"fl-save",text:"登録",onclick:saveFlyerItems}),
     h("button",{class:"btn",type:"button",text:"やめる",onclick:()=>{flItems=null;say("fl-status","");renderFlyerResult()}})));
   upd();
 }
@@ -2073,7 +2148,7 @@ function shareForm(e){
   f.append(
     h("label",{for:"sx-name"},"商品名"),nm,dl,
     h("label",{for:"sx-store"},"お店"),st,
-    h("div",{class:"row2"},h("div",{},h("label",{for:"sx-qty"},"内容量(任意)"),qty),h("div",{},h("label",{for:"sx-unit"},"単位"),un)),
+    h("div",{class:"row2"},h("div",{},h("label",{for:"sx-qty"},"内容量"),qty),h("div",{},h("label",{for:"sx-unit"},"単位"),un)),
     h("button",{class:"btn primary",type:"submit",style:"margin-top:8px",text:"比較に入れる"}));
   f.addEventListener("submit",ev=>{
     ev.preventDefault();
@@ -2105,7 +2180,7 @@ function renderCbForm(){
       inp.addEventListener("change",()=>{const v=Math.round(num(inp.value));mutate(()=>{if(!S.cb)S.cb={};if(v>0)S.cb[c]=v;else delete S.cb[c]})});
       box.append(h("div",{class:"cbrow",style:"--h:"+catHue(c)},h("span",{class:"catn"},svgIco(catIco(c),"24px"),c),inp));
     });
-    box.append(h("p",{class:"small muted",text:"金額を入れた分類は、棒が予算までの進み具合になります。超えると赤くなります。"}));
+    box.append(h("p",{class:"small muted",text:"予算を入れると進み具合が出ます"}));
   }
   box.querySelectorAll("input").forEach(i=>{if(document.activeElement!==i){const v=(S.cb||{})[i.dataset.cat];i.value=v>0?String(v):""}});
 }
@@ -2145,7 +2220,7 @@ function renderLedX(m,list){
   });
   const nz=tots.filter(v=>v>0),avg=nz.length?Math.round(nz.reduce((s,v)=>s+v,0)/nz.length):0;
   tbx.append(seg,chart);
-  if(!nz.length)tbx.append(h("p",{class:"small muted",text:"この期間の支出はまだありません。"}));
+  if(!nz.length)tbx.append(h("p",{class:"small muted",text:"まだありません"}));
   else{
     tbx.append(h("div",{class:"legend"},present.map(c=>h("span",{style:"--h:"+catHue(c)},h("i"),c))));
     tbx.append(h("p",{class:"small muted",text:"記録のある月の平均 "+ym(avg)+"。棒をタップすると、その月を開きます。"}));
@@ -2153,11 +2228,11 @@ function renderLedX(m,list){
   /* だれがいくら */
   const wb=$("wh-body");clear(wb);
   const w=sumBy(list,e=>e.by||"未入力"),wk=Object.keys(w).sort((p,q)=>w[q]-w[p]);
-  if(!wk.length)wb.append(h("p",{class:"small muted",text:"この月の支出はまだありません。"}));
+  if(!wk.length)wb.append(h("p",{class:"small muted",text:"まだありません"}));
   else{
     const wm=w[wk[0]];
     wk.forEach(n=>wb.append(h("div",{class:"cat",style:"--h:210"},h("span",{class:"catn"},n==="未入力"?null:byDot(n),n),h("div",{class:"bar"},h("i",{style:"width:"+(w[n]/wm*100)+"%"})),h("span",{class:"num",text:ym(w[n])}))));
-    if(wk.length===1&&wk[0]==="未入力")wb.append(h("p",{class:"small muted",text:"設定で名前を入れると、だれが使ったかが分かれます。"}));
+    if(wk.length===1&&wk[0]==="未入力")wb.append(h("p",{class:"small muted",text:"設定で名前を入れると家族別に分かれます"}));
   }
 }
 
@@ -2186,7 +2261,7 @@ function renderLedger(){
   df.textContent=!prevT?"先月の記録はありません":(total===prevT?"先月と同じ":(total>prevT?"↑ 先月より "+ym(total-prevT)+" 多い":"↓ 先月より "+ym(prevT-total)+" 少ない"));
   const ent=Object.keys(by).map(k=>[k,by[k]]).sort((a,b)=>b[1]-a[1]);
   const max=ent.length?ent[0][1]:1;
-  if(!ent.length)cats.append(h("p",{class:"small muted"},"この月の支出はまだありません。"));
+  if(!ent.length)cats.append(h("p",{class:"small muted"},"まだありません"));
   ent.forEach(c=>cats.append(h("div",{class:"cat"+(((S.cb||{})[c[0]]>0&&c[1]>S.cb[c[0]])?" over":""),style:"--h:"+catHue(c[0])},
     h("span",{class:"catn"},svgIco(catIco(c[0]),"24px"),c[0]),
     h("div",{class:"bar",role:"img","aria-label":c[0]+" "+Math.round(c[1]/total*100)+"%"},h("i",{style:"width:"+((S.cb||{})[c[0]]>0?Math.min(100,c[1]/S.cb[c[0]]*100):c[1]/max*100)+"%"})),
@@ -2382,7 +2457,7 @@ function showFound(code,nameHint,net){
 
 /* ---------- はじめてのご案内 ---------- */
 function showIntro(){
-  const pages=[["scale","お店の値段を比べる","値段を記録すると、いちばん安いお店がわかります。"],
+  const pages=[["scale","値段を比べる","値段を記録すると、いちばん安いお店がわかります。"],
     ["calendar","安い日がわかる","チラシの写真を撮るだけで、特売がカレンダーに入ります。"],
     ["barcode","バーコードで呼び出す","商品を読み取って、その場で値段を記録できます。"]];
   let i=0;
