@@ -644,6 +644,14 @@ h2>.svgi,.rc-sum>.svgi{background:none!important;padding:0!important;border-radi
 .ptitle h3 .svgi{margin:0!important;--s:1.3em}
 .psub{font-size:12px;margin-top:1px}
 .pcard+.pcard,.stack>.pcard{margin-top:0}
+/* 支出の行をそろえる */
+.row.ex{align-items:center}
+.row.ex .name.exn{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:15px;font-weight:600;line-height:1.35}
+.row.ex .meta.exm{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-top:3px}
+.row.ex .meta.exm .tag{margin:0}
+.row.ex .price{flex:none;width:84px;text-align:right}
+.row.ex .acts{flex:none;width:92px;display:flex;justify-content:flex-end}
+.row.ex .acts:empty{width:0}
 [hidden]{display:none!important}
 html,body{margin:0}
 .top-right{display:flex;align-items:center;gap:8px}
@@ -2316,9 +2324,9 @@ function renderLedger(){
   shownDays.forEach(ds=>{
     frag.append(h("div",{class:"dayhead",text:mdWd(ds)}));
     frag.append(h("div",{class:"card"},h("div",{class:"rows"},
-      LL.filter(e=>e.date===ds).flatMap(e=>[h("div",{class:"row"+(isEd("exp",e.id)?" editing":"")},
-        h("div",{class:"grow"},h("div",{class:"name"},catTag(e.cat),e.memo||e.store||"支出"),
-          h("div",{class:"meta"},e.memo&&e.store?e.store:"",e.memo&&e.store&&e.by?" ・ ":"",e.by?[byDot(e.by),e.by]:null),
+      LL.filter(e=>e.date===ds).flatMap(e=>[h("div",{class:"row ex"+(isEd("exp",e.id)?" editing":"")},
+        h("div",{class:"grow"},h("div",{class:"name exn"},e.memo||e.store||"支出"),
+          h("div",{class:"meta exm"},catTag(e.cat),e.memo&&e.store?e.store:"",e.by?[byDot(e.by),e.by]:null),
           e.shared?h("div",{class:"small",style:"color:var(--good);font-weight:700;margin-top:4px",text:"✔ 比較に入れ済み"}):null),
         h("div",{class:"price num"},ym(e.amount)),
         h("div",{class:"acts"},
