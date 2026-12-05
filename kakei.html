@@ -656,6 +656,7 @@ h2>.svgi,.rc-sum>.svgi{background:none!important;padding:0!important;border-radi
 .row.ex .meta.exm .by{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .row.ex .price{width:auto;min-width:76px}
 .dinq .inline{align-items:stretch}.dinq input{flex:1;min-width:0}.dinq .btn{flex:none;min-height:44px;padding:0 16px}
+.dgrp{margin-top:10px}.dgh{display:flex;align-items:center;gap:8px;padding:4px 2px;font-size:13px;color:var(--muted)}.dgh b{flex:1;font-weight:700}.dgh .ldot{width:10px;height:10px}
 [hidden]{display:none!important}
 html,body{margin:0}
 .top-right{display:flex;align-items:center;gap:8px}
@@ -1827,7 +1828,6 @@ function renderList(){
     const sub=[];
     if(!done&&it.today)sub.push(it.store||(x.best?x.best.store:"お店なし"));
     if(it.memo)sub.push(it.memo);
-    if(done&&it.store)sub.push(it.store);
     const metaTxt=sub.join(" ・ ");
     return h("div",{class:"row li"+(done?" done":"")+(isEd("li",it.id)?" editing":"")},
       h("button",{class:"ring",type:"button","aria-label":it.name+(done?"を未購入に戻す":"を買った"),"aria-pressed":done?"true":"false",
@@ -1870,7 +1870,13 @@ function renderList(){
   if(doneV.length){
     const d=h("details",{class:"card lcard ldone"+(DONE_OPEN?"":"")},
       h("summary",{class:"lgh"},h("span",{class:"ldot ok"}),h("b",{class:"lname",text:"購入済み"}),h("span",{class:"lcount",text:String(doneV.length)})),
-      h("div",{class:"rows"},doneV.map(x=>rowEl(x,true))),
+      ...(()=>{
+        const gm=new Map();doneV.forEach(x=>{const k=x.it.store||"";if(!gm.has(k))gm.set(k,[]);gm.get(k).push(x)});
+        const ks=[...gm.keys()].sort((p,q)=>{const i=S.stores.indexOf(p),j=S.stores.indexOf(q);return (p===""?1e6:i<0?1e5:i)-(q===""?1e6:j<0?1e5:j)});
+        return ks.map(k=>h("div",{class:"dgrp",style:k?"--h:"+hueOf(k):"--h:210"},
+          h("div",{class:"dgh"},h("span",{class:"ldot"}),h("b",{text:k||"お店なし"}),h("span",{class:"lcount",text:String(gm.get(k).length)})),
+          h("div",{class:"rows"},gm.get(k).map(x=>rowEl(x,true)))));
+      })(),
       h("button",{class:"btn sm",type:"button",style:"margin-top:10px",text:"全部消す",onclick:()=>{
         const snap=JSON.stringify(S);
         mutate(()=>{S.list=S.list.filter(x=>!(x.done&&(!LS||x.store===LS)))});
