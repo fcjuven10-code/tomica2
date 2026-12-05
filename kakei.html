@@ -652,6 +652,9 @@ h2>.svgi,.rc-sum>.svgi{background:none!important;padding:0!important;border-radi
 .row.ex .price{flex:none;width:84px;text-align:right}
 .row.ex .acts{flex:none;width:92px;display:flex;justify-content:flex-end}
 .row.ex .acts:empty{width:0}
+.row.ex .name.exn{-webkit-line-clamp:1;white-space:nowrap;text-overflow:ellipsis;display:block}
+.row.ex .meta.exm .by{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.row.ex .price{width:auto;min-width:76px}
 [hidden]{display:none!important}
 html,body{margin:0}
 .top-right{display:flex;align-items:center;gap:8px}
@@ -1606,6 +1609,7 @@ function editForm(kind,id){
     h("button",{class:"btn primary",type:"submit",style:"flex:1",text:"保存"}),
     h("button",{class:"btn",type:"button",text:"戻る",onclick:()=>{editing=null;renderAll()}}));
   f.append(bar);
+  if(kind==="exp"&&!r.shared)f.append(h("button",{class:"btn sharebtn",type:"button",style:"width:100%;margin-top:10px",text:"値段比較に入れる",onclick:()=>{shareFor=id;editing=null;renderAll()}}));
   const delFn=()=>{const snap=JSON.stringify(S);editing=null;mutate(()=>{
     if(kind==="exp")S.expenses=S.expenses.filter(x=>x.id!==id);
     else if(kind==="deal")S.deals=S.deals.filter(x=>x.id!==id);
@@ -2326,11 +2330,9 @@ function renderLedger(){
     frag.append(h("div",{class:"card"},h("div",{class:"rows"},
       LL.filter(e=>e.date===ds).flatMap(e=>[h("div",{class:"row ex"+(isEd("exp",e.id)?" editing":"")},
         h("div",{class:"grow"},h("div",{class:"name exn"},e.memo||e.store||"支出"),
-          h("div",{class:"meta exm"},catTag(e.cat),e.memo&&e.store?e.store:"",e.by?[byDot(e.by),e.by]:null),
+          h("div",{class:"meta exm"},catTag(e.cat),e.memo&&e.store?e.store:"",e.by?h("span",{class:"by"},byDot(e.by),e.by):null),
           e.shared?h("div",{class:"small",style:"color:var(--good);font-weight:700;margin-top:4px",text:"✔ 比較に入れ済み"}):null),
         h("div",{class:"price num"},ym(e.amount)),
-        h("div",{class:"acts"},
-          e.shared?null:h("button",{class:"btn xs",type:"button","aria-label":"値段比較に入れる",text:shareFor===e.id?"とじる":"比較に入れる",onclick:()=>{shareFor=shareFor===e.id?"":e.id;renderLedger()}})),
         penBtn("exp",e.id,e.memo||"この支出"),
         isEd("exp",e.id)?editForm("exp",e.id):null),
         shareFor===e.id&&!e.shared?shareForm(e):null].filter(Boolean)))));
@@ -2682,7 +2684,7 @@ $("lg-form").addEventListener("submit",ev=>{
       gg[big]+=Math.round(amount)-sum;
       if(ks.every(k=>gg[k]>0))parts=ks.map(k=>{
         const names=RC.items.filter(it=>it.price>0&&it.cat===k).map(it=>it.name).filter(Boolean);
-        return {cat:k,amount:gg[k],memo:(names.slice(0,5).join("、")+(names.length>5?" ほか"+(names.length-5)+"点":"")).slice(0,80)};
+        return {cat:k,amount:gg[k],memo:""};
       });
     }
   }
@@ -3102,7 +3104,7 @@ function applyReceipt(d){
   else if(/家賃|管理費|不動産|住宅|マンション/.test(hay))cat="住まい";
   $("lg-cat").value=cat;
   const memo=items.slice(0,6).map(x=>String(x.name).trim()).join("、")+(items.length>6?" ほか"+(items.length-6)+"点":"");
-  $("lg-memo").value=memo.slice(0,80);
+  $("lg-memo").value="";
   const list=$("rc-items");clear(list);
   RC={items:[],total:total,active:true};
   items.forEach(x=>{
