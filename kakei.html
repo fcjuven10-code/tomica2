@@ -1703,11 +1703,6 @@ function renderList(){
   const L0=S.list||[];
   if(!L0.length){box.append(h("p",{class:"small muted",style:"margin:6px 4px",text:"買うものを入れると、いちばん安いお店が出ます。"}));return}
   if(LS&&!S.stores.includes(LS))LS="";
-  if(S.stores.length){
-    const ms=h("select",{"aria-label":"今日行くお店",class:"shopmode"},[opt("","今日行くお店: 決めない",!LS)].concat(S.stores.map(s=>opt(s,"今日行くお店: "+s,s===LS))));
-    ms.addEventListener("change",()=>{LS=ms.value;try{localStorage.setItem("kakei-ls",LS)}catch(e){}renderList()});
-    box.append(ms);
-  }
   const info=L0.map(it=>({it:it,best:it.done?null:bestOf(it.name)}));
   const gkey=x=>x.it.store||(x.best?x.best.store:"");
   const rowEl=(x,done)=>{
@@ -1729,25 +1724,33 @@ function renderList(){
   S.stores.forEach(s=>{if(s!==LS&&groups.has(s))order.push(s)});
   [...groups.keys()].forEach(k=>{if(k&&!order.includes(k))order.push(k)});
   if(groups.has(""))order.push("");
+  if(LS&&!order.includes(LS)&&!doneL.some(x=>x.it.store===LS))LS="";
+  if(order.length>1||LS){
+    const opts=[opt("","すべてのお店",!LS)].concat(order.filter(k=>k).map(k=>opt(k,k,k===LS)));
+    if(LS&&!order.includes(LS))opts.push(opt(LS,LS,true));
+    const ms=h("select",{"aria-label":"お店でしぼる",class:"shopmode"},opts);
+    ms.addEventListener("change",()=>{LS=ms.value;try{localStorage.setItem("kakei-ls",LS)}catch(e){}renderList()});
+    box.insertBefore(ms,box.children[1]||null);
+  }
   if(!act.length)box.append(h("p",{class:"small muted",style:"margin:10px 4px",text:"買うものはありません。"}));
-  order.forEach(k=>{
+  order.filter(k=>!LS||k===LS).forEach(k=>{
     const items=groups.get(k);
     const plus=h("button",{class:"lplus",type:"button","aria-label":(k||"お店なし")+"に追加",onclick:()=>{const sl=$("li-store");if(sl)sl.value=k;const i=$("li-in");if(i){i.focus();try{i.scrollIntoView({behavior:"smooth",block:"center"})}catch(e){}}}},svgPlus());
     box.append(h("div",{class:"card lcard"},
       h("div",{class:"lgh"},
         h("span",{class:"ldot",style:k?"--h:"+hueOf(k):"--h:210;filter:grayscale(.8)"}),
         h("b",{class:"lname",text:k||"お店なし"}),
-        k&&k===LS?h("span",{class:"tag best",text:"今日"}):null,
         h("span",{class:"lcount",text:String(items.length)}),plus),
       h("div",{class:"rows"},items.map(x=>rowEl(x,false)))));
   });
-  if(doneL.length){
+  const doneV=LS?doneL.filter(x=>x.it.store===LS):doneL;
+  if(doneV.length){
     const d=h("details",{class:"card lcard ldone"+(DONE_OPEN?"":"")},
-      h("summary",{class:"lgh"},h("span",{class:"ldot ok"}),h("b",{class:"lname",text:"購入済み"}),h("span",{class:"lcount",text:String(doneL.length)})),
-      h("div",{class:"rows"},doneL.map(x=>rowEl(x,true))),
+      h("summary",{class:"lgh"},h("span",{class:"ldot ok"}),h("b",{class:"lname",text:"購入済み"}),h("span",{class:"lcount",text:String(doneV.length)})),
+      h("div",{class:"rows"},doneV.map(x=>rowEl(x,true))),
       h("button",{class:"btn sm",type:"button",style:"margin-top:10px",text:"購入済みを消す",onclick:()=>{
         const snap=JSON.stringify(S);
-        mutate(()=>{S.list=S.list.filter(x=>!x.done)});
+        mutate(()=>{S.list=S.list.filter(x=>!(x.done&&(!LS||x.store===LS)))});
         toast("消しました",{label:"元に戻す",fn:()=>restoreFrom(snap)});
       }}));
     d.open=DONE_OPEN;
