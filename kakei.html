@@ -603,6 +603,34 @@ details.card>summary.rc-sum{font-size:15px}
 .cmp-row .val{font-size:18px}
 .bigprice .num{font-size:24px}
 .intro-t{font-size:20px}.intro-d{font-size:14px}
+/* 見出し・タブは大きく */
+h2{font-size:21px;margin:24px 4px 10px}
+h3{font-size:17px}
+.top h1{font-size:30px}
+details.card>summary.rc-sum{font-size:18px}
+.tabs button{font-size:12px;font-weight:700;gap:4px}
+.tabs button svg{width:28px;height:28px}
+/* 編集ボタンをそろえる */
+form .inline{align-items:stretch}
+form .inline .btn{min-height:48px;margin:0;border-radius:14px;display:flex;align-items:center;justify-content:center;padding:0 18px}
+form .inline .btn.primary{flex:1}
+/* 買い物リストは小さめ */
+.lcard .row .name{font-size:14px}
+.lcard .row .meta{font-size:11px}
+.lcard .lname{font-size:15px}
+.lcard .row .ring{width:26px;height:26px}
+.lcard .row{padding-top:7px;padding-bottom:7px}
+.editbar{display:flex!important;align-items:stretch!important;gap:10px}.editbar .btn{height:48px!important;min-height:48px!important;margin:0!important;transform:none!important;flex:0 0 auto;padding:0 22px!important;border-radius:14px!important}.editbar .btn.primary{flex:1!important}
+.tabs button svg{width:36px!important;height:36px!important}.tabs button{font-size:12.5px!important;gap:3px!important;min-height:64px}
+/* すっきり */
+h2>.svgi,.rc-sum>.svgi{background:none!important;padding:0!important;border-radius:0!important;--s:1.25em;filter:grayscale(.9);opacity:.8}
+.row .name.dn{flex-wrap:nowrap;min-width:0}
+.row .name.dn .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .name.dn .tag{flex:none;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag,.tag.hue{background:color-mix(in srgb,var(--muted) 16%,transparent)!important;color:var(--muted)!important}
+.lcard{margin-bottom:16px}
+.row .meta{opacity:.9}
+.card+.card{margin-top:14px}
 [hidden]{display:none!important}
 html,body{margin:0}
 .top-right{display:flex;align-items:center;gap:8px}
@@ -726,7 +754,7 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
   <!-- チラシ -->
   <section class="view" id="view-flyer" hidden>
     <details class="card form" id="fl-card">
-      <summary class="rc-sum"><span data-i="camera"></span>チラシの写真から入力</summary>
+      <summary class="rc-sum"><span data-i="camera"></span>写真で追加</summary>
       <label for="fl-store">お店</label>
       <select id="fl-store"></select>
       <div id="fl-newstorewrap" hidden>
@@ -751,7 +779,7 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
     </details>
 
     <details class="card" id="fm-wrap" style="margin-top:12px">
-      <summary class="rc-sum"><span data-i="clip"></span>手入力で特売を追加</summary>
+      <summary class="rc-sum"><span data-i="clip"></span>手入力で追加</summary>
       <form class="form" id="fm">
         <label for="fm-store">お店</label>
         <select id="fm-store"></select>
@@ -1553,9 +1581,9 @@ function editForm(kind,id){
     add("unit","単位",h("select",{},opt("","なし",!r.unit),opt("g","g",r.unit==="g"),opt("ml","ml",r.unit==="ml"),opt("個","個",r.unit==="個"),opt("枚","枚",r.unit==="枚")));
     add("date","日付",dt(r.date));
   }
-  const bar=h("div",{class:"inline",style:"margin-top:12px;gap:8px"},
+  const bar=h("div",{class:"inline editbar",style:"margin-top:12px;gap:8px"},
     h("button",{class:"btn primary",type:"submit",style:"flex:1",text:"保存"}),
-    h("button",{class:"btn",type:"button",text:"やめる",onclick:()=>{editing=null;renderAll()}}));
+    h("button",{class:"btn",type:"button",text:"戻る",onclick:()=>{editing=null;renderAll()}}));
   f.append(bar);
   const delFn=()=>{const snap=JSON.stringify(S);editing=null;mutate(()=>{
     if(kind==="exp")S.expenses=S.expenses.filter(x=>x.id!==id);
@@ -1619,7 +1647,7 @@ function dealRow(d,withDelete,showWhen,ds){
     :h("div",{class:"latergood"},"✔ 1週間でいちばん安い")):null;
   return h("div",{class:"row"+(ended?" ended":"")+(isEd("deal",d.id)?" editing":"")},
     h("div",{class:"grow"},
-      h("div",{class:"name"},ico(d.name),storeTag(d.store),d.name),
+      h("div",{class:"name dn"},storeTag(d.store),h("span",{class:"nm",text:d.name})),
       h("div",{class:"meta"},showWhen?dealWhen(d):"",(showWhen&&d.note?" ・ ":""),d.note||"",ended?" ・ 終了":""),note),
     h("div",{class:"price num"},yen(taxInc(d)),h("small",{text:taxLabel(d)})),
     ended?null:h("button",{class:"plusbtn",type:"button","aria-label":d.name+"を買い物リストに入れる",onclick:()=>{
@@ -2116,7 +2144,7 @@ function renderFlyerResult(){
   box.append(rows);
   box.append(h("div",{class:"inline",style:"margin-top:14px"},
     h("button",{class:"btn primary",style:"margin:0;flex:1",type:"button",id:"fl-save",text:"登録",onclick:saveFlyerItems}),
-    h("button",{class:"btn",type:"button",text:"やめる",onclick:()=>{flItems=null;say("fl-status","");renderFlyerResult()}})));
+    h("button",{class:"btn",type:"button",text:"戻る",onclick:()=>{flItems=null;say("fl-status","");renderFlyerResult()}})));
   upd();
 }
 function saveFlyerItems(){
@@ -2481,6 +2509,7 @@ let introSeen=false;try{introSeen=localStorage.getItem("kakei-intro")==="1"}catc
 const TITLES={home:["ホーム","receipt","--c-home"],prices:["値段比較","scale","--c-prices"],flyer:["チラシ","calendar","--c-flyer"],ledger:["支出","clip","--c-ledger"],items:["商品","barcode","--c-items"],settings:["設定","box","--c-prices"]};
 let FOLD=new Set();
 try{FOLD=new Set(JSON.parse(localStorage.getItem("kakei-fold")||"[]"))}catch(e){}
+try{if(localStorage.getItem("kakei-fold")===null)FOLD=new Set(["view-home:今日の特売","view-home:お店別の最安"])}catch(e){}
 function makeFoldable(){
   document.querySelectorAll(".view").forEach(v=>{
     if(v.id==="view-settings")return;
