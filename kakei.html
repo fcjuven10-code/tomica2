@@ -665,6 +665,8 @@ h2>.svgi,.rc-sum>.svgi{background:none!important;padding:0!important;border-radi
 }
 :root[data-theme="beige"] .tabs{background:var(--glass)}
 .themeseg{display:flex;gap:8px;margin-top:8px}.themeseg button{flex:1;min-height:48px;border-radius:12px;border:2px solid transparent;background:var(--surface2);color:var(--ink);font:700 15px var(--font-body)}.themeseg button[aria-pressed="true"]{border-color:var(--c-home)}
+.top h1{font-size:26px!important;white-space:nowrap;min-width:0}.top h1 .svgi{flex:none}header.top .sync{font-size:11px;padding:3px 8px}
+[hidden]{display:none!important}
 [hidden]{display:none!important}
 html,body{margin:0}
 .top-right{display:flex;align-items:center;gap:8px}
@@ -722,7 +724,7 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
 
   <!-- ホーム -->
   <section class="view" id="view-home">
-    <div class="card summary">
+    <div class="card summary" hidden>
       <button type="button" class="eye" data-eye aria-label="金額を隠す"></button>
       <div class="lbl" id="h-month">今月の支出</div>
       <div class="big" id="h-total">¥0</div>
@@ -730,17 +732,16 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
       <div class="sub" id="h-budget"></div>
       <div class="sub" id="h-pace"></div>
     </div>
-    <div id="h-dinner" class="stack" style="margin-top:14px"></div>
+    <div id="h-dinner" class="stack" style="margin-top:4px"></div>
     <h2><span data-i="cart"></span>買い物リスト</h2>
     <div id="h-list" class="stack"></div>
-    <h2><span data-i="tag"></span>今日の特売</h2>
-    <div id="h-deals" class="stack"></div>
-    <h2><span data-i="trophy"></span>お店別の最安</h2>
-    <div id="h-best" class="stack"></div>
-  </section>
+    <div id="h-deals" class="stack" hidden></div>
+      </section>
 
   <!-- 価格比較 -->
   <section class="view" id="view-prices" hidden>
+    <h2><span data-i="trophy"></span>お店別の最安</h2>
+    <div id="h-best" class="stack"></div>
     <div class="head-row">
       <h2><span data-i="scale"></span>値段を比べる</h2>
       <button class="btn sm primary" type="button" id="pf-toggle">価格を記録</button>
@@ -1030,11 +1031,11 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
 <div class="toast" id="toast" role="status" hidden></div>
 
 <nav class="tabs" aria-label="メニュー">
-  <button type="button" data-tab="home" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9a1 1 0 01-1 1h-4v-6h-6v6H5a1 1 0 01-1-1z"/></svg>ホーム</button>
-  <button type="button" data-tab="prices" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M7 20h10M4 8h16M4 8l-2.5 6a3 3 0 005 0zM20 8l-2.5 6a3 3 0 005 0z"/></svg>値段比較</button>
+  <button type="button" data-tab="home" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.3 11h10.3l2-8H6.3"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg>買い物</button>
   <button type="button" data-tab="flyer" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>チラシ</button>
-  <button type="button" data-tab="ledger" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 8l3 4 3-4M12 12v5M9.5 13h5M9.5 15.5h5"/></svg>支出</button>
+  <button type="button" data-tab="prices" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M7 20h10M4 8h16M4 8l-2.5 6a3 3 0 005 0zM20 8l-2.5 6a3 3 0 005 0z"/></svg>価格比較</button>
   <button type="button" data-tab="items" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v14M7 5v14M11 5v14M14 5v14M17 5v14M20 5v14"/></svg>商品</button>
+  <button type="button" data-tab="ledger" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 8l3 4 3-4M12 12v5M9.5 13h5M9.5 15.5h5"/></svg>支出</button>
 </nav>
 
 
@@ -1864,6 +1865,8 @@ function renderList(){
   if(LS&&groups.has(LS))order.push(LS);
   S.stores.forEach(s=>{if(s!==LS&&groups.has(s))order.push(s)});
   [...groups.keys()].forEach(k=>{if(k&&!order.includes(k))order.push(k)});
+  const sr=k=>k==="スーパー"?0:(/スーパー/.test(k)?1:2);
+  order.sort((p,q)=>sr(p)-sr(q));
   if(groups.has(""))order.push("");
   LS="";
   if(!act.length)box.append(h("p",{class:"small muted",style:"margin:10px 4px",text:"なし"}));
@@ -2595,7 +2598,7 @@ function showIntro(){
     }else{
       body=[h("div",{class:"intro-ico"},svgIco("pan","80px")),
         h("div",{class:"intro-t",text:"晩ごはんは?"}),
-        h("div",{class:"intro-d",text:"ホームのAIに聞くと、特売でできる料理を教えてくれます"}),
+        h("div",{class:"intro-d",text:"買い物のAIに聞くと、特売でできる料理を教えてくれます"}),
         dots(),next("はじめる")];
     }
     ov.append(h("div",{class:"intro-card"},...body.filter(Boolean)));
@@ -2605,10 +2608,10 @@ function showIntro(){
 let introSeen=false;try{introSeen=localStorage.getItem("kakei-intro")==="1"}catch(e){}
 
 /* ---------- navigation ---------- */
-const TITLES={home:["ホーム","receipt","--c-home"],prices:["値段比較","scale","--c-prices"],flyer:["チラシ","calendar","--c-flyer"],ledger:["支出","clip","--c-ledger"],items:["商品","barcode","--c-items"],settings:["設定","box","--c-prices"]};
+const TITLES={home:["買い物メモ","receipt","--c-home"],prices:["価格比較","scale","--c-prices"],flyer:["チラシ","calendar","--c-flyer"],ledger:["支出","clip","--c-ledger"],items:["商品","barcode","--c-items"],settings:["設定","box","--c-prices"]};
 let FOLD=new Set();
 try{FOLD=new Set(JSON.parse(localStorage.getItem("kakei-fold")||"[]"))}catch(e){}
-try{if(localStorage.getItem("kakei-fold")===null)FOLD=new Set(["view-home:今日の特売","view-home:お店別の最安"])}catch(e){}
+try{if(localStorage.getItem("kakei-fold")===null)FOLD=new Set(["view-home:今日の特売"])}catch(e){}
 function makeFoldable(){
   document.querySelectorAll(".view").forEach(v=>{
     if(v.id==="view-settings")return;
