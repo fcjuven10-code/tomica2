@@ -1724,14 +1724,7 @@ function renderList(){
   S.stores.forEach(s=>{if(s!==LS&&groups.has(s))order.push(s)});
   [...groups.keys()].forEach(k=>{if(k&&!order.includes(k))order.push(k)});
   if(groups.has(""))order.push("");
-  if(LS&&!order.includes(LS)&&!doneL.some(x=>x.it.store===LS))LS="";
-  if(order.length>1||LS){
-    const opts=[opt("","すべてのお店",!LS)].concat(order.filter(k=>k).map(k=>opt(k,k,k===LS)));
-    if(LS&&!order.includes(LS))opts.push(opt(LS,LS,true));
-    const ms=h("select",{"aria-label":"お店でしぼる",class:"shopmode"},opts);
-    ms.addEventListener("change",()=>{LS=ms.value;try{localStorage.setItem("kakei-ls",LS)}catch(e){}renderList()});
-    box.insertBefore(ms,box.children[1]||null);
-  }
+  LS="";
   if(!act.length)box.append(h("p",{class:"small muted",style:"margin:10px 4px",text:"買うものはありません。"}));
   order.filter(k=>!LS||k===LS).forEach(k=>{
     const items=groups.get(k);
