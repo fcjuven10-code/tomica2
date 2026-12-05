@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#2457C5">
+<script>try{var fs=localStorage.getItem("kakei-fs");if(fs)document.documentElement.setAttribute("data-fs",fs)}catch(e){}</script>
 <script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("kakei-theme")||"beige")}catch(e){document.documentElement.setAttribute("data-theme","beige")}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="家計ノート">
@@ -672,6 +673,15 @@ h2>.svgi,.rc-sum>.svgi{background:none!important;padding:0!important;border-radi
 .uchip{border:0;border-radius:999px;padding:8px 14px;background:color-mix(in srgb,var(--accent,#34c759) 18%,transparent);color:var(--ink);font:600 14px var(--font-body)}
 .uchip::before{content:"+ ";opacity:.6}
 .mv{flex:none;width:36px;height:36px;border:0;border-radius:10px;background:var(--surface2);color:var(--ink);font:700 16px var(--font-body);margin-left:6px}
+.asksheet{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:55;background:var(--surface);color:var(--ink);border-radius:20px;padding:16px;box-shadow:0 12px 40px rgba(0,0,0,.28);animation:ovin .25s ease-out}
+.askt{font-size:17px;font-weight:800;margin-bottom:10px}.askrow{display:flex;gap:8px;margin-bottom:10px}.askrow>*{flex:1;min-width:0}.askrow input,.askrow select{min-height:46px}.askrow .btn{min-height:46px}
+.asknever{width:100%;font-size:13px;min-height:32px}
+.sendlist{margin:2px 0 8px;width:100%}
+.uchipw{display:inline-flex;align-items:center;border-radius:999px;background:color-mix(in srgb,var(--accent,#34c759) 18%,transparent)}.uchipw .uchip{background:none;padding-right:6px}.uchipx{border:0;background:none;color:var(--muted);font-size:16px;padding:6px 12px 6px 4px}
+html[data-fs="l"] body{zoom:1.12}html[data-fs="xl"] body{zoom:1.25}
+.asksheet{--accent:var(--c-home)}
+html[data-fs="l"] .top h1{font-size:23px!important}html[data-fs="xl"] .top h1{font-size:20px!important}html[data-fs="xl"] header.top .sync,html[data-fs="l"] header.top .sync{font-size:10px;padding:2px 6px}
+html[data-fs="xl"] header.top .sync{display:none}
 [hidden]{display:none!important}
 html,body{margin:0}
 .top-right{display:flex;align-items:center;gap:8px}
@@ -1002,6 +1012,10 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
 
     <h2>そのほか</h2>
     <div class="card form">
+      <label>文字の大きさ</label>
+      <div class="themeseg" id="fsseg">
+        <button type="button" data-fs="">ふつう</button><button type="button" data-fs="l">大</button><button type="button" data-fs="xl">特大</button>
+      </div>
       <label>色</label>
       <div class="themeseg" id="themeseg">
         <button type="button" data-th="beige">ベージュ</button><button type="button" data-th="light">しろ</button><button type="button" data-th="dark">くろ</button>
@@ -1847,6 +1861,50 @@ function listHint(it,best){
   return out.join(" ・ ");
 }
 let LS="";try{LS=localStorage.getItem("kakei-ls")||""}catch(e){}
+function askOff(){try{return localStorage.getItem("kakei-noask")==="1"}catch(e){return false}}
+function askPrice(it,best){
+  const old=document.getElementById("askp");if(old)old.remove();
+  const stores=S.stores.slice();
+  const def=it.store||(best&&best.store)||stores[0]||"";
+  const inp=h("input",{type:"text",inputmode:"numeric",placeholder:"例: 198","aria-label":"値段(円)",autocomplete:"off"});
+  const sel=h("select",{"aria-label":"お店"},stores.map(n=>opt(n,n,n===def)));
+  const newS=stores.length?null:h("input",{type:"text",placeholder:"お店の名前","aria-label":"お店",autocomplete:"off"});
+  const close=()=>{const e=document.getElementById("askp");if(e)e.remove()};
+  const save=()=>{
+    const price=Math.round(Number(String(inp.value).normalize("NFKC").replace(/[^\d.]/g,"")));
+    if(!(price>0)){inp.focus();return}
+    const store=(newS?newS.value.trim():sel.value);
+    if(!store){(newS||sel).focus();return}
+    mutate(()=>{
+      if(!S.stores.includes(store))S.stores.push(store);
+      const q=dealKey(it.name);
+      let p=S.products.find(y=>y.name===it.name)||(q.length?S.products.find(y=>keyMatch(q,dealKey(y.name))):null);
+      if(!p){p={id:uid(),name:it.name,barcode:""};S.products.push(p)}
+      S.prices.push({id:uid(),pid:p.id,store:store,price:price,qty:0,unit:"",date:today(),tax:"in"});
+    });
+    close();toast("値段を記録しました");
+  };
+  const sheet=h("div",{class:"asksheet",id:"askp",role:"dialog","aria-label":"値段を記録"},
+    h("div",{class:"askt",text:it.name+"は いくら?"}),
+    h("div",{class:"askrow"},inp,newS||sel),
+    h("div",{class:"askrow"},
+      h("button",{class:"btn primary",type:"button",text:"記録",onclick:save}),
+      h("button",{class:"btn",type:"button",text:"あとで",onclick:close})),
+    h("button",{class:"btn quiet asknever",type:"button",text:"もう聞かない",onclick:()=>{try{localStorage.setItem("kakei-noask","1")}catch(e){}close();toast("聞かないようにしました")}}));
+  inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();save()}});
+  document.body.append(sheet);
+  setTimeout(()=>{try{inp.focus()}catch(e){}},50);
+}
+async function shareList(){
+  const L=(S.list||[]).filter(x=>!x.done);
+  if(!L.length){toast("買うものがありません");return}
+  const g=new Map();
+  L.forEach(it=>{const k=it.today?"今日":(it.store||((bestOf(it.name)||{}).store)||"お店なし");if(!g.has(k))g.set(k,[]);g.get(k).push("・"+it.name+(it.qty?(/^\d+$/.test(String(it.qty))?" ×"+it.qty:" "+it.qty):"")+(it.memo?"("+it.memo+")":""))});
+  const keys=[...g.keys()].sort((a,b)=>(a==="今日"?-1:b==="今日"?1:storeRank(a)-storeRank(b)));
+  const text="買い物リスト\n"+keys.map(k=>"【"+k+"】\n"+g.get(k).join("\n")).join("\n\n");
+  try{if(navigator.share){await navigator.share({text});return}}catch(e){if(e&&e.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(text);toast("コピーしました。LINEなどに貼ってください")}catch(e){toast("送れませんでした")}
+}
 let DONE_OPEN=false;const EXP=new Set();
 function renderList(){
   const box=$("h-list"),keep=$("li-in")?$("li-in").value:"",keepS=$("li-store")?$("li-store").value:"";
@@ -1870,8 +1928,9 @@ function renderList(){
   box.append(f);
   const L0=S.list||[];
   const ul=L0.filter(x=>x.usual&&x.done);
-  if(ul.length)box.append(h("div",{class:"uchips"},h("span",{class:"ulab",text:"いつもの"}),ul.map(x=>h("button",{class:"uchip",type:"button",text:x.name,onclick:()=>mutate(()=>{x.done=false})}))));
+  if(ul.length)box.append(h("div",{class:"uchips"},h("span",{class:"ulab",text:"いつもの"}),ul.map(x=>h("span",{class:"uchipw"},h("button",{class:"uchip",type:"button",text:x.name,onclick:()=>mutate(()=>{x.done=false})}),h("button",{class:"uchipx",type:"button","aria-label":x.name+"をいつものから外す",text:"×",onclick:()=>{mutate(()=>{x.usual=false});toast("いつものから外しました")}})))));
   if(!L0.length){box.append(h("p",{class:"small muted",style:"margin:6px 4px",text:"最安のお店が出ます"}));return}
+  if(L0.some(x=>!x.done))box.append(h("button",{class:"btn sm sendlist",type:"button",text:"リストを送る",onclick:shareList}));
   if(LS&&!S.stores.includes(LS))LS="";
   const info=L0.map(it=>({it:it,best:it.done?null:bestOf(it.name)}));
   const gkey=x=>x.it.store||(x.best?x.best.store:"");
@@ -1884,7 +1943,7 @@ function renderList(){
     const metaTxt=sub.join(" ・ ");
     return h("div",{class:"row li"+(done?" done":"")+(isEd("li",it.id)?" editing":"")},
       h("button",{class:"ring",type:"button","aria-label":it.name+(done?"を未購入に戻す":"を買った"),"aria-pressed":done?"true":"false",
-        onclick:()=>mutate(()=>{it.done=!it.done})}),
+        onclick:()=>{const was=it.done;mutate(()=>{it.done=!it.done});if(!was&&!askOff())askPrice(it,x.best)}}),
       h("div",{class:"grow"},
         h("div",{class:"name"},it.name,qtxt?h("span",{class:"qty",text:qtxt}):null),
         metaTxt?h("div",{class:"meta",text:metaTxt}):null,
@@ -2633,6 +2692,7 @@ function showIntro(){
       body=[h("div",{class:"intro-ico"},svgIco("pan","80px")),
         h("div",{class:"intro-t",text:"晩ごはんは?"}),
         h("div",{class:"intro-d",text:"買い物のAIに聞くと、特売でできる料理を教えてくれます"}),
+        h("div",{class:"small muted",style:"margin:-8px 0 14px",text:"ホーム画面に追加するなら、最初にしてね"}),
         dots(),next("はじめる")];
     }
     ov.append(h("div",{class:"intro-card"},...body.filter(Boolean)));
@@ -3329,6 +3389,17 @@ try{$("me-name").value=localStorage.getItem("kakei-me")||""}catch(e){}
 $("me-name").addEventListener("input",()=>{try{localStorage.setItem("kakei-me",$("me-name").value.trim())}catch(e){}});
 $("intro-open").addEventListener("click",()=>showIntro());
 (function(){
+  const fsg=$("fsseg");
+  const fcur=()=>document.documentElement.getAttribute("data-fs")||"";
+  const fpaint=()=>fsg.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.fs===fcur()?"true":"false"));
+  fsg.querySelectorAll("button").forEach(x=>x.addEventListener("click",()=>{
+    if(x.dataset.fs)document.documentElement.setAttribute("data-fs",x.dataset.fs);else document.documentElement.removeAttribute("data-fs");
+    try{localStorage.setItem("kakei-fs",x.dataset.fs)}catch(e){}
+    fpaint();
+  }));
+  fpaint();
+})();
+(function(){
   const seg=$("themeseg");
   const cur=()=>document.documentElement.getAttribute("data-theme")||"beige";
   const paint=()=>seg.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.th===cur()?"true":"false"));
@@ -3423,6 +3494,13 @@ $("gear").addEventListener("click",()=>{renderArc();showBkLast()});
 (function(){
   if(!LSG("kakei-first"))LSS("kakei-first",today());
   showBkLast();renderArc();
+  if(navigator.standalone===true&&!LSG("kakei-sa")){
+    LSS("kakei-sa","1");
+    setTimeout(()=>{
+      const n=S.expenses.filter(e=>!e.sample).length+S.prices.filter(e=>!e.sample).length+S.list.length;
+      if(n===0)toast("Safariで使っていた記録は、設定の「読み込む」で引き継げます",{label:"設定へ",fn:()=>{prevTab=tab;go("settings")}});
+    },1500);
+  }
   setTimeout(()=>{
     const n=S.expenses.filter(e=>!e.sample).length+S.prices.filter(e=>!e.sample).length;
     if(n<5)return;
