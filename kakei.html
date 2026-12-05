@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#2457C5">
+<script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("kakei-theme")||"beige")}catch(e){document.documentElement.setAttribute("data-theme","beige")}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="家計ノート">
 <meta name="mobile-web-app-capable" content="yes">
@@ -20,7 +21,7 @@
   --font-body:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
 }
 @media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
+  :root:not([data-theme="light"]):not([data-theme="beige"]){
     --bg:#0E1512; --surface:#17211D; --surface2:#202C27; --ink:#E7EFEB; --muted:#9CABA4; --line:#2C3B35;
     --accent:#8DAEF7; --accent-ink:#0B1220;
     --good:#5BD08F; --good-bg:#17382A; --warn:#EDBB62; --warn-bg:#3A2D10; --bad:#F2918A;
@@ -195,7 +196,7 @@ details.card[open]>summary{margin-bottom:12px}
   --hero1:#1F8A5B; --hero2:#2457C5; --shadow:0 1px 2px rgba(20,40,30,.05),0 6px 18px rgba(20,40,30,.07);
 }
 @media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
+  :root:not([data-theme="light"]):not([data-theme="beige"]){
     --c-home:#6FD6A0; --c-prices:#8DAEF7; --c-flyer:#F5A25D; --c-ledger:#BE9BF2; --c-items:#5CCBD6;
     --hero1:#17694A; --hero2:#27458F; --shadow:0 1px 2px rgba(0,0,0,.3);
   }
@@ -227,7 +228,7 @@ h3{font-size:17px}
 .row.best .price{color:var(--good)}
 .tag{font-size:13px;padding:2px 10px;border-radius:999px}
 .tag.hue{background:hsl(var(--h) 80% 91%);color:hsl(var(--h) 65% 24%)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tag.hue{background:hsl(var(--h) 35% 24%);color:hsl(var(--h) 80% 84%)}}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]):not([data-theme="beige"]) .tag.hue{background:hsl(var(--h) 35% 24%);color:hsl(var(--h) 80% 84%)}}
 :root[data-theme="dark"] .tag.hue{background:hsl(var(--h) 35% 24%);color:hsl(var(--h) 80% 84%)}
 .cat .bar i{background:hsl(var(--h) 65% 52%)}
 .summary{background:linear-gradient(135deg,var(--hero1),var(--hero2));color:#fff;border-color:transparent}
@@ -303,7 +304,7 @@ h2{font-size:19px}
   --glass:rgba(249,249,251,.78);
 }
 @media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
+  :root:not([data-theme="light"]):not([data-theme="beige"]){
     --bg:#000; --surface:#1C1C1E; --surface2:#2C2C2E; --ink:#F2F2F7; --muted:#9A9AA2; --line:rgba(235,235,245,.16);
     --c-home:#30D158; --c-prices:#0A84FF; --c-flyer:#FF9F0A; --c-ledger:#BF5AF2; --c-items:#40C8E0;
     --good:#30D158; --good-bg:rgba(48,209,88,.2); --warn:#FFB340; --warn-bg:rgba(255,159,10,.2); --bad:#FF6961;
@@ -657,6 +658,13 @@ h2>.svgi,.rc-sum>.svgi{background:none!important;padding:0!important;border-radi
 .row.ex .price{width:auto;min-width:76px}
 .dinq .inline{align-items:stretch}.dinq input{flex:1;min-width:0}.dinq .btn{flex:none;min-height:44px;padding:0 16px}
 .dgrp{margin-top:10px}.dgh{display:flex;align-items:center;gap:8px;padding:4px 2px;font-size:13px;color:var(--muted)}.dgh b{flex:1;font-weight:700}.dgh .ldot{width:10px;height:10px}
+.intro-chips{display:flex;gap:10px;justify-content:center;margin-bottom:18px}.intro-chips .btn{flex:1;font-size:18px;min-height:56px}.intro-t{font-size:26px!important}.intro-d{font-size:17px!important}
+:root[data-theme="beige"]{
+  --bg:#F4EDE0; --surface:#FFFAF1; --surface2:#EBE1CF; --ink:#3B3027; --muted:#857667; --line:rgba(90,70,40,.16);
+  --glass:rgba(244,237,224,.85); color-scheme:light;
+}
+:root[data-theme="beige"] .tabs{background:var(--glass)}
+.themeseg{display:flex;gap:8px;margin-top:8px}.themeseg button{flex:1;min-height:48px;border-radius:12px;border:2px solid transparent;background:var(--surface2);color:var(--ink);font:700 15px var(--font-body)}.themeseg button[aria-pressed="true"]{border-color:var(--c-home)}
 [hidden]{display:none!important}
 html,body{margin:0}
 .top-right{display:flex;align-items:center;gap:8px}
@@ -988,6 +996,10 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
 
     <h2>そのほか</h2>
     <div class="card form">
+      <label>色</label>
+      <div class="themeseg" id="themeseg">
+        <button type="button" data-th="beige">ベージュ</button><button type="button" data-th="light">しろ</button><button type="button" data-th="dark">くろ</button>
+      </div>
       <label for="me-name">あなたの名前(支出に表示されます)</label>
       <input id="me-name" type="text" placeholder="例: ママ" autocomplete="off">
       <button class="btn" type="button" id="intro-open" style="margin-top:10px;width:100%">使い方を見る</button>
@@ -997,6 +1009,11 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
     <details class="card srv" id="srv-box" style="margin-top:22px">
       <summary style="font-size:18px;font-weight:700;cursor:pointer;list-style:none;padding:2px 0">サーバー設定</summary>
       <div class="form" style="margin-top:12px">
+      <label for="cfg-codein">設定コード(家族からもらった)</label>
+      <input id="cfg-codein" type="text" placeholder="コードを貼る" autocomplete="off">
+      <button class="btn" type="button" id="cfg-codego" style="margin-top:8px;width:100%">コードで設定</button>
+      <button class="btn" type="button" id="cfg-codeout" style="margin-top:8px;width:100%">設定コードをコピー(家族に渡す)</button>
+      <p class="status" id="cfg-codestatus" role="status"></p>
       <label for="cfg-url">中継サーバーのURL</label>
       <input id="cfg-url" type="url" inputmode="url" placeholder="https://kakei-proxy.あなた.workers.dev" autocomplete="off">
       <label for="cfg-key">合言葉(サーバーに設定した場合)</label>
@@ -1530,7 +1547,7 @@ function dealKey(n){
     .replace(/[0-9]+/g," ").replace(/[・,、。!！~〜*＊\/]/g," ").replace(/\s+/g," ").trim().split(" ").filter(x=>x.length>=2);
 }
 function keyMatch(a,b){
-  return a.some(x=>b.some(y=>x===y||(Math.min(x.length,y.length)>=3&&(x.includes(y)||y.includes(x)))));
+  return a.some(x=>b.some(y=>x===y||(Math.min(x.length,y.length)>=4&&(x.includes(y)||y.includes(x)))));
 }
 function perOf(n){const m=String(n||"").normalize("NFKC").match(/(\d+)\s*(g|ml)\s*(当|あた)/i);return m?m[1]+m[2].toLowerCase():""}
 function laterDeal(d,ds){
@@ -1900,7 +1917,9 @@ function renderDinner(){
     DIN.busy=true;DIN.err="";renderDinner();
     try{
       const r=await AI.dinner({today:t,wish:DIN.wish.trim(),deals:dl.slice(0,40).map(d=>({store:d.store||"",name:d.name,price:taxInc(d)})),list:S.list.filter(x=>!x.done).map(x=>x.name).slice(0,40)});
-      DIN.ideas=(r&&Array.isArray(r.ideas)?r.ideas:[]).slice(0,3);
+      let arr=Array.isArray(r)?r:(r&&(r.ideas||r.recipes||r.dishes||r.menu))||(r&&typeof r==="object"?Object.values(r).find(Array.isArray):null)||[];
+      if(!Array.isArray(arr))arr=[];
+      DIN.ideas=arr.filter(x=>x&&typeof x==="object").map(x=>({name:x.name||x.title||x.dish||x.料理名||"",why:x.why||x.reason||x.理由||"",uses:x.uses||x.use||x.ingredients||[],buy:x.buy||x.shopping||x.to_buy||[],steps:x.steps||x.recipe||x.how||x.作り方||""})).filter(x=>x.name).slice(0,3);
       if(!DIN.ideas.length)DIN.err="うまく出ませんでした。もう一度どうぞ。";
     }catch(e){DIN.ideas=null;DIN.err=errCopy(e)}
     DIN.busy=false;renderDinner();
@@ -2552,21 +2571,34 @@ function showFound(code,nameHint,net){
 
 /* ---------- はじめてのご案内 ---------- */
 function showIntro(){
-  const pages=[["scale","値段を比べる","値段を記録すると、いちばん安いお店がわかります。"],
-    ["calendar","安い日がわかる","チラシの写真を撮るだけで、特売がカレンダーに入ります。"],
-    ["barcode","バーコードで呼び出す","商品を読み取って、その場で値段を記録できます。"]];
-  let i=0;
   const ov=h("div",{class:"intro",role:"dialog","aria-modal":"true","aria-label":"使い方"});
   const done=()=>{try{localStorage.setItem("kakei-intro","1")}catch(e){}ov.remove();document.body.style.overflow=""};
+  let i=0,picked="";
+  const dots=n=>h("div",{class:"intro-dots"},[0,1,2].map(j=>h("span",{class:j===i?"on":""})));
+  const next=(label)=>h("button",{class:"btn primary",type:"button",style:"width:100%",text:label||"次へ",onclick:()=>{if(i<2){i++;draw()}else done()}});
+  const skip=()=>i<2?h("button",{class:"btn quiet",type:"button",style:"width:100%;margin-top:6px",text:"スキップ",onclick:done}):null;
   const draw=()=>{
-    clear(ov);const p=pages[i];
-    ov.append(h("div",{class:"intro-card"},
-      h("div",{class:"intro-ico"},svgIco(p[0],"96px")),
-      h("div",{class:"intro-t",text:p[1]}),
-      h("div",{class:"intro-d",text:p[2]}),
-      h("div",{class:"intro-dots"},pages.map((_,j)=>h("span",{class:j===i?"on":""}))),
-      h("button",{class:"btn primary",type:"button",style:"width:100%",text:i<pages.length-1?"次へ":"はじめる",onclick:()=>{if(i<pages.length-1){i++;draw()}else done()}}),
-      i<pages.length-1?h("button",{class:"btn quiet",type:"button",style:"width:100%;margin-top:6px",text:"スキップ",onclick:done}):null));
+    clear(ov);let body;
+    if(i===0){
+      const b=picked?bestOf(picked):null;
+      body=[h("div",{class:"intro-ico"},svgIco("cart","80px")),
+        h("div",{class:"intro-t",text:"何を買う?"}),
+        h("div",{class:"intro-d",text:picked?(b?picked+"は "+b.store+" が安いよ ("+yen(b.price)+")":picked+"を入れたよ。値段を入れると、安いお店がわかるよ"):"下を押してみてね"}),
+        picked?null:h("div",{class:"intro-chips"},["牛乳","卵","食パン"].map(n=>h("button",{class:"btn",type:"button",text:n,onclick:()=>{
+          picked=n;mutate(()=>{if(!S.list.some(x=>x.name===n&&!x.done))S.list.push({id:uid(),name:n,done:false,store:""})});draw()}}))),
+        dots(),next(picked?"次へ":"あとで"),skip()];
+    }else if(i===1){
+      body=[h("div",{class:"intro-ico"},svgIco("camera","80px")),
+        h("div",{class:"intro-t",text:"写真でOK"}),
+        h("div",{class:"intro-d",text:"チラシもレシートも、撮るだけで入ります"}),
+        dots(),next(),skip()];
+    }else{
+      body=[h("div",{class:"intro-ico"},svgIco("pan","80px")),
+        h("div",{class:"intro-t",text:"晩ごはんは?"}),
+        h("div",{class:"intro-d",text:"ホームのAIに聞くと、特売でできる料理を教えてくれます"}),
+        dots(),next("はじめる")];
+    }
+    ov.append(h("div",{class:"intro-card"},...body.filter(Boolean)));
   };
   draw();document.body.append(ov);document.body.style.overflow="hidden";
 }
@@ -3233,6 +3265,21 @@ $("cfg-save").addEventListener("click",async()=>{
   if(syncOn())syncNow();
 });
 $("cfg-sync").checked=!!CFG.sync;
+$("cfg-codeout").addEventListener("click",async()=>{
+  if(!CFG.url){say("cfg-codestatus","先にURLを保存してください。",true);return}
+  const code="kakei1."+btoa(unescape(encodeURIComponent(JSON.stringify({u:CFG.url,k:CFG.key||""}))));
+  try{await navigator.clipboard.writeText(code);say("cfg-codestatus","コピーしました。家族にLINEなどで送ってください。")}
+  catch(e){$("cfg-codein").value=code;$("cfg-codein").select();say("cfg-codestatus","下の欄のコードをコピーしてください。")}
+});
+$("cfg-codego").addEventListener("click",()=>{
+  const t=$("cfg-codein").value.trim();
+  if(!/^kakei1\./.test(t)){say("cfg-codestatus","コードが正しくありません。",true);return}
+  let o;try{o=JSON.parse(decodeURIComponent(escape(atob(t.slice(7)))))}catch(e){say("cfg-codestatus","コードが正しくありません。",true);return}
+  if(!o||!/^https:\/\//.test(o.u||"")){say("cfg-codestatus","コードが正しくありません。",true);return}
+  $("cfg-url").value=o.u;$("cfg-key").value=o.k||"";
+  $("cfg-save").click();$("cfg-codein").value="";
+  say("cfg-codestatus","設定しました。");
+});
 $("cfg-syncnow").addEventListener("click",async()=>{
   if(!syncOn()){say("cfg-syncstatus","共有がオフです。上のチェックを入れて「保存」を押してください。",true);return}
   say("cfg-syncstatus","同期しています…");
@@ -3244,6 +3291,17 @@ $("cfg-syncnow").addEventListener("click",async()=>{
 try{$("me-name").value=localStorage.getItem("kakei-me")||""}catch(e){}
 $("me-name").addEventListener("input",()=>{try{localStorage.setItem("kakei-me",$("me-name").value.trim())}catch(e){}});
 $("intro-open").addEventListener("click",()=>showIntro());
+(function(){
+  const seg=$("themeseg");
+  const cur=()=>document.documentElement.getAttribute("data-theme")||"beige";
+  const paint=()=>seg.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.th===cur()?"true":"false"));
+  seg.querySelectorAll("button").forEach(x=>x.addEventListener("click",()=>{
+    document.documentElement.setAttribute("data-theme",x.dataset.th);
+    try{localStorage.setItem("kakei-theme",x.dataset.th)}catch(e){}
+    paint();
+  }));
+  paint();
+})();
 $("bk-out").addEventListener("click",()=>{
   try{
     const st=JSON.parse(JSON.stringify(S));
