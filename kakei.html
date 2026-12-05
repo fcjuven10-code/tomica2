@@ -655,6 +655,7 @@ h2>.svgi,.rc-sum>.svgi{background:none!important;padding:0!important;border-radi
 .row.ex .name.exn{-webkit-line-clamp:1;white-space:nowrap;text-overflow:ellipsis;display:block}
 .row.ex .meta.exm .by{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .row.ex .price{width:auto;min-width:76px}
+.dinq .inline{align-items:stretch}.dinq input{flex:1;min-width:0}.dinq .btn{flex:none;min-height:44px;padding:0 16px}
 [hidden]{display:none!important}
 html,body{margin:0}
 .top-right{display:flex;align-items:center;gap:8px}
@@ -722,6 +723,8 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
     </div>
     <h2><span data-i="cart"></span>買い物リスト</h2>
     <div id="h-list" class="stack"></div>
+    <h2><span data-i="pan"></span>今日の晩ごはん</h2>
+    <div id="h-dinner" class="stack"></div>
     <h2><span data-i="tag"></span>今日の特売</h2>
     <div id="h-deals" class="stack"></div>
     <h2><span data-i="trophy"></span>お店別の最安</h2>
@@ -769,9 +772,9 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
       <input id="pf-date" type="date">
       <button class="btn primary" type="submit">記録する</button>
     </form>
+    <div id="p-tally" style="margin-top:14px"></div>
     <h2><span data-i="scale"></span>商品の値段</h2>
     <div class="searchbox"><input id="p-q" type="search" placeholder="商品名・お店で探す" autocomplete="off" aria-label="商品名・お店で探す"></div>
-    <div id="p-tally"></div>
     <div id="p-list" class="stack" style="margin-top:12px"></div>
   </section>
 
@@ -1879,8 +1882,47 @@ function renderList(){
     box.append(d);
   }
 }
+const DIN={ideas:null,busy:false,wish:"",err:""};
+function renderDinner(){
+  const box=$("h-dinner");if(!box)return;clear(box);
+  const t=today(),dl=dealsOn(t);
+  const inp=h("input",{type:"text",placeholder:"今日の晩ごはん何がいい?",value:DIN.wish,autocomplete:"off","aria-label":"今日の晩ごはん何がいい?"});
+  inp.addEventListener("input",()=>{DIN.wish=inp.value});
+  const cfgUrl=typeof CFG!=="undefined"&&CFG.url;
+  const go=h("button",{class:"btn primary",type:"button",text:DIN.busy?"考え中…":"AIに聞く",onclick:async()=>{
+    if(DIN.busy)return;
+    if(typeof AI.dinner!=="function"){DIN.err="この画面ではAIを使えません";renderDinner();return}
+    DIN.busy=true;DIN.err="";renderDinner();
+    try{
+      const r=await AI.dinner({today:t,wish:DIN.wish.trim(),deals:dl.slice(0,40).map(d=>({store:d.store||"",name:d.name,price:taxInc(d)})),list:S.list.filter(x=>!x.done).map(x=>x.name).slice(0,40)});
+      DIN.ideas=(r&&Array.isArray(r.ideas)?r.ideas:[]).slice(0,3);
+      if(!DIN.ideas.length)DIN.err="うまく出ませんでした。もう一度どうぞ。";
+    }catch(e){DIN.ideas=null;DIN.err=errCopy(e)}
+    DIN.busy=false;renderDinner();
+  }});
+  box.append(h("div",{class:"card dinq"},h("div",{class:"inline",style:"gap:8px"},inp,go)));
+  if(AI.net&&!cfgUrl)box.append(h("p",{class:"small muted",style:"margin:4px 4px",text:"AIを使うには設定でサーバーのURLを入れます"}));
+  if(DIN.err)box.append(h("p",{class:"small",style:"margin:4px 4px;color:var(--bad)",text:DIN.err}));
+  const ideaCard=(name,why,uses,buy,steps)=>h("div",{class:"card recipe"},
+    h("h3",{style:"margin:0 0 6px"},svgIco("pan","24px"),name),
+    why?h("div",{class:"small muted",style:"margin-bottom:6px",text:why}):null,
+    h("div",{},(uses||[]).map(u=>h("span",{class:"need",text:"✔ "+u})),(buy||[]).map(g=>h("span",{class:"buy",text:"買い足し: "+g}))),
+    steps?h("div",{class:"small",style:"margin-top:8px",text:steps}):null,
+    (buy&&buy.length)?h("button",{class:"btn sm",type:"button",style:"margin-top:10px",text:"足りないものをリストへ",onclick:()=>{
+      mutate(()=>{buy.forEach(g=>{if(!S.list.some(x=>!x.done&&x.name===g))S.list.push({id:uid(),name:String(g).slice(0,40),done:false,store:""})})});
+      toast("買い物リストに入れました");
+    }}):null);
+  if(DIN.ideas&&DIN.ideas.length){
+    box.append(h("div",{class:"stack"},DIN.ideas.map(x=>ideaCard(String(x.name||"").slice(0,40),String(x.why||"").slice(0,40),[].concat(x.uses||[]).map(String).slice(0,5),[].concat(x.buy||[]).map(String).slice(0,5),String(x.steps||"").slice(0,200)))));
+    return;
+  }
+  const m=recipeMatch(dl).slice(0,3);
+  if(!dl.length)box.append(h("p",{class:"small muted",style:"margin:6px 4px",text:"今日の特売がありません"}));
+  else if(!m.length)box.append(h("p",{class:"small muted",style:"margin:6px 4px",text:"特売に合う料理は見つかりませんでした"}));
+  else box.append(h("div",{class:"stack"},m.map(x=>ideaCard(x.r.n,"",x.hit.map(y=>y.g+" "+taxInc(y.d)+"円"),x.miss,x.r.s))));
+}
 function renderHome(){
-  renderList();
+  renderList();renderDinner();
   const month=today().slice(0,7);
   const total=S.expenses.filter(e=>e.date.startsWith(month)).reduce((a,e)=>a+e.amount,0);
   $("h-month").textContent=(+month.slice(5))+"月の支出";
@@ -2136,7 +2178,6 @@ function renderFlyer(){
   dayBox.append(list.length
     ?foldList("dayDeals",list,5,l=>h("div",{class:"card"},h("div",{class:"rows"},l.map(d=>dealRow(d,true,false,selDay)))))
     :emptyBox("calendar","この日の特売は登録されていません","上のチラシの写真から取り込めます。"));
-  renderRecipes(dayBox,list,mdWd(selDay));
 }
 
 function renderFlyerResult(){
@@ -2978,7 +3019,8 @@ const AI={
     const b=await fileB64(file,1600);
     return callApi("/readcode",{method:"POST",body:JSON.stringify({images:[b]})});
   },
-  async barcode(code){return callApi("/barcode?code="+encodeURIComponent(code))}
+  async barcode(code){return callApi("/barcode?code="+encodeURIComponent(code))},
+  async dinner(p){return callApi("/dinner",{method:"POST",body:JSON.stringify(p)})}
 };
 /*ENDAIIMPL*/
 function errCopy(e){
