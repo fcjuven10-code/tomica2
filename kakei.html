@@ -683,6 +683,12 @@ html[data-fs="l"] body{zoom:1.12}html[data-fs="xl"] body{zoom:1.25}
 html[data-fs="l"] .top h1{font-size:23px!important}html[data-fs="xl"] .top h1{font-size:20px!important}html[data-fs="xl"] header.top .sync,html[data-fs="l"] header.top .sync{font-size:10px;padding:2px 6px}
 html[data-fs="xl"] header.top .sync{display:none}
 .listacts{display:flex;gap:8px;margin:2px 0 8px}.listacts .btn{flex:1;width:auto}
+.listacts .btn{margin:0!important;height:46px;min-height:46px;display:flex;align-items:center;justify-content:center;font-size:15px}
+.row.dl{border-left:4px solid hsl(var(--h) 70% 55%);padding-left:10px;border-radius:2px}
+.row .name.dn .tag.hue{background:hsl(var(--h) 80% 90%)!important;color:hsl(var(--h) 65% 24%)!important}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]):not([data-theme="beige"]) .row .name.dn .tag.hue{background:hsl(var(--h) 35% 24%)!important;color:hsl(var(--h) 80% 84%)!important}}
+:root[data-theme="dark"] .row .name.dn .tag.hue{background:hsl(var(--h) 35% 24%)!important;color:hsl(var(--h) 80% 84%)!important}
+.row .name.dn .tag{flex:0 0 78px!important;max-width:78px!important;text-align:center;box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0}
 .top-right{display:flex;align-items:center;gap:8px}
@@ -1407,6 +1413,7 @@ function staleEl(e){
 }
 const BYCOL=["#ff375f","#ff9f0a","#30b0c7","#af52de","#34c759","#5e5ce6","#a2845e","#0a84ff"];
 function byDot(n){let x=0;for(const c of n)x=(x*31+c.charCodeAt(0))>>>0;return h("span",{class:"bydot",style:"background:"+BYCOL[x%BYCOL.length]})}
+function storeHue(n){const name=n||"店未指定",i=S.stores.indexOf(name);return i>=0?(i*67+210)%360:hueOf(name)}
 function storeTag(n){
   const name=n||"店未指定",i=S.stores.indexOf(name);
   return h("span",{class:"tag hue",style:"--h:"+(i>=0?(i*67+210)%360:hueOf(name)),text:name});
@@ -1712,7 +1719,7 @@ function dealRow(d,withDelete,showWhen,ds){
   const note=lt?(lt.kind==="cheaper"
     ?h("div",{class:"later"},"▼ "+lt.best.e.store+"が"+(lt.best.day===today()?"今日":mdWd(lt.best.day))+"にもっと安い "+yen(lt.best.p)+"(−"+yen(lt.best.diff)+")")
     :h("div",{class:"latergood"},"✔ 1週間でいちばん安い")):null;
-  return h("div",{class:"row"+(ended?" ended":"")+(isEd("deal",d.id)?" editing":"")},
+  return h("div",{class:"row dl"+(ended?" ended":"")+(isEd("deal",d.id)?" editing":""),style:"--h:"+storeHue(d.store)},
     h("div",{class:"grow"},
       h("div",{class:"name dn"},storeTag(d.store),h("span",{class:"nm",text:d.name})),
       h("div",{class:"meta"},showWhen?dealWhen(d):"",(showWhen&&d.note?" ・ ":""),d.note||"",ended?" ・ 終了":""),note),
