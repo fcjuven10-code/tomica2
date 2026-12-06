@@ -702,6 +702,8 @@ html[data-fs="xl"] header.top .sync{display:none}
 .sorting .strow:not(.dragging){transition:transform .15s}
 .gripname{display:flex;align-items:center;gap:10px}
 .grip{font-size:26px;line-height:1;color:var(--muted,#9a8f7c)}
+.row.li:not(.done):not(.editing){-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:transform .15s}
+.row.li.dragging{transition:none!important;position:relative;z-index:5;background:var(--card,#fffaf2);box-shadow:0 8px 24px rgba(0,0,0,.22);border-radius:14px}
 [hidden]{display:none!important}
 html,body{margin:0}
 .top-right{display:flex;align-items:center;gap:8px}
@@ -1990,7 +1992,24 @@ async function shareList(){
   try{await navigator.clipboard.writeText(text);toast("コピーしました。LINEなどに貼ってください")}catch(e){toast("送れませんでした")}
 }
 let DONE_OPEN=false;const EXP=new Set();
-function renderList(){
+function renderList(){renderList0();wireListSort()}
+function wireListSort(){
+  const box=$("h-list");if(!box)return;
+  box.querySelectorAll(".rows").forEach(c=>{
+    const f=c.firstElementChild;
+    if(!f||!f.classList.contains("li")||f.classList.contains("done"))return;
+    longSort(c,keys=>{
+      mutate(()=>{
+        const slots=[];
+        S.list.forEach((x,i)=>{if(keys.includes(x.id))slots.push(i)});
+        const byId=new Map(S.list.map(x=>[x.id,x]));
+        slots.sort((p,q)=>p-q);
+        keys.forEach((id,n)=>{S.list[slots[n]]=byId.get(id)});
+      });
+    });
+  });
+}
+function renderList0(){
   const box=$("h-list"),keep=$("li-in")?$("li-in").value:"",keepS=$("li-store")?$("li-store").value:"";
   clear(box);
   const storeSel=(id,cur,blank)=>{
@@ -2027,7 +2046,7 @@ function renderList(){
     if(!done&&it.today)sub.push(it.store||(x.best?x.best.store:"お店なし"));
     if(it.memo)sub.push(it.memo);
     const metaTxt=sub.join(" ・ ");
-    return h("div",{class:"row li"+(done?" done":"")+(isEd("li",it.id)?" editing":"")},
+    return h("div",{class:"row li"+(done?" done":"")+(isEd("li",it.id)?" editing":""),"data-k":it.id},
       h("button",{class:"ring",type:"button","aria-label":it.name+(done?"を未購入に戻す":"を買った"),"aria-pressed":done?"true":"false",
         onclick:()=>{const was=it.done;mutate(()=>{it.done=!it.done});if(!was&&!askOff())askPrice(it,x.best)}}),
       h("div",{class:"grow"},
