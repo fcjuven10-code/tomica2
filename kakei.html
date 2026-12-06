@@ -704,6 +704,19 @@ html[data-fs="xl"] header.top .sync{display:none}
 .grip{font-size:26px;line-height:1;color:var(--muted,#9a8f7c)}
 .row.li:not(.done):not(.editing){-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:transform .15s}
 .row.li.dragging{transition:none!important;position:relative;z-index:5;background:var(--card,#fffaf2);box-shadow:0 8px 24px rgba(0,0,0,.22);border-radius:14px}
+.strow .stmore{margin:0;width:46px;height:46px;font-size:22px;flex:0 0 46px}
+.strow .grow{flex:1 1 0!important;min-width:0}
+.strow .stextra{display:none;flex:1 0 100%;align-items:center;gap:8px}
+.strow.open .stextra{display:flex}
+.strow{padding:8px 0!important}
+.editmore{margin-top:10px}
+.editmore>summary{cursor:pointer;font-weight:700;padding:10px 0;color:var(--muted,#8a7f6c);list-style:none}
+.editmore>summary::-webkit-details-marker{display:none}
+.editmore>summary::before{content:"＋ "}
+.editmore[open]>summary::before{content:"－ "}
+.usug{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
+.usug:empty{display:none}
+.usugb{border:0;border-radius:999px;padding:10px 16px;font-size:16px;background:var(--card2,#efe6d3);color:inherit}
 [hidden]{display:none!important}
 html,body{margin:0}
 .top-right{display:flex;align-items:center;gap:8px}
@@ -1633,7 +1646,8 @@ function editForm(kind,id){
   if(!r)return null;
   const f=h("form",{class:"sharebox form editbox"});
   const R={};
-  const add=(key,label,el)=>{R[key]=el;f.append(h("label",{},label),el)};
+  let abox=f;
+  const add=(key,label,el)=>{R[key]=el;abox.append(h("label",{},label),el)};
   const txt=(v,ph,mode)=>h("input",{type:"text",value:v==null?"":String(v),placeholder:ph||"",inputmode:mode||"",autocomplete:"off"});
   const dt=v=>h("input",{type:"date",value:v||""});
   const storeSel=(cur,blank)=>{
@@ -1658,6 +1672,9 @@ function editForm(kind,id){
     add("name","買うもの",txt(r.name));
     add("store","お店",storeSel(r.store,true));
     add("qty","数量",txt(r.qty||"","例: 2"));
+    const dm=h("details",{class:"editmore"},h("summary",{text:"くわしく"}));
+    if(r.memo||r.today||r.usual)dm.open=true;
+    f.append(dm);abox=dm;
     add("memo","メモ",txt(r.memo||"","例: いつものやつ"));
     add("today","いつ?",h("select",{},opt("","いつか",!r.today),opt("1","今日買う",!!r.today)));
     add("usual","いつもの?",h("select",{},opt("","ちがう",!r.usual),opt("1","いつも買う",!!r.usual)));
@@ -1785,6 +1802,8 @@ function renderStoreMgr(){
   const rowsEl=h("div",{class:"rows"},orderedStores().map(n=>
     h("div",{class:"row strow","data-k":n},
       h("div",{class:"grow"},h("div",{class:"name gripname"},h("span",{class:"grip",text:"≡"}),storeTag(n))),
+      h("button",{class:"mv stmore",type:"button","aria-label":n+"のそのほか",text:"⋯",onclick:e=>{e.currentTarget.closest(".strow").classList.toggle("open")}}),
+      h("div",{class:"stextra"},
       (()=>{
         const others=S.stores.filter(x=>x!==n);
         if(!others.length)return null;
@@ -1811,7 +1830,7 @@ function renderStoreMgr(){
         const snap=JSON.stringify(S);
         mutate(()=>{S.stores=S.stores.filter(x=>x!==n);if(!S.sm)S.sm={};S.sm[n]={t:Date.now(),d:1}});
         toast("お店を消しました",{label:"元に戻す",fn:()=>{mutate(()=>{if(!S.stores.includes(n))S.stores.push(n)});toast("元に戻しました")}});
-      }))));
+      })))));
   box.append(rowsEl);
   longSort(rowsEl,order=>{try{localStorage.setItem(SOK,JSON.stringify(order))}catch(e){}renderAll()});
 }
@@ -2029,6 +2048,27 @@ function renderList0(){
     setTimeout(()=>{const i=$("li-in");if(i)i.focus()},0);
   });
   box.append(f);
+  const sug=h("div",{class:"usug",id:"li-sug"});box.append(sug);
+  const updSug=()=>{
+    clear(sug);
+    const inp=$("li-in");if(!inp)return;
+    const q=inp.value.normalize("NFKC").trim().toLowerCase();if(!q)return;
+    const act=new Set((S.list||[]).filter(x=>!x.done).map(x=>x.name));
+    const seen=new Set(),c=[];
+    (S.list||[]).concat(S.products||[]).forEach(x=>{
+      const nm=x.name;if(!nm||seen.has(nm)||act.has(nm))return;seen.add(nm);
+      const k=nm.normalize("NFKC").toLowerCase();
+      if(k.includes(q))c.push({nm,st:k.startsWith(q)?0:1,store:x.store||""});
+    });
+    c.sort((a,b)=>a.st-b.st);
+    c.slice(0,5).forEach(x=>sug.append(h("button",{class:"usugb",type:"button",text:x.nm,onclick:()=>{
+      inp.value=x.nm;const ls=$("li-store");
+      if(ls&&x.store&&S.stores.includes(x.store))ls.value=x.store;
+      clear(sug);inp.focus();
+    }})));
+  };
+  f.querySelector("#li-in").addEventListener("input",updSug);
+  updSug();
   const L0=S.list||[];
   const ul=L0.filter(x=>x.usual&&x.done);
   if(ul.length)box.append(h("div",{class:"uchips"},h("span",{class:"ulab",text:"いつもの"}),ul.map(x=>h("span",{class:"uchipw"},h("button",{class:"uchip",type:"button",text:x.name,onclick:()=>mutate(()=>{x.done=false})}),h("button",{class:"uchipx",type:"button","aria-label":x.name+"をいつものから外す",text:"×",onclick:()=>{mutate(()=>{x.usual=false});toast("いつものから外しました")}})))));
