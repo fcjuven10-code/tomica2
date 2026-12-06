@@ -697,6 +697,11 @@ html[data-fs="xl"] header.top .sync{display:none}
 .strow .dsw{flex:0 0 118px;margin:0}
 .strow .dsw{flex:0 0 100px!important}.strow .mergesel{flex:1 1 110px!important;min-width:110px!important}
 .uchips{display:none!important}
+.strow{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .15s}
+.strow.dragging{transition:none;position:relative;z-index:5;background:var(--card,#fffaf2);box-shadow:0 8px 24px rgba(0,0,0,.22);border-radius:16px;padding-left:10px;padding-right:10px}
+.sorting .strow:not(.dragging){transition:transform .15s}
+.gripname{display:flex;align-items:center;gap:10px}
+.grip{font-size:26px;line-height:1;color:var(--muted,#9a8f7c)}
 [hidden]{display:none!important}
 html,body{margin:0}
 .top-right{display:flex;align-items:center;gap:8px}
@@ -1774,11 +1779,10 @@ function renderStoreMgr(){
   const box=$("st-list");if(!box)return;
   clear(box);
   if(!S.stores.length){box.append(h("p",{class:"small muted",text:"まだありません"}));return}
-  box.append(h("div",{class:"rows"},orderedStores().map(n=>
-    h("div",{class:"row strow"},
-      h("div",{class:"grow"},h("div",{class:"name"},storeTag(n))),
-      h("button",{class:"mv",type:"button",text:"↑","aria-label":n+"を上へ",onclick:()=>moveStore(n,-1)}),
-      h("button",{class:"mv",type:"button",text:"↓","aria-label":n+"を下へ",onclick:()=>moveStore(n,1)}),
+  box.append(h("p",{class:"small muted",text:"長押しして、上下に動かせます"}));
+  const rowsEl=h("div",{class:"rows"},orderedStores().map(n=>
+    h("div",{class:"row strow","data-k":n},
+      h("div",{class:"grow"},h("div",{class:"name gripname"},h("span",{class:"grip",text:"≡"}),storeTag(n))),
       (()=>{
         const others=S.stores.filter(x=>x!==n);
         if(!others.length)return null;
@@ -1805,7 +1809,71 @@ function renderStoreMgr(){
         const snap=JSON.stringify(S);
         mutate(()=>{S.stores=S.stores.filter(x=>x!==n);if(!S.sm)S.sm={};S.sm[n]={t:Date.now(),d:1}});
         toast("お店を消しました",{label:"元に戻す",fn:()=>{mutate(()=>{if(!S.stores.includes(n))S.stores.push(n)});toast("元に戻しました")}});
-      })))));
+      }))));
+  box.append(rowsEl);
+  longSort(rowsEl,order=>{try{localStorage.setItem(SOK,JSON.stringify(order))}catch(e){}renderAll()});
+}
+// 長押しで並べかえ(タッチ+マウス)。container直下の子(data-k)を上下に動かす
+function longSort(box,onDone){
+  let timer=null,drag=null,sx=0,sy=0;
+  const rows=()=>[...box.children].filter(r=>r.dataset&&r.dataset.k!=null);
+  const begin=(row,y)=>{
+    const rs=rows(),rects=rs.map(r=>r.getBoundingClientRect());
+    const idx=rs.indexOf(row);
+    drag={row,rs,rects,idx,y0:y,ni:idx,sc0:window.scrollY};
+    row.classList.add("dragging");box.classList.add("sorting");
+    try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
+  };
+  const move=y=>{
+    const d=drag;if(!d)return;
+    const dy=y-d.y0+(window.scrollY-d.sc0);
+    d.row.style.transform="translateY("+dy+"px)";
+    const r0=d.rects[d.idx],c=r0.top+r0.height/2+dy;
+    let ni=0;d.rs.forEach((r,i)=>{if(i!==d.idx&&d.rects[i].top+d.rects[i].height/2<c)ni++});
+    d.ni=ni;
+    d.rs.forEach((r,i)=>{
+      if(i===d.idx)return;
+      let t=0;
+      if(i>d.idx&&i<=ni)t=-r0.height;
+      else if(i<d.idx&&i>=ni)t=r0.height;
+      r.style.transform=t?"translateY("+t+"px)":"";
+    });
+    if(y<90)window.scrollBy(0,-10);else if(y>window.innerHeight-150)window.scrollBy(0,10);
+  };
+  const end=()=>{
+    clearTimeout(timer);timer=null;
+    const d=drag;if(!d)return;drag=null;
+    box.classList.remove("sorting");
+    d.rs.forEach(r=>{r.style.transform="";r.classList.remove("dragging")});
+    if(d.ni!==d.idx){
+      const keys=d.rs.map(r=>r.dataset.k);
+      const k=keys.splice(d.idx,1)[0];keys.splice(d.ni,0,k);
+      onDone(keys);
+    }
+  };
+  const skip=t=>t.closest&&t.closest("select,.dsw,button,input,a");
+  box.addEventListener("touchstart",e=>{
+    const row=e.target.closest&&e.target.closest("[data-k]");if(!row||row.parentNode!==box||skip(e.target))return;
+    const t=e.touches[0];sx=t.clientX;sy=t.clientY;
+    clearTimeout(timer);timer=setTimeout(()=>begin(row,sy),380);
+  },{passive:true});
+  box.addEventListener("touchmove",e=>{
+    const t=e.touches[0];
+    if(!drag){if(Math.abs(t.clientY-sy)>8||Math.abs(t.clientX-sx)>8){clearTimeout(timer);timer=null}return}
+    if(e.cancelable)e.preventDefault();
+    move(t.clientY);
+  },{passive:false});
+  box.addEventListener("touchend",end);box.addEventListener("touchcancel",end);
+  box.addEventListener("contextmenu",e=>{if(drag||timer)e.preventDefault()});
+  box.addEventListener("mousedown",e=>{
+    if(e.button!==0)return;
+    const row=e.target.closest&&e.target.closest("[data-k]");if(!row||row.parentNode!==box||skip(e.target))return;
+    sx=e.clientX;sy=e.clientY;
+    clearTimeout(timer);timer=setTimeout(()=>begin(row,sy),380);
+    const mm=ev=>{if(drag)move(ev.clientY);else if(Math.abs(ev.clientY-sy)>8||Math.abs(ev.clientX-sx)>8){clearTimeout(timer);timer=null}};
+    const mu=()=>{document.removeEventListener("mousemove",mm);document.removeEventListener("mouseup",mu);end()};
+    document.addEventListener("mousemove",mm);document.addEventListener("mouseup",mu);
+  });
 }
 function renderFixed(){
   const box=$("fx-list");if(!box)return;
