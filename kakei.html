@@ -1675,7 +1675,7 @@ function editForm(kind,id){
   const txt=(v,ph,mode)=>h("input",{type:"text",value:v==null?"":String(v),placeholder:ph||"",inputmode:mode||"",autocomplete:"off"});
   const dt=v=>h("input",{type:"date",value:v||""});
   const storeSel=(cur,blank)=>{
-    const list=(!cur||S.stores.includes(cur))?S.stores:S.stores.concat([cur]);
+    const OS=orderedStores(),list=(!cur||OS.includes(cur))?OS:OS.concat([cur]);
     return h("select",{},(blank?[opt("","指定なし",!cur)]:[]).concat(list.map(s=>opt(s,s,s===cur))));
   };
   const taxSel=()=>{const v=taxVal(r);return h("select",{},opt("in","税込",v==="in"),opt("ex8","税抜(8%)",v==="ex8"),opt("ex10","税抜(10%)",v==="ex10"))};
@@ -1970,7 +1970,7 @@ function renderBanner(){
   $("banner").hidden=!hs;
 }
 function fillSelects(){
-  const stores=S.stores;
+  const stores=orderedStores();
   const fill=(id,build)=>{const el=$(id),prev=el.value;clear(el);build(el);if([...el.options].some(o=>o.value===prev))el.value=prev};
   fill("pf-product",el=>{
     S.products.forEach(p=>el.append(opt(p.id,p.name)));
@@ -2023,7 +2023,7 @@ let LS="";try{LS=localStorage.getItem("kakei-ls")||""}catch(e){}
 function askOff(){try{return localStorage.getItem("kakei-noask")==="1"}catch(e){return false}}
 function askPrice(it,best){
   const old=document.getElementById("askp");if(old)old.remove();
-  const stores=S.stores.slice();
+  const stores=orderedStores();
   const def=it.store||(best&&best.store)||stores[0]||"";
   const inp=h("input",{type:"text",inputmode:"numeric",placeholder:"例: 198","aria-label":"値段(円)",autocomplete:"off"});
   const sel=h("select",{"aria-label":"お店"},stores.map(n=>opt(n,n,n===def)));
@@ -2109,7 +2109,7 @@ function renderList0(){
   const box=$("h-list"),keep=$("li-in")?$("li-in").value:"",keepS=$("li-store")?$("li-store").value:"";
   clear(box);
   const storeSel=(id,cur,blank)=>{
-    const list=(!cur||S.stores.includes(cur))?S.stores:S.stores.concat([cur]);
+    const OS=orderedStores(),list=(!cur||OS.includes(cur))?OS:OS.concat([cur]);
     return h("select",{id:id,"aria-label":blank},[opt("",blank,!cur)].concat(list.map(s=>opt(s,s,s===cur))));
   };
   const f=h("form",{class:"addrow"},
@@ -2184,7 +2184,7 @@ function renderList0(){
   act.filter(x=>!x.it.today).forEach(x=>{const k=gkey(x);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x)});
   const order=[];
   if(LS&&groups.has(LS))order.push(LS);
-  S.stores.forEach(s=>{if(s!==LS&&groups.has(s))order.push(s)});
+  orderedStores().forEach(s=>{if(s!==LS&&groups.has(s))order.push(s)});
   [...groups.keys()].forEach(k=>{if(k&&!order.includes(k))order.push(k)});
   order.sort((p,q)=>storeRank(p)-storeRank(q));
   if(groups.has(""))order.push("");
@@ -2212,7 +2212,7 @@ function renderList0(){
       h("summary",{class:"lgh"},h("span",{class:"ldot ok"}),h("b",{class:"lname",text:"購入済み"}),h("span",{class:"lcount",text:String(doneV.length)})),
       ...(()=>{
         const gm=new Map();doneV.forEach(x=>{const k=x.it.store||"";if(!gm.has(k))gm.set(k,[]);gm.get(k).push(x)});
-        const ks=[...gm.keys()].sort((p,q)=>{const i=S.stores.indexOf(p),j=S.stores.indexOf(q);return (p===""?1e6:i<0?1e5:i)-(q===""?1e6:j<0?1e5:j)});
+        const ks=[...gm.keys()].sort((p,q)=>{const OS=orderedStores(),i=OS.indexOf(p),j=OS.indexOf(q);return (p===""?1e6:i<0?1e5:i)-(q===""?1e6:j<0?1e5:j)});
         return ks.map(k=>h("div",{class:"dgrp",style:k?"--h:"+hueOf(k):"--h:210"},
           h("div",{class:"dgh"},h("span",{class:"ldot"}),h("b",{text:k||"お店なし"}),h("span",{class:"lcount",text:String(gm.get(k).length)})),
           h("div",{class:"rows"},gm.get(k).map(x=>rowEl(x,true)))));
@@ -2581,7 +2581,7 @@ function shareForm(e){
   const f=h("form",{class:"sharebox form"});
   const nm=h("input",{id:"sx-name",type:"text",value:e.memo||"",placeholder:"例: 牛乳 1L",list:"sx-list",autocomplete:"off"});
   const dl=h("datalist",{id:"sx-list"},S.products.map(p=>h("option",{value:p.name})));
-  const st=h("select",{id:"sx-store"},S.stores.map(s=>opt(s,s,s===e.store)));
+  const st=h("select",{id:"sx-store"},orderedStores().map(s=>opt(s,s,s===e.store)));
   const qty=h("input",{id:"sx-qty",type:"text",inputmode:"decimal",placeholder:"1000",autocomplete:"off"});
   const un=h("select",{id:"sx-unit"},opt("","なし",true),opt("g","g",false),opt("ml","ml",false),opt("個","個",false),opt("枚","枚",false));
   f.append(
@@ -2813,7 +2813,7 @@ function listMatch(p){
 function lastStore(){try{return localStorage.getItem("kakei-lastst")||""}catch(e){return ""}}
 function quickPrice(p,code){
   const base=S.prices.filter(x=>x.pid===p.id).sort((a,b)=>b.date.localeCompare(a.date))[0];
-  const stores=S.stores.slice();
+  const stores=orderedStores();
   const ls0=lastStore();
   const st=h("select",{"aria-label":"お店"},stores.map(s=>opt(s,s,s===ls0)).concat([opt("__new","新しいお店…",false)]));
   const ns=h("input",{type:"text",placeholder:"お店の名前",autocomplete:"off",hidden:true,"aria-label":"お店の名前"});
