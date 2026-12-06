@@ -689,6 +689,13 @@ html[data-fs="xl"] header.top .sync{display:none}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]):not([data-theme="beige"]) .row .name.dn .tag.hue{background:hsl(var(--h) 35% 24%)!important;color:hsl(var(--h) 80% 84%)!important}}
 :root[data-theme="dark"] .row .name.dn .tag.hue{background:hsl(var(--h) 35% 24%)!important;color:hsl(var(--h) 80% 84%)!important}
 .row .name.dn .tag{flex:0 0 78px!important;max-width:78px!important;text-align:center;box-sizing:border-box}
+.strow{flex-wrap:wrap!important;align-items:center;gap:8px;padding:12px 0}
+.strow .grow{flex:1 0 100%;min-width:0}
+.strow .grow .tag{max-width:100%;white-space:normal}
+.strow .mv{margin:0;width:46px;height:46px;font-size:20px}
+.strow .mergesel{max-width:none;flex:1 1 90px;min-width:90px;height:46px;font-size:14px;margin:0;padding:0 10px}
+.strow .dsw{flex:0 0 118px;margin:0}
+.strow .dsw{flex:0 0 100px!important}.strow .mergesel{flex:1 1 110px!important;min-width:110px!important}
 [hidden]{display:none!important}
 html,body{margin:0}
 .top-right{display:flex;align-items:center;gap:8px}
@@ -1002,7 +1009,7 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
     <h2>バックアップ</h2>
     <div class="card form">
       <button class="btn primary" type="button" id="bk-out" style="width:100%">データを書き出す</button>
-      <label class="btn" for="bk-in" style="margin-top:10px;width:100%;text-align:center;box-sizing:border-box">書き出したデータを読み込む</label>
+      <label class="btn" for="bk-in" style="margin:10px 0 0;width:100%;text-align:center;box-sizing:border-box;display:block">書き出したデータを読み込む</label>
       <input type="file" id="bk-in" accept=".json,application/json" hidden>
       <button class="btn" type="button" id="csv-out" style="margin-top:10px;width:100%">支出をCSVで書き出す(Excel用)</button>
       <p class="status" id="bk-status" role="status"></p>
@@ -1767,7 +1774,7 @@ function renderStoreMgr(){
   clear(box);
   if(!S.stores.length){box.append(h("p",{class:"small muted",text:"まだありません"}));return}
   box.append(h("div",{class:"rows"},orderedStores().map(n=>
-    h("div",{class:"row"},
+    h("div",{class:"row strow"},
       h("div",{class:"grow"},h("div",{class:"name"},storeTag(n))),
       h("button",{class:"mv",type:"button",text:"↑","aria-label":n+"を上へ",onclick:()=>moveStore(n,-1)}),
       h("button",{class:"mv",type:"button",text:"↓","aria-label":n+"を下へ",onclick:()=>moveStore(n,1)}),
