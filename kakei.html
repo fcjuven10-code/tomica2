@@ -717,6 +717,12 @@ html[data-fs="xl"] header.top .sync{display:none}
 .usug{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
 .usug:empty{display:none}
 .usugb{border:0;border-radius:999px;padding:10px 16px;font-size:16px;background:var(--card2,#efe6d3);color:inherit}
+.cfgsec{margin:12px 0}
+.cfgsec>summary{list-style:none;cursor:pointer;font-size:22px;font-weight:800;padding:14px 6px;display:flex;justify-content:space-between;align-items:center;border-radius:14px}
+.cfgsec>summary::-webkit-details-marker{display:none}
+.cfgsec>summary::after{content:"";width:11px;height:11px;border-right:3px solid currentColor;border-bottom:3px solid currentColor;transform:rotate(45deg);margin-right:8px;transition:transform .2s;opacity:.6}
+.cfgsec[open]>summary::after{transform:rotate(225deg)}
+.cfgsub{font-size:17px;font-weight:700;margin:16px 6px 6px}
 [hidden]{display:none!important}
 html,body{margin:0}
 .top-right{display:flex;align-items:center;gap:8px}
@@ -1011,41 +1017,15 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
       <h2>設定</h2>
       <button class="btn sm" type="button" id="cfg-back">戻る</button>
     </div>
-    <h2>家族と共有</h2>
-    <div class="card form">
-      <label class="chk" for="cfg-sync" style="display:flex;align-items:center;gap:10px;font-size:16px;color:var(--ink)">
-        <input type="checkbox" id="cfg-sync"><span>家族とデータを共有する</span>
-      </label>
-      <p class="small muted" style="margin-top:8px">同じURLと合言葉を入れた家族のスマホと、記録が自動で同じになります。一番下の「サーバー設定」で保存すると有効になります。</p>
-      <button class="btn" type="button" id="cfg-syncnow" style="margin-top:10px;width:100%">今すぐ同期する</button>
-      <p class="status" id="cfg-syncstatus" role="status"></p>
-    </div>
-
-    <h2>お店</h2>
+    <details class="cfgsec" open><summary>お店</summary>
     <div class="card form">
       <div id="st-list"></div>
       <p class="small muted">消しても、その店の記録は残ります。</p>
     </div>
 
-    <h2>バックアップ</h2>
-    <div class="card form">
-      <button class="btn primary" type="button" id="bk-out" style="width:100%">データを書き出す</button>
-      <label class="btn" for="bk-in" style="margin:10px 0 0;width:100%;text-align:center;box-sizing:border-box;display:block">書き出したデータを読み込む</label>
-      <input type="file" id="bk-in" accept=".json,application/json" hidden>
-      <button class="btn" type="button" id="csv-out" style="margin-top:10px;width:100%">支出をCSVで書き出す(Excel用)</button>
-      <p class="status" id="bk-status" role="status"></p>
-      <p class="small muted" id="bk-last"></p>
-      <p class="small muted">ホーム画面に追加すると、記録の保存場所が別になります。先に書き出して、追加したあとで読み込んでください。</p>
-    </div>
+    </details>
 
-    <h2>データの整理</h2>
-    <div class="card form">
-      <p class="small muted" id="arc-info" style="margin:0 0 8px"></p>
-      <button class="btn" type="button" id="arc-run" style="width:100%">1年より前の記録をまとめる</button>
-      <p class="small muted">支出は月・分類ごとの合計1件になります(合計は変わりません)。同じ店・同じ品の古い値段も整理します。「元に戻す」で戻せます。</p>
-    </div>
-
-    <h2>そのほか</h2>
+    <details class="cfgsec"><summary>見た目・名前</summary>
     <div class="card form">
       <label>文字の大きさ</label>
       <div class="themeseg" id="fsseg">
@@ -1061,7 +1041,20 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
       <p class="small muted">ホーム画面に追加: Safariの共有ボタン → 「ホーム画面に追加」</p>
     </div>
 
-    <details class="card srv" id="srv-box" style="margin-top:22px">
+    </details>
+
+    <details class="cfgsec"><summary>共有・AI</summary>
+    <h3 class="cfgsub">家族と共有</h3>
+    <div class="card form">
+      <label class="chk" for="cfg-sync" style="display:flex;align-items:center;gap:10px;font-size:16px;color:var(--ink)">
+        <input type="checkbox" id="cfg-sync"><span>家族とデータを共有する</span>
+      </label>
+      <p class="small muted" style="margin-top:8px">同じURLと合言葉を入れた家族のスマホと、記録が自動で同じになります。一番下の「サーバー設定」で保存すると有効になります。</p>
+      <button class="btn" type="button" id="cfg-syncnow" style="margin-top:10px;width:100%">今すぐ同期する</button>
+      <p class="status" id="cfg-syncstatus" role="status"></p>
+    </div>
+
+    <details class="card srv" id="srv-box" style="margin-top:14px">
       <summary style="font-size:18px;font-weight:700;cursor:pointer;list-style:none;padding:2px 0">サーバー設定</summary>
       <div class="form" style="margin-top:12px">
       <label for="cfg-codein">設定コード(家族からもらった)</label>
@@ -1078,6 +1071,28 @@ body{padding-top:calc(12px + env(safe-area-inset-top,0px))}
       <p class="status" id="cfg-status" role="status"></p>
       <p class="small muted">チラシの写真読み取りとバーコードのネット検索に使います。この端末のブラウザにだけ保存されます。</p>
       </div>
+    </details>
+    </details>
+
+    <details class="cfgsec"><summary>データ</summary>
+    <h3 class="cfgsub">バックアップ</h3>
+    <div class="card form">
+      <button class="btn primary" type="button" id="bk-out" style="width:100%">データを書き出す</button>
+      <label class="btn" for="bk-in" style="margin:10px 0 0;width:100%;text-align:center;box-sizing:border-box;display:block">書き出したデータを読み込む</label>
+      <input type="file" id="bk-in" accept=".json,application/json" hidden>
+      <button class="btn" type="button" id="csv-out" style="margin-top:10px;width:100%">支出をCSVで書き出す(Excel用)</button>
+      <p class="status" id="bk-status" role="status"></p>
+      <p class="small muted" id="bk-last"></p>
+      <p class="small muted">ホーム画面に追加すると、記録の保存場所が別になります。先に書き出して、追加したあとで読み込んでください。</p>
+    </div>
+
+    <h3 class="cfgsub">データの整理</h3>
+    <div class="card form">
+      <p class="small muted" id="arc-info" style="margin:0 0 8px"></p>
+      <button class="btn" type="button" id="arc-run" style="width:100%">1年より前の記録をまとめる</button>
+      <p class="small muted">支出は月・分類ごとの合計1件になります(合計は変わりません)。同じ店・同じ品の古い値段も整理します。「元に戻す」で戻せます。</p>
+    </div>
+
     </details>
   </section>
 </main>
@@ -2865,6 +2880,7 @@ let FOLD=new Set();
 try{FOLD=new Set(JSON.parse(localStorage.getItem("kakei-fold")||"[]"))}catch(e){}
 try{if(localStorage.getItem("kakei-fold")===null)FOLD=new Set(["view-home:今日の特売"])}catch(e){}
 function makeFoldable(){
+  document.querySelectorAll(".cfgsec").forEach(d=>d.addEventListener("toggle",()=>{if(d.open)document.querySelectorAll(".cfgsec").forEach(o=>{if(o!==d)o.open=false})}));
   document.querySelectorAll(".view").forEach(v=>{
     if(v.id==="view-settings")return;
     [...v.children].filter(c=>c.tagName==="H2").forEach(h2=>{
