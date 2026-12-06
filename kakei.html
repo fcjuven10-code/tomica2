@@ -682,6 +682,7 @@ html[data-fs="l"] body{zoom:1.12}html[data-fs="xl"] body{zoom:1.25}
 .asksheet{--accent:var(--c-home)}
 html[data-fs="l"] .top h1{font-size:23px!important}html[data-fs="xl"] .top h1{font-size:20px!important}html[data-fs="xl"] header.top .sync,html[data-fs="l"] header.top .sync{font-size:10px;padding:2px 6px}
 html[data-fs="xl"] header.top .sync{display:none}
+.listacts{display:flex;gap:8px;margin:2px 0 8px}.listacts .btn{flex:1;width:auto}
 [hidden]{display:none!important}
 html,body{margin:0}
 .top-right{display:flex;align-items:center;gap:8px}
@@ -1930,7 +1931,9 @@ function renderList(){
   const ul=L0.filter(x=>x.usual&&x.done);
   if(ul.length)box.append(h("div",{class:"uchips"},h("span",{class:"ulab",text:"いつもの"}),ul.map(x=>h("span",{class:"uchipw"},h("button",{class:"uchip",type:"button",text:x.name,onclick:()=>mutate(()=>{x.done=false})}),h("button",{class:"uchipx",type:"button","aria-label":x.name+"をいつものから外す",text:"×",onclick:()=>{mutate(()=>{x.usual=false});toast("いつものから外しました")}})))));
   if(!L0.length){box.append(h("p",{class:"small muted",style:"margin:6px 4px",text:"最安のお店が出ます"}));return}
-  if(L0.some(x=>!x.done))box.append(h("button",{class:"btn sm sendlist",type:"button",text:"リストを送る",onclick:shareList}));
+  if(L0.some(x=>!x.done))box.append(h("div",{class:"listacts"},
+    h("button",{class:"btn sm",type:"button",text:"バーコードで調べる",onclick:()=>{go("items");setTimeout(()=>{const c=$("cam-start");if(c)c.click()},350)}}),
+    h("button",{class:"btn sm sendlist",type:"button",text:"リストを送る",onclick:shareList})));
   if(LS&&!S.stores.includes(LS))LS="";
   const info=L0.map(it=>({it:it,best:it.done?null:bestOf(it.name)}));
   const gkey=x=>x.it.store||(x.best?x.best.store:"");
@@ -2565,10 +2568,16 @@ function bigPrice(set){
   return h("div",{class:"bigprice"},h("span",{class:"tag best",text:"最安"}),h("b",{text:r.e.store}),h("span",{class:"num",text:yen(Math.round(taxInc(r.e)))}),h("small",{text:"税込"}),staleEl(r.e));
 }
 let quickVerdict="";
+function listMatch(p){
+  const q=dealKey(p.name);
+  return (S.list||[]).find(it=>!it.done&&(it.name===p.name||(q.length&&keyMatch(dealKey(it.name),q))))||null;
+}
+function lastStore(){try{return localStorage.getItem("kakei-lastst")||""}catch(e){return ""}}
 function quickPrice(p,code){
   const base=S.prices.filter(x=>x.pid===p.id).sort((a,b)=>b.date.localeCompare(a.date))[0];
   const stores=S.stores.slice();
-  const st=h("select",{"aria-label":"お店"},stores.map(s=>opt(s,s,false)).concat([opt("__new","新しいお店…",false)]));
+  const ls0=lastStore();
+  const st=h("select",{"aria-label":"お店"},stores.map(s=>opt(s,s,s===ls0)).concat([opt("__new","新しいお店…",false)]));
   const ns=h("input",{type:"text",placeholder:"お店の名前",autocomplete:"off",hidden:true,"aria-label":"お店の名前"});
   st.addEventListener("change",()=>{ns.hidden=st.value!=="__new";if(!ns.hidden)ns.focus()});
   const pr=h("input",{type:"text",inputmode:"numeric",placeholder:"棚の値段(円)",autocomplete:"off","aria-label":"棚の値段"});
@@ -2592,7 +2601,10 @@ function quickPrice(p,code){
       :mine<others[0].p?"いちばん安い値段です!("+others[0].e.store+"より "+yen(Math.round(others[0].p-mine))+" 安い)"
       :mine===others[0].p?others[0].e.store+"と同じ値段です"
       :others[0].e.store+"のほうが "+yen(Math.round(mine-others[0].p))+" 安いです";
-    mutate(()=>{if(!S.stores.includes(store))S.stores.push(store);S.prices.push(rec)});
+    const li=listMatch(p);
+    mutate(()=>{if(!S.stores.includes(store))S.stores.push(store);S.prices.push(rec);if(li)li.done=true});
+    try{localStorage.setItem("kakei-lastst",store)}catch(e){}
+    if(li)toast("買い物リストの「"+li.name+"」にもチェックしました");
     showFound(code);
   });
   return f;
@@ -2607,6 +2619,7 @@ function showFound(code,nameHint,net){
     box.append(h("div",{class:"found"},
       h("h3",{},ico(p.name),p.name),
       warn,
+      (()=>{const li=listMatch(p);return li?h("button",{class:"btn sm",type:"button",style:"margin:8px 0",text:"買い物リストの「"+li.name+"」をチェック",onclick:()=>{mutate(()=>{li.done=true});toast("チェックしました");showFound(code)}}):null})(),
       quickVerdict?h("div",{class:"verdict",text:quickVerdict}):null,
       set.rows.length?bigPrice(set):(net&&net.price>0?h("div",{class:"bigprice"},h("span",{class:"tag more",text:"ネット"}),h("span",{class:"num",text:yen(net.price)}),h("small",{text:"目安"})):null),
       cheapNote(p,set),
@@ -2637,6 +2650,9 @@ function showFound(code,nameHint,net){
          ["楽天","https://search.rakuten.co.jp/search/mall/"+encodeURIComponent(code)+"/"],
          ["Google","https://www.google.com/search?q="+encodeURIComponent(code)]].map(l=>
           h("a",{class:"btn sm",href:l[1],target:"_blank",rel:"noopener noreferrer",text:l[0]+"で探す"}))),
+      (()=>{const L=(S.list||[]).filter(x=>!x.done).slice(0,8);return L.length?h("div",{style:"margin-top:12px"},
+        h("div",{class:"small muted",style:"font-weight:700;margin-bottom:6px",text:"買い物リストから選ぶ"}),
+        h("div",{class:"uchips",style:"margin:0"},L.map(x=>h("button",{class:"uchip",type:"button",text:x.name,onclick:()=>{$("bc-name").value=x.name}})))):null})(),
       h("label",{for:"bc-name",style:"margin-top:14px"},"商品名"),
       h("input",{id:"bc-name",type:"text",value:nameHint||"",placeholder:"例: ○○ミルク 1L",autocomplete:"off"}),
       h("button",{class:"btn primary",style:"width:100%;margin-top:14px",type:"button",text:"商品として登録",onclick:()=>{
@@ -3135,10 +3151,26 @@ const AI={
   net:true,
   async flyerReady(){return CFG.url?"":"先に右上の歯車マーク(設定)で、中継サーバーのURLを設定してください。手入力や「結果を貼り付ける」は設定なしで使えます。"},
   async flyer(files,signal){
-    const imgs=[];
-    for(const f of files.slice(0,4))imgs.push(await fileB64(f,1280));
-    const t=today();
-    return callApi("/flyer",{method:"POST",signal:signal,body:JSON.stringify({images:imgs,today:t,weekday:WD[parseYmd(t).getDay()]})});
+    const t=today(),all=files.slice(0,4);
+    let merged=null,fail=0,lastErr=null;
+    for(let i=0;i<all.length;i++){
+      try{say("fl-status",all.length>1?(i+1)+"/"+all.length+"枚目を読んでいます…":"読み取っています…")}catch(e){}
+      try{
+        const img=await fileB64(all[i],1280);
+        const d=await callApi("/flyer",{method:"POST",signal:signal,body:JSON.stringify({images:[img],today:t,weekday:WD[parseYmd(t).getDay()]})});
+        if(!merged)merged={store:d.store||"",start:d.start||null,end:d.end||null,items:[]};
+        if(!merged.store&&d.store)merged.store=d.store;
+        if(!merged.start&&d.start)merged.start=d.start;
+        if(!merged.end&&d.end)merged.end=d.end;
+        merged.items=merged.items.concat(Array.isArray(d.items)?d.items:[]);
+      }catch(e){
+        if(e&&e.code==="cancelled")throw e;
+        fail++;lastErr=e;
+      }
+    }
+    if(!merged)throw lastErr||{code:"invalid_json"};
+    if(fail)try{toast(fail+"枚は読めませんでした。残りを入れます")}catch(e){}
+    return merged;
   },
   async receiptReady(){return CFG.url?"":"先に右上の歯車マーク(設定)で、中継サーバーのURLを設定してください。手入力は設定なしで使えます。"},
   async receipt(files){
