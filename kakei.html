@@ -723,6 +723,15 @@ html[data-fs="xl"] header.top .sync{display:none}
 .cfgsec>summary::after{content:"";width:11px;height:11px;border-right:3px solid currentColor;border-bottom:3px solid currentColor;transform:rotate(45deg);margin-right:8px;transition:transform .2s;opacity:.6}
 .cfgsec[open]>summary::after{transform:rotate(225deg)}
 .cfgsub{font-size:17px;font-weight:700;margin:16px 6px 6px}
+.row.li{touch-action:pan-y}
+.tip{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tipx{border:0;background:transparent;color:inherit;font-size:22px;line-height:1;padding:4px 10px;opacity:.6}
+.dealbadge{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:999px;background:#e8573d;color:#fff;font-size:12px;font-weight:700;vertical-align:middle}
+.fchips{display:flex;gap:8px;overflow-x:auto;margin:12px 0 4px;padding-bottom:4px}
+.fchip{flex:0 0 auto;border:0;border-radius:999px;padding:10px 18px;font-size:16px;font-weight:700;background:var(--card2,#efe6d3);color:inherit}
+.fchip.on{background:var(--accent-now,#2f9e57);color:#fff}
+.recap{margin:4px 4px 12px;font-size:17px;font-weight:700}
+.recap.up{color:#c0452f}
 [hidden]{display:none!important}
 html,body{margin:0}
 .top-right{display:flex;align-items:center;gap:8px}
@@ -1295,7 +1304,7 @@ function setSync(k){
 }
 function persist(){
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
-  if(syncOn()){clearTimeout(SY.t);SY.t=setTimeout(syncNow,2500)}
+  if(syncOn()){clearTimeout(SY.t);SY.t=setTimeout(syncNow,1200)}
 }
 function realCount(st){return RK.reduce((n,k)=>n+(st[k]||[]).filter(r=>!r.sample).length,0)}
 function stripForSync(st){
@@ -1337,7 +1346,7 @@ async function syncNow(){
 function startSync(){
   setSync("ok");
   if(syncOn())syncNow();
-  setInterval(()=>{if(!document.hidden&&syncOn())syncNow()},45000);
+  setInterval(()=>{if(!document.hidden&&syncOn())syncNow()},15000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&syncOn())syncNow()});
 }
 /* ---------- sync-ready bookkeeping (編集時刻・削除の記録) ---------- */
@@ -1787,12 +1796,19 @@ function renderTips(){
     prices:[!(S.prices||[]).length,"「価格を記録」を押して、お店の値段を入れてね"],
     items:[!(S.products||[]).length,"バーコードを読むと、商品が入るよ"],
     ledger:[!(S.expenses||[]).length,"「支出を記録」を押してね"]};
+  let TX=[];try{TX=JSON.parse(localStorage.getItem("kakei-tipx")||"[]")}catch(e){}
   for(const k in T){
     const v=$("view-"+k);if(!v)continue;
     let el=$("tip-"+k);
-    if(!T[k][0]){if(el)el.remove();continue}
+    if(!T[k][0]||TX.includes(k)){if(el)el.remove();continue}
     if(!el){el=h("div",{class:"tip",id:"tip-"+k});v.prepend(el)}
-    el.textContent=T[k][1];
+    if(el.dataset.t!==T[k][1]){
+      clear(el);el.dataset.t=T[k][1];
+      el.append(h("span",{text:T[k][1]}),h("button",{class:"tipx",type:"button","aria-label":"閉じる",text:"×",onclick:()=>{
+        try{const a=JSON.parse(localStorage.getItem("kakei-tipx")||"[]");a.push(k);localStorage.setItem("kakei-tipx",JSON.stringify(a))}catch(e){}
+        renderTips();
+      }}));
+    }
   }
 }
 function renderAll(){
@@ -1936,7 +1952,23 @@ function applyFixed(){
     });
   });
 }
-function renderBanner(){$("banner").hidden=!hasSample()}
+function dropSample(keepStores){
+  S.products=S.products.filter(x=>!x.sample);S.prices=S.prices.filter(x=>!x.sample);
+  S.deals=S.deals.filter(x=>!x.sample);S.expenses=S.expenses.filter(x=>!x.sample);
+  if(keepStores){
+    const used=new Set();["prices","deals","expenses","list"].forEach(k=>(S[k]||[]).forEach(r=>{if(r.store)used.add(r.store)}));
+    S.stores=S.stores.filter(n=>!(["A店","B店"].includes(n)&&!used.has(n)));
+  }else S.stores=[];
+  S.sample=false;
+}
+function renderBanner(){
+  const hs=hasSample();
+  if(hs){
+    const real=[S.products,S.prices,S.deals,S.expenses].some(l=>l.some(x=>!x.sample));
+    if(real){setTimeout(()=>{if(hasSample())mutate(()=>dropSample(true))},0);$("banner").hidden=true;return}
+  }
+  $("banner").hidden=!hs;
+}
 function fillSelects(){
   const stores=S.stores;
   const fill=(id,build)=>{const el=$(id),prev=el.value;clear(el);build(el);if([...el.options].some(o=>o.value===prev))el.value=prev};
@@ -1965,6 +1997,13 @@ function bestOf(name){
   if(dl)c.push({store:dl.e.store,price:dl.p,kind:"特売",day:dl.day});
   c.sort((a,b)=>a.price-b.price);
   return c[0]||null;
+}
+function dealToday(it,best){
+  try{
+    if(best&&best.kind==="特売"&&best.day===today())return true;
+    if(it.store&&dealKey(it.name)){const dl=dealsFor(it.name).find(z=>z.e.store===it.store);return !!(dl&&dl.day===today())}
+  }catch(e){}
+  return false;
 }
 function listHint(it,best){
   const q=dealKey(it.name),out=[];
@@ -2025,9 +2064,32 @@ async function shareList(){
   try{if(navigator.share){await navigator.share({text});return}}catch(e){if(e&&e.name==="AbortError")return}
   try{await navigator.clipboard.writeText(text);toast("コピーしました。LINEなどに貼ってください")}catch(e){toast("送れませんでした")}
 }
-let DONE_OPEN=false;const EXP=new Set();
+let FILT="";let DONE_OPEN=false;const EXP=new Set();
 function renderList(){renderList0();wireListSort()}
-function wireListSort(){
+function wireSwipe(){
+  const box=$("h-list");if(!box||box._sw)return;box._sw=1;
+  let row=null,x0=0,y0=0,dx=0,lock=false;
+  box.addEventListener("touchstart",e=>{
+    const r=e.target.closest&&e.target.closest(".row.li");
+    if(!r||r.classList.contains("done")||r.classList.contains("editing")||(e.target.closest&&e.target.closest("button,select,input")&&!e.target.closest(".grow"))){row=null;return}
+    row=r;x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0;lock=false;
+  },{passive:true});
+  box.addEventListener("touchmove",e=>{
+    if(!row)return;
+    const t=e.touches[0],mx=t.clientX-x0,my=t.clientY-y0;
+    if(!lock){if(Math.abs(my)>10&&Math.abs(my)>Math.abs(mx)){row=null;return}if(mx>12&&mx>Math.abs(my)*1.6)lock=true;else return}
+    dx=Math.max(0,mx);row.style.transition="none";row.style.transform="translateX("+Math.min(dx,140)+"px)";row.style.opacity=String(1-Math.min(dx,200)/400);
+  },{passive:true});
+  const fin=()=>{
+    if(!row)return;
+    const r=row;row=null;
+    r.style.transition="transform .15s,opacity .15s";r.style.transform="";r.style.opacity="";
+    if(lock&&dx>90){const b=r.querySelector(".ring");if(b)b.click()}
+    lock=false;
+  };
+  box.addEventListener("touchend",fin);box.addEventListener("touchcancel",fin);
+}
+function wireListSort(){wireSwipe();
   const box=$("h-list");if(!box)return;
   box.querySelectorAll(".rows").forEach(c=>{
     const f=c.firstElementChild;
@@ -2105,13 +2167,18 @@ function renderList0(){
       h("button",{class:"ring",type:"button","aria-label":it.name+(done?"を未購入に戻す":"を買った"),"aria-pressed":done?"true":"false",
         onclick:()=>{const was=it.done;mutate(()=>{it.done=!it.done});if(!was&&!askOff())askPrice(it,x.best)}}),
       h("div",{class:"grow"},
-        h("div",{class:"name"},it.name,qtxt?h("span",{class:"qty",text:qtxt}):null),
+        h("div",{class:"name"},it.name,qtxt?h("span",{class:"qty",text:qtxt}):null,(!done&&dealToday(it,x.best))?h("span",{class:"dealbadge",text:"特売"}):null),
         metaTxt?h("div",{class:"meta",text:metaTxt}):null,
         (!done&&hint)?h("div",{class:"meta",text:hint}):null),
       done?null:penBtn("li",it.id,it.name),
       isEd("li",it.id)?editForm("li",it.id):null);
   };
-  const act=info.filter(x=>!x.it.done),doneL=info.filter(x=>x.it.done);
+  const fkeys=[];info.filter(x=>!x.it.done).forEach(x=>{const k=gkey(x);if(k&&!fkeys.includes(k))fkeys.push(k)});
+  if(FILT&&!fkeys.includes(FILT))FILT="";
+  if(fkeys.length>=2)box.append(h("div",{class:"fchips"},
+    [""].concat(fkeys.sort((p,q)=>storeRank(p)-storeRank(q))).map(k=>h("button",{type:"button",class:"fchip"+(FILT===k?" on":""),text:k||"ぜんぶ",onclick:()=>{FILT=k;renderList()}}))));
+  const vis=FILT?info.filter(x=>gkey(x)===FILT):info;
+  const act=vis.filter(x=>!x.it.done),doneL=vis.filter(x=>x.it.done);
   const groups=new Map();
   const todayL=act.filter(x=>x.it.today);
   act.filter(x=>!x.it.today).forEach(x=>{const k=gkey(x);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x)});
@@ -2626,6 +2693,20 @@ function renderLedger(){
   if(document.activeElement!==bud)bud.value=S.budget?String(S.budget):"";
   const cats=$("lg-cats");clear(cats);
   const by={};list.forEach(e=>{by[e.cat]=(by[e.cat]||0)+e.amount});
+  (()=>{
+    let el=$("lg-recap");
+    if(!el){el=h("div",{id:"lg-recap",class:"recap"});const sm=document.querySelector("#view-ledger .card.summary");if(sm)sm.before(el)}
+    if(!el)return;
+    const pd2=new Date(+m.slice(0,4),+m.slice(5)-2,1),pk2=pd2.getFullYear()+"-"+String(pd2.getMonth()+1).padStart(2,"0");
+    const cur=today().slice(0,7)===m,day=+today().slice(8);
+    const pl=S.expenses.filter(e=>e.date.startsWith(pk2)&&(!cur||+e.date.slice(8)<=day));
+    const pt=pl.reduce((a,e)=>a+e.amount,0);
+    if(!(pt>0)||!(total>0)){el.hidden=true;el.textContent="";return}
+    const d=total-pt;
+    el.hidden=false;
+    el.textContent=(cur?"先月の同じ日までより ":"前の月より ")+(d===0?"同じです":ym(Math.abs(d))+(d>0?" 多いです":" 少ないです"));
+    el.classList.toggle("up",d>0);
+  })();
   const pd=new Date(+m.slice(0,4),+m.slice(5)-2,1),pk=pd.getFullYear()+"-"+String(pd.getMonth()+1).padStart(2,"0");
   const prevL=S.expenses.filter(e=>e.date.startsWith(pk)),prevT=prevL.reduce((a,e)=>a+e.amount,0),pby={};
   prevL.forEach(e=>{pby[e.cat]=(pby[e.cat]||0)+e.amount});
@@ -2936,10 +3017,7 @@ $("fl-find").addEventListener("click",()=>{
   if(nm==="__new")nm=$("fl-newstore").value.trim();
   $("fl-find").href="https://www.google.com/search?q="+encodeURIComponent((nm?nm+" ":"")+"チラシ 今週");
 });
-$("clear-sample").addEventListener("click",()=>mutate(()=>{
-  S.products=S.products.filter(x=>!x.sample);S.prices=S.prices.filter(x=>!x.sample);
-  S.deals=S.deals.filter(x=>!x.sample);S.expenses=S.expenses.filter(x=>!x.sample);S.stores=[];S.sample=false;
-}));
+$("clear-sample").addEventListener("click",()=>mutate(()=>dropSample(false)));
 $("pf-toggle").addEventListener("click",()=>{const f=$("pf");f.hidden=!f.hidden;if(!f.hidden)$("pf-price").focus()});
 $("pf-product").addEventListener("change",()=>{$("pf-newproduct").hidden=$("pf-product").value!=="__new"});
 $("pf-store").addEventListener("change",()=>{$("pf-newstorewrap").hidden=$("pf-store").value!=="__new"});
