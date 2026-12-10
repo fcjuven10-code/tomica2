@@ -323,7 +323,7 @@ body.open .prog { display: block; }
     <p class="eyebrow">2020.12.10 — WEDDING ANNIVERSARY</p>
     <div class="numeral-row">
       <span class="numeral" id="nth">6</span>
-      <span class="numeral-label">年目の結婚記念日</span>
+      <span class="numeral-label" id="nthLabel">年目の結婚記念日</span>
     </div>
     <p class="status" id="status"></p>
     <div class="stats">
@@ -403,7 +403,9 @@ body.open .prog { display: block; }
   var next = today > thisYear ? new Date(today.getFullYear() + 1, 11, 10) : thisYear;
   var nth = next.getFullYear() - START.getFullYear();
   var left = Math.round((next - today) / DAY);
-  document.getElementById("nth").textContent = nth;
+  var done = left === 0 ? nth : nth - 1;
+  document.getElementById("nth").textContent = done;
+  if (left !== 0) document.getElementById("nthLabel").textContent = "周年を迎えて";
   setStat("days", Math.round((today - START) / DAY));
   var after = today >= thisYear ? new Date(today.getFullYear() + 1, 11, 10) : thisYear;
   setStat("left", Math.round((after - today) / DAY));
