@@ -218,6 +218,7 @@ body:not(.open) > header, body:not(.open) > main { visibility: hidden; }
 .finale figure { margin: 0; }
 .finale img { display: block; width: 100%; height: auto; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%); }
 
+.letter .paper .from { text-align: right; margin-top: 1.2rem; font-family: var(--font-display); font-size: 1.1rem; }
 .letter .paper .ch { opacity: 0; transition: opacity .7s ease; }
 .letter .paper .ch.on { opacity: 1; }
 
@@ -306,7 +307,6 @@ body.open .prog { display: block; }
 <div class="lock" id="lock" role="dialog" aria-labelledby="lockTitle">
   <div class="rose" aria-hidden="true"></div>
   <form class="lock-box" id="lockForm" autocomplete="off">
-    <p class="lock-eyebrow">FOR TWO</p>
     <h1 id="lockTitle">結婚記念日</h1>
     <p class="lock-hint">ヒント：結婚記念日</p>
     <label class="lock-label" for="lockInput">パスワード</label>
@@ -378,6 +378,7 @@ body.open .prog { display: block; }
         <h2 id="letter-h">ありがとう</h2>
         <p>六年前の今日、家族になりました。毎日のごはん、何でもない散歩、いっしょに笑った時間。ありふれた日々が、いちばんの宝物です。これからもよろしくね。</p>
         <p class="sign">2020.12.10 から、これからも</p>
+        <p class="from">パパより</p>
       </div>
     </div>
   </section>
