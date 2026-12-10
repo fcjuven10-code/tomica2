@@ -291,7 +291,7 @@ body.open .prog { display: block; }
 .thanks figure { margin: 0; max-width: 440px; margin-inline: auto; display: flex; flex-direction: column; gap: 1.1rem; }
 .thanks img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 4px; background: var(--frame); }
 .thanks figcaption { display: flex; flex-direction: column; gap: 0.35rem; }
-.thanks .big { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.25rem, 5vw, 1.6rem); line-height: 1.7; text-wrap: balance; }
+.thanks .big { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.05rem, 4.8vw, 1.5rem); line-height: 1.7; white-space: nowrap; }
 .thanks .small { font-family: var(--font-display); font-size: 1.05rem; color: var(--accent); }
 
 /* Letter */
@@ -365,7 +365,7 @@ body.open .prog { display: block; }
       <figure>
         <img data-p="104" alt="公園で遊ぶ姉と弟の後ろ姿" loading="lazy" decoding="async">
         <figcaption>
-          <p class="big">ママのおかげで2人は大きく成長しました。</p>
+          <p class="big">ママのおかげで2人は<br>大きく成長できました。</p>
           <p class="small">いつもありがとう</p>
         </figcaption>
       </figure>
@@ -375,7 +375,7 @@ body.open .prog { display: block; }
   <section class="letter" aria-labelledby="letter-h">
     <div class="wrap">
       <div class="paper">
-        <h2 id="letter-h">ありがとう</h2>
+        <h2 id="letter-h">ママへ</h2>
         <p>六年前の今日、家族になりました。毎日のごはん、何でもない散歩、いっしょに笑った時間。ありふれた日々が、いちばんの宝物です。これからもよろしくね。</p>
         <p class="sign">2020.12.10 から、これからも</p>
         <p class="from">パパより</p>
