@@ -630,7 +630,11 @@ body.open .prog { display: block; }
   var input = document.getElementById("lockInput");
   var msg = document.getElementById("lockMsg");
   function openIt(remember) {
+    try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) {}
+    input.blur();
     document.body.classList.add("open");
+    window.scrollTo(0, 0);
+    [150, 450, 900, 1500].forEach(function (ms) { setTimeout(function () { if (window.scrollY < 400) window.scrollTo(0, 0); }, ms); });
     if (remember && window.__sparkle) window.__sparkle();
     if (remember) { lock.classList.add("leaving"); setTimeout(function () { lock.hidden = true; }, 2000); } else { lock.hidden = true; }
     if (remember) { try { sessionStorage.setItem("album-open", "1"); } catch (e) {} }
