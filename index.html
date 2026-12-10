@@ -218,10 +218,12 @@ body.open .prog { display: block; }
 .petals { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 150; }
 .petals i { position: absolute; top: -8vh; background: #fff; opacity: 0; border-radius: 50%; box-shadow: 0 0 5px rgba(110,140,190,.65); }
 @media (prefers-reduced-motion: no-preference) {
-  .lock { transition: opacity 1.8s ease .15s, visibility 1.8s .15s; }
+  .lock { transition: opacity 2.2s ease .1s, visibility 2.2s .1s; }
+  .hero { animation: heroin 2.8s ease .1s both; }
+  @keyframes heroin { from { opacity: 0; } }
   .lock.leaving { opacity: 0; visibility: hidden; }
   .lock-box { transition: transform 1s ease, filter 1s ease, opacity .8s ease; }
-  .lock.leaving .lock-box { animation: none; opacity: 0; transform: scale(1.14); filter: blur(10px); }
+  .lock.leaving .lock-box { animation: none; opacity: 0; transform: translateY(-14px); }
   .lock-box { animation: lockin 2.2s ease .4s both; }
   .lock .rose { animation: fin 2.6s ease .2s both; }
   @keyframes lockin { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
@@ -261,10 +263,10 @@ body.open .prog { display: block; }
   @keyframes tws { 0%,100% { opacity: 0; transform: scale(.2); } 50% { opacity: 1; transform: scale(1); } }
   .spark { position: fixed; left: 0; top: 0; z-index: 160; pointer-events: none; opacity: 0; background: radial-gradient(circle, #fffbe8 0%, #ffe08a 45%, #e8b44a 100%); clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); animation: burst var(--dur) cubic-bezier(.15,.7,.3,1) var(--delay) both; }
   .spark.tw { animation: twinkle var(--dur) ease-in-out var(--delay) both; }
-  .glow { position: fixed; z-index: 158; pointer-events: none; width: 160px; height: 160px; margin: -80px 0 0 -80px; border-radius: 50%; background: radial-gradient(circle, rgba(255,224,138,.95) 0%, rgba(255,200,120,.45) 40%, rgba(255,200,120,0) 70%); animation: glow 1.9s ease-out both; }
+  .glow { position: fixed; z-index: 158; pointer-events: none; width: 160px; height: 160px; margin: -80px 0 0 -80px; border-radius: 50%; background: radial-gradient(circle, rgba(255,224,138,.95) 0%, rgba(255,200,120,.45) 40%, rgba(255,200,120,0) 70%); animation: glow 2.4s ease-out both; }
   @keyframes burst { 0% { opacity: 0; transform: translate(var(--cx), var(--cy)) scale(0) rotate(0); } 12% { opacity: 1; transform: translate(var(--cx), var(--cy)) scale(1) rotate(30deg); } 100% { opacity: 0; transform: translate(calc(var(--cx) + var(--dx)), calc(var(--cy) + var(--dy))) scale(.15) rotate(220deg); } }
   @keyframes twinkle { 0%, 100% { opacity: 0; transform: translate(var(--cx), var(--cy)) scale(0) rotate(0); } 50% { opacity: 1; transform: translate(var(--cx), var(--cy)) scale(1) rotate(90deg); } }
-  @keyframes glow { 0% { opacity: 0; transform: scale(.2); } 25% { opacity: 1; } 100% { opacity: 0; transform: scale(6); } }
+  @keyframes glow { 0% { opacity: 0; transform: scale(.2); } 30% { opacity: .6; } 100% { opacity: 0; transform: scale(5); } }
   @keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
   @keyframes breathe { 0%,100% { text-shadow: 0 0 0 transparent; } 50% { text-shadow: 0 0 36px color-mix(in srgb, var(--accent) 45%, transparent); } }
   @keyframes fall { 0% { transform: translate3d(0,0,0) rotate(0); opacity: 0; } 10% { opacity: .95; } 90% { opacity: .8; } 100% { transform: translate3d(var(--dx), 112vh, 0) rotate(var(--rot)); opacity: 0; } }
@@ -361,7 +363,7 @@ body.open .prog { display: block; }
     <div class="wrap">
       <div class="paper">
         <h2 id="letter-h">ありがとう</h2>
-        <p>六年前の今日、私たちは家族になりました。毎日のごはん、何でもない散歩、いっしょに笑った時間。ありふれた日々が、いちばんの宝物です。これからもよろしくね。</p>
+        <p>六年前の今日、家族になりました。毎日のごはん、何でもない散歩、いっしょに笑った時間。ありふれた日々が、いちばんの宝物です。これからもよろしくね。</p>
         <p class="sign">2020.12.10 から、これからも</p>
       </div>
     </div>
@@ -602,7 +604,7 @@ body.open .prog { display: block; }
   function openIt(remember) {
     document.body.classList.add("open");
     if (remember && window.__sparkle) window.__sparkle();
-    if (remember) { lock.classList.add("leaving"); setTimeout(function () { lock.hidden = true; }, 2200); } else { lock.hidden = true; }
+    if (remember) { lock.classList.add("leaving"); setTimeout(function () { lock.hidden = true; }, 2800); } else { lock.hidden = true; }
     if (remember) { try { sessionStorage.setItem("album-open", "1"); } catch (e) {} }
     window.dispatchEvent(new Event("resize"));
   }
