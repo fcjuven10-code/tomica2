@@ -182,6 +182,7 @@ body,#menu{background:var(--grass) left bottom/32px 32px repeat-x,var(--clouds) 
 <div id="goal" role="dialog" aria-modal="true" aria-labelledby="goaltext" hidden><div id="goalfriends" aria-hidden="true"></div><p id="goaltext"></p><div class="btns"><button id="goalend">おしまいにする</button><button id="goalmore">もうすこし やる</button></div></div>
 <div id="parent" role="dialog" aria-modal="true" aria-labelledby="pt" hidden><div class="sheet">
  <h2 id="pt">おうちの人向けの記録</h2><p id="psum"></p>
+ <h3>おとと TNT</h3><div class="row"><button id="snd"></button><button id="tnt"></button></div>
  <h3>1日の目標</h3><div class="row"><button data-goal="3">3文字</button><button data-goal="5">5文字</button><button data-goal="10">10文字</button></div>
  <h3>よく爆発した文字</h3><div class="row" id="pmiss"></div>
  <h3>よく書いた文字</h3><div class="row" id="pok"></div>
@@ -197,7 +198,7 @@ body,#menu{background:var(--grass) left bottom/32px 32px repeat-x,var(--clouds) 
   <button data-set="name"><b>★</b>なまえ</button>
  </div>
  <div id="friends" aria-hidden="true"></div>
- <div class="btns"><button id="snd"></button><button id="tnt"></button><button id="book">けん ずかん</button><button id="open-parent">おうちのひと（ながおし）</button></div>
+ <div class="btns"><button id="book">けん ずかん</button><button id="open-parent">おうちのひと（ながおし）</button></div>
 </section>
 <div class="app" hidden>
  <main class="write">
@@ -416,7 +417,7 @@ function explode(){
   for(let i=0;i<46;i++){const an=i*2.4,v=18+(i*37%50),s=6*(1-k)+1;g.fillStyle=["#ffd83d","#ff8a2a","#d8342a","#8d8d8d","#8a5c3b"][i%5];
    g.fillRect(x+Math.cos(an)*v*k*1.3-s/2,y+Math.sin(an)*v*k*1.3+40*k*k-s/2,s,s)}
   g.fillStyle="#222";g.font='700 13px "DotGothic16",sans-serif';g.textAlign="center";g.textBaseline="middle";g.fillText("ドカーン！",50,50)}
- else{boom=0;$("msg").textContent="もういちど　ちょうせん！";cv.classList.remove("shake");draw();return}
+ else{boom=0;$("msg").textContent="もういちど　ちょうせん！";say("もういちど。あかい しかくから かいてね");cv.classList.remove("shake");draw();return}
  if(t>=.7&&!thud){thud=true;bang();if(!calm.matches)cv.classList.add("shake")}
  requestAnimationFrame(draw)}
 let blast=[50,50],thud=false,ac=null;
@@ -426,9 +427,10 @@ function bang(){if(!sound||!ac)return;try{const n=ac.sampleRate*.5,b=ac.createBu
  s.buffer=b;f.type="lowpass";f.frequency.value=600;v.gain.value=.5;s.connect(f);f.connect(v);v.connect(ac.destination);s.start()}catch(e){}}
 function miss(p){
  record("miss");
- if(!tntOn){$("msg").textContent="あかい しかくから もういちど";draw();return}
+ if(!tntOn){$("msg").textContent="あかい しかくから もういちど";say("あかい しかくから もういちど");draw();return}
  active=null;trail=[];prog=0;thud=false;blast=[Math.max(15,Math.min(85,p[0])),Math.max(20,Math.min(85,p[1]))];boom=performance.now();
  $("msg").textContent="あっ！　TNTだ！";draw()}
+const guide=()=>say(`${ch}。あかい しかくから なぞってね`);
 function say(t){if(!sound)return;try{const u=new SpeechSynthesisUtterance(t);u.lang=/^[a-zA-Z]/.test(t)&&t.length===1?"en-US":"ja-JP";u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function load(c){hideWord();ch=c;pts=S[c].map(sample);reset();mark();
  $("blocks").innerHTML=set==="num"?"<i></i>".repeat(+c):"";$("blocks").style.display=set==="num"?"flex":"none"}
@@ -467,7 +469,7 @@ function up(e){
  if(e.pointerId!==active)return;active=null;
  // 最後の少し手前で離しても合格にする
  if(prog>=pts[si].length-2)endStroke();
- else{if(prog>1)inks.push(trail);trail=[];$("msg").textContent="つづきの あかい しかくから かこう"}
+ else{if(prog>1)inks.push(trail);trail=[];$("msg").textContent="つづきの あかい しかくから かこう";say("つづきを かこう")}
  draw()}
 cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
 // Apple Pencilの手書き入力やスクロールが割り込まないようにする
@@ -479,8 +481,8 @@ function build(){const t=$("table"),grid=set==="hira"&&lower===0;t.innerHTML="";
  const names=set==="hira"?["きほん","てんてん","ちいさい"]:set==="abc"?["おおもじ","こもじ"]:[];$("tabs").hidden=!names.length;
  document.querySelectorAll("[data-case]").forEach(b=>{const i=+b.dataset.case;b.hidden=i>=names.length;b.textContent=names[i]||"";b.setAttribute("aria-pressed",i===lower)});
  idx=set==="num"?1:0;nameDone=new Set();
- (grid?[...ROWS.join("")]:list()).forEach((c,i)=>{const el=document.createElement(c===" "?"span":"button");if(c!==" "){el.textContent=c;el.onclick=()=>{idx=set==="name"?i:list().indexOf(c);load(c);say(c);openList(false)}}t.appendChild(el)});
- load(list()[idx])}
+ (grid?[...ROWS.join("")]:list()).forEach((c,i)=>{const el=document.createElement(c===" "?"span":"button");if(c!==" "){el.textContent=c;el.onclick=()=>{idx=set==="name"?i:list().indexOf(c);load(c);guide();openList(false)}}t.appendChild(el)});
+ load(list()[idx]);guide()}
 const app=document.querySelector(".app");
 document.querySelectorAll("[data-set]").forEach(b=>b.onclick=()=>{if(b.dataset.set==="name"&&!nameChars().length){$("have").textContent="さきに なまえを ひらがなで いれてね";$("name").focus();return}set=b.dataset.set;lower=0;$("menu").hidden=true;app.hidden=false;openList(false);build()});
 document.querySelectorAll("[data-case]").forEach(b=>b.onclick=()=>{lower=+b.dataset.case;build()});
@@ -559,8 +561,10 @@ $("name").value=name;title();
 $("name").oninput=()=>{name=$("name").value.trim();try{localStorage.setItem("hira-name",name)}catch(e){}title()};
 $("name").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing)$("name").blur()};
 const toggles=()=>{$("snd").textContent="おと："+(sound?"あり":"なし");$("tnt").textContent="TNT："+(tntOn?"あり":"なし")};
-$("snd").onclick=()=>{sound=!sound;toggles()};$("tnt").onclick=()=>{tntOn=!tntOn;toggles()};toggles();
-$("say").onclick=()=>say(ch);
+try{sound=localStorage.getItem("hira-sound")!=="0";tntOn=localStorage.getItem("hira-tnt")!=="0"}catch(e){}
+const keep=(k,v)=>{try{localStorage.setItem(k,v?"1":"0")}catch(e){}};
+$("snd").onclick=()=>{sound=!sound;keep("hira-sound",sound);if(!sound)try{speechSynthesis.cancel()}catch(e){}toggles()};$("tnt").onclick=()=>{tntOn=!tntOn;keep("hira-tnt",tntOn);toggles()};toggles();
+$("say").onclick=guide;
 // ---- 記録、1日の目標、言葉カード ----
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let stats=read("hira-stats",{}),goal=read("hira-goal",5),day=read("hira-day",{d:"",n:0,hit:false}),goalWait=false,wordTimer=0;
@@ -617,9 +621,10 @@ $("pclose").onclick=()=>$("parent").hidden=true;
 freshDay();meter();
 
 $("demo").onclick=()=>{reset();demoT=performance.now();$("msg").textContent="かきじゅんを みてね";draw()};
-$("clear").onclick=reset;
-$("next").onclick=()=>{const all=list();idx=(idx+1)%all.length;load(all[idx]);say(all[idx])};
+$("clear").onclick=()=>{reset();guide()};
+$("next").onclick=()=>{const all=list();idx=(idx+1)%all.length;load(all[idx]);guide()};
 new ResizeObserver(()=>{cv.width=cv.height=Math.round(cv.clientWidth*(devicePixelRatio||1));if(pts.length)draw()}).observe(cv);
 </script>
+<script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("benkyo-sw.js",{scope:"./お勉強.html"}).catch(()=>{})</script>
 </body>
 </html>
