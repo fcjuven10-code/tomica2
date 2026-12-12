@@ -246,6 +246,27 @@ body{overflow:hidden}
 @media (orientation:landscape) and (max-height:480px){.cards{grid-template-columns:repeat(7,minmax(0,100px))}}
 @media (orientation:portrait){.cards{grid-template-columns:repeat(3,minmax(0,112px))}#menu .cards b{font-size:44px}#menu .cards button{font-size:14px}}
 @media (orientation:portrait) and (min-width:700px){.cards{grid-template-columns:repeat(4,minmax(0,160px))}#menu .cards b{font-size:72px}#menu .cards button{font-size:22px}}
+#games,#pets,#play{position:fixed;inset:0;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;padding:12px 16px;background:var(--plank);background-size:64px;font-family:"DotGothic16",var(--font);overflow:auto}
+#games h2,#pets h2{margin:0;color:#fff;font-size:clamp(20px,4vmin,34px);text-shadow:3px 3px 0 #000}
+#gbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(100%,520px)}#gbtns button{min-height:72px;font-size:clamp(18px,4vmin,26px)}
+#gnote,#ptreat{margin:0;color:#fff;text-shadow:1px 1px 0 #000;text-align:center;text-wrap:balance}
+#phead{display:flex;justify-content:space-between;align-items:center;gap:12px;width:min(100%,560px)}#pscore{color:#fff;text-shadow:2px 2px 0 #000;font-size:20px}
+#pbody{display:flex;flex-direction:column;align-items:center;gap:2vh;width:min(100%,560px)}
+.pr{margin:0;color:#fff;text-shadow:2px 2px 0 #000;font-size:clamp(20px,4.6vmin,32px);text-align:center;white-space:pre-line;text-wrap:balance}
+.pv{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:100%}.pv .big{font:700 clamp(80px,22vmin,160px)/1 var(--font);color:#fff;text-shadow:4px 4px 0 #000}
+.pv i{width:clamp(30px,8vmin,44px);height:clamp(30px,8vmin,44px);background:var(--grass);background-size:100%;border:2px solid var(--ink)}
+.popts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%}.popts button{min-height:clamp(64px,12vh,96px);font-size:clamp(28px,7vmin,48px)}
+.popts button.ok{background:#8fd66b}.popts button.no{opacity:.4}
+.pgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:min(100%,460px)}
+.pb{aspect-ratio:1;padding:0;min-height:0;background:var(--stone) center/cover;image-rendering:pixelated;border:3px solid var(--ink);box-shadow:none;position:relative}
+.pb.crack::after{content:"";position:absolute;inset:18% 28%;border-left:3px solid #333;border-bottom:3px solid #333;transform:skewX(-20deg)}
+.pb.open{background:#6b4a2f;display:flex;align-items:center;justify-content:center}.pb canvas{width:70%;image-rendering:pixelated}
+.ptnt{position:fixed;left:50%;top:18%;transform:translate(-50%,-50%);width:min(42vmin,220px);height:auto;pointer-events:none;image-rendering:pixelated}
+#petrow{display:flex;gap:12px;align-items:flex-end;justify-content:center;flex-wrap:wrap}
+.pet{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:0;padding:10px;background:#fffdf2;max-width:30vw}.pet canvas{image-rendering:pixelated;max-width:100%;height:auto}.pet span{font-size:14px}
+.pet.fed canvas{animation:hop .5s steps(4)}
+#profiles button{min-height:40px;font-size:15px;padding:2px 12px}#profiles [aria-pressed=true]{background:#ffd83d}
+button:disabled{opacity:.5}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700&family=DotGothic16&display=swap">
 </head>
@@ -256,17 +277,22 @@ body{overflow:hidden}
 <div id="zukan" role="dialog" aria-modal="true" aria-labelledby="zt" hidden><h2 id="zt">けん ずかん</h2><div id="swords"></div><button id="zclose">とじる</button></div>
 <div id="wordsel" role="dialog" aria-modal="true" aria-labelledby="wt" hidden><h2 id="wt">れんしゅうする ことば</h2><div class="row"><input id="wordin" maxlength="10" autocomplete="off" placeholder="例：ぱんだ"><button id="wadd">ついか</button></div><p id="wmsg"></p><div id="wordbtns"></div><button id="wclose">とじる</button></div>
 <div id="calendar" role="dialog" aria-modal="true" aria-labelledby="calt" hidden><h2 id="calt"></h2><div class="row"><button id="calprev">◀ まえ</button><button id="calnext">つぎ ▶</button></div><div id="calgrid"></div><p id="calsum"></p><button id="calclose">とじる</button></div>
+<div id="games" role="dialog" aria-modal="true" aria-labelledby="gt" hidden><h2 id="gt">あそぶ</h2><p id="gnote"></p><div id="gbtns"><button data-g="dig">ダイヤほり</button><button data-g="moji">もじさがし</button><button data-g="kazu">かずあて</button><button data-g="yomi">よみクイズ</button><button data-g="tnt">TNTクイズ</button></div><button id="gclose">とじる</button></div>
+<div id="play" role="dialog" aria-modal="true" aria-label="ゲーム" hidden><div id="phead"><b id="pscore"></b><button id="pquit">やめる</button></div><div id="pbody"></div></div>
+<div id="pets" role="dialog" aria-modal="true" aria-labelledby="ptt" hidden><h2 id="ptt">なかま</h2><p id="ptreat"></p><div id="petrow"></div><button id="petclose">とじる</button></div>
 <div id="goal" role="dialog" aria-modal="true" aria-labelledby="goaltext" hidden><canvas id="goalpic" width="160" height="160" hidden aria-hidden="true"></canvas><canvas id="goaltnt" width="240" height="160" aria-hidden="true"></canvas><div id="goalfriends" aria-hidden="true"></div><p id="goaltext"></p><div class="btns"><button id="goalend">おしまいにする</button><button id="goalmore">もうすこし やる</button></div></div>
 <div id="parent" role="dialog" aria-modal="true" aria-labelledby="pt" hidden><div class="sheet">
  <h2 id="pt">おうちの人向けの記録</h2><p id="psum"></p>
  <h3>おと</h3><div class="row"><button id="snd"></button></div>
  <h3>むずかしさ（はみ出しやすさ）</h3><div class="row"><button data-lv="0">やさしい</button><button data-lv="1">ふつう</button><button data-lv="2">むずかしい</button></div>
+ <h3>ゲーム</h3><div class="row"><button id="gallb"></button></div>
  <h3>1日の目標</h3><div class="row"><button data-goal="3">3文字</button><button data-goal="5">5文字</button><button data-goal="10">10文字</button></div>
  <h3>まちがえやすい文字</h3><div class="row" id="pmiss"></div>
  <h3>よく書いた文字</h3><div class="row" id="pok"></div>
  <div class="row end"><button id="allreset"></button><button id="preset"></button><button id="pclose">とじる</button></div></div></div>
 <section id="menu">
  <h1>お勉強</h1>
+ <div id="profiles" class="btns"></div>
  <label class="name">なまえ<input id="name" maxlength="10" autocomplete="off" enterkeyhint="done" placeholder="ここに かいてね"></label>
  <div id="have"></div>
  <div class="cards">
@@ -279,7 +305,7 @@ body{overflow:hidden}
   <button data-set="review"><b>↻</b>ふくしゅう</button>
  </div>
  <div id="friends" aria-hidden="true"></div>
- <div class="btns"><button id="book">けん ずかん</button><button id="cal">カレンダー</button><button id="open-parent">おうちのひと（ながおし）</button></div>
+ <div class="btns"><button id="book">けん ずかん</button><button id="play-btn">あそぶ</button><button id="pet-btn">なかま</button><button id="cal">カレンダー</button><button id="open-parent">おうちのひと（ながおし）</button></div>
  <small id="voice-state"></small>
 </section>
 <div class="app" hidden>
@@ -295,6 +321,7 @@ body{overflow:hidden}
  <aside><div class="bar"><button id="home">メニュー</button><div id="tabs" hidden><button data-case="0">おおもじ</button><button data-case="1">こもじ</button><button data-case="2"></button></div><button id="pick">もじをえらぶ</button><button id="ghost"></button><div class="count" id="count"></div></div><div class="table" id="table"></div></aside>
 </div>
 <script>
+const PID=(()=>{try{return Math.min(3,+localStorage.getItem("hira-cur")||0)}catch(e){return 0}})(),K=k=>PID?k.replace("hira-",`hira-p${PID}-`):k;
 const S={
 "あ":["M22 29 Q45 31 72 24","M45 11 C41 32 40 66 49 87","M66 40 C60 60 42 82 26 83 C14 83 15 66 27 57 C42 46 68 45 79 56 C91 69 82 86 59 92"],
 "い":["M22 24 C18 45 22 72 34 80 Q40 83 45 68","M68 30 C78 40 85 54 85 68"],
@@ -448,7 +475,7 @@ const sky=document.createElement("canvas");sky.width=240;sky.height=100;const kx
 kx.fillStyle="#fff";[[20,30,48,10],[30,20,26,10],[130,55,56,10],[146,45,24,10]].forEach(r=>kx.fillRect(...r));
 kx.fillStyle="#ffe45c";kx.fillRect(200,12,22,22);rs.setProperty("--clouds",url(sky));
 let who=0,gems=0,name="";
-try{name=localStorage.getItem("hira-name")||"";gems=+localStorage.getItem("hira-gems")||0}catch(e){}
+try{name=localStorage.getItem(K("hira-name"))||"";gems=+localStorage.getItem(K("hira-gems"))||0}catch(e){}
 const pic=document.createElement("canvas");pic.width=12;pic.height=9;
 GEM.forEach((row,j)=>[...row].forEach((c,i)=>{if(PAL[c]){const x=pic.getContext("2d");x.fillStyle=PAL[c];x.fillRect(i,j,1,1)}}));
 rs.setProperty("--gem",url(pic));
@@ -525,7 +552,7 @@ const NS="http://www.w3.org/2000/svg";
 const sample=d=>{const p=document.createElementNS(NS,"path");p.setAttribute("d",d);const L=p.getTotalLength(),n=Math.max(8,Math.ceil(L/2.5));
  return Array.from({length:n+1},(_,i)=>{const q=p.getPointAtLength(L*i/n);return[q.x,q.y]})};
 let set="hira",lower=0,boom=0,sound=true,tntOn=true,ch="あ",pts=[],si=0,prog=0,trail=[],inks=[],active=null,penSeen=false,demoT=0,finishT=0,done=new Set();
-try{done=new Set(JSON.parse(localStorage.getItem("hira-done")||"[]"))}catch(e){}
+try{done=new Set(JSON.parse(localStorage.getItem(K("hira-done"))||"[]"))}catch(e){}
 
 function line(a,color,w){if(!a.length)return;g.strokeStyle=color;g.lineWidth=w;g.lineCap=g.lineJoin="round";g.beginPath();g.moveTo(...a[0]);for(const p of a)g.lineTo(...p);if(a.length<2)g.lineTo(a[0][0]+.01,a[0][1]);g.stroke()}
 function dot(p,r,color){g.fillStyle=color;g.beginPath();g.arc(p[0],p[1],r,0,7);g.fill()}
@@ -579,7 +606,7 @@ let told=false;const guide=()=>{say(...(told?[charClip(ch)]:[charClip(ch),"nazot
 ["pointerdown","click"].forEach(t=>document.addEventListener(t,()=>{try{ac=ac||new AudioContext();ac.resume()}catch(e){}},true));
 // 声の一覧を読み、全部を一度取っておく（オフラインでも使えるように）
 if(location.protocol.startsWith("http"))(async()=>{try{if("serviceWorker" in navigator&&!navigator.serviceWorker.controller)await Promise.race([new Promise(ok=>navigator.serviceWorker.addEventListener("controllerchange",ok,{once:true})),new Promise(ok=>setTimeout(ok,3000))]);
- const r=await fetch("voice/list.json",{cache:"no-cache"});if(!r.ok)return;voiceList=new Set(await r.json());$("voice-state").textContent="声：VOICEVOX:春日部つむぎ";
+ const r=await fetch("voice/list.json",{cache:"no-cache"});if(!r.ok)return;voiceList=new Set(await r.json());let cr="VOICEVOX:春日部つむぎ";try{const ir=await fetch("voice/info.json",{cache:"no-cache"});if(ir.ok)cr=(await ir.json()).credit||cr}catch(e){}$("voice-state").textContent="声："+cr;
  for(const id of voiceList)await fetch(`voice/${id}.mp3`)}catch(e){}})();
 function load(c){hideWord();ch=c;pts=S[c].map(sample);reset();mark();
  const bl=$("blocks");bl.innerHTML="";bl.style.display=set==="num"?"flex":"none";bl.classList.toggle("count",set==="num");counted=0;
@@ -654,7 +681,7 @@ function trans(fn){if(calm.matches||trBusy){fn();return}
   m.animate([{opacity:1},{opacity:0}],{duration:350,fill:"both"})},cover+700);
  setTimeout(()=>{t.remove();trBusy=false},cover+700+mx*step+dur+50)}
 function start(k){trans(()=>{set=k;lower=0;$("menu").hidden=true;app.hidden=false;openList(false);build()})}
-let words=[];try{words=JSON.parse(localStorage.getItem("hira-words")||"[]")}catch(e){}
+let words=[];try{words=JSON.parse(localStorage.getItem(K("hira-words"))||"[]")}catch(e){}
 function openWords(){renderWords();$("wmsg").textContent="";$("wordsel").hidden=false}
 $("wclose").onclick=()=>$("wordsel").hidden=true;
 function buildSlots(){const b=$("slots");b.innerHTML="";b.hidden=!seq();if(!seq())return;
@@ -663,7 +690,7 @@ document.querySelectorAll("[data-case]").forEach(b=>b.onclick=()=>{lower=+b.data
 $("home").onclick=()=>trans(()=>{reset();app.hidden=true;$("menu").hidden=false});
 const openList=o=>{const a=document.querySelector("aside");if(o&&!a.classList.contains("open"))app.style.setProperty("--ah",a.offsetHeight+"px");app.classList.toggle("listing",o&&getComputedStyle(a).position!=="absolute");a.classList.toggle("open",o);$("pick").textContent=o?"とじる":"もじをえらぶ"};
 const ghostLabel=()=>$("ghost").textContent="おてほん："+["ふつう","うすい","なし"][ghost];
-$("ghost").onclick=()=>{ghost=(ghost+1)%3;write("hira-ghost",ghost);ghostLabel();draw()};
+$("ghost").onclick=()=>{ghost=(ghost+1)%3;write(K("hira-ghost"),ghost);ghostLabel();draw()};
 $("pick").onclick=()=>openList(!document.querySelector("aside").classList.contains("open"));
 let flying=0,flown=false;
 // 6本ともオリジナルの形。15x23のマスに色を置き、ふちどりは自動でつける
@@ -734,19 +761,19 @@ function meter(){const shown=gems-flying,n=$("forge").hidden&&shown%10===0?0:sho
  $("have").textContent=gems?`ダイヤ ${gems}こ`+(gems>=10?`　けん ${Math.floor(gems/10)}ほん`:"")+" もってるよ":""}
 const title=()=>document.querySelector("#menu h1").textContent=name?`${name}の お勉強`:"お勉強";
 $("name").value=name;title();
-$("name").oninput=()=>{name=$("name").value.trim();try{localStorage.setItem("hira-name",name)}catch(e){}title()};
+$("name").oninput=()=>{name=$("name").value.trim();try{localStorage.setItem(K("hira-name"),name)}catch(e){}title()};
 $("name").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing)$("name").blur()};
 const toggles=()=>{$("snd").textContent="おと："+(sound?"あり":"なし")};
-try{sound=localStorage.getItem("hira-sound")!=="0";tntOn=localStorage.getItem("hira-tnt")!=="0"}catch(e){}
+try{sound=localStorage.getItem(K("hira-sound"))!=="0";tntOn=localStorage.getItem(K("hira-tnt"))!=="0"}catch(e){}
 const keep=(k,v)=>{try{localStorage.setItem(k,v?"1":"0")}catch(e){}};
-$("snd").onclick=()=>{sound=!sound;keep("hira-sound",sound);if(!sound)hush();toggles()};toggles();
+$("snd").onclick=()=>{sound=!sound;keep(K("hira-sound"),sound);if(!sound)hush();toggles()};toggles();
 $("say").onclick=()=>{if(ch)say(charClip(ch))};
 // ---- 記録、1日の目標、言葉カード ----
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let level=read("hira-level",1),ghost=read("hira-ghost",0),hintT=0,counted=0,reviewList=[],goalPic="",cal=read("hira-cal",{}),goalText="",stats=read("hira-stats",{}),goal=read("hira-goal",5),day=read("hira-day",{d:"",n:0,hit:false}),goalWait=false,wordTimer=0;
+let level=read(K("hira-level"),1),ghost=read(K("hira-ghost"),0),hintT=0,counted=0,reviewList=[],goalPic="",cal=read(K("hira-cal"),{}),goalText="",stats=read(K("hira-stats"),{}),goal=read(K("hira-goal"),5),day=read(K("hira-day"),{d:"",n:0,hit:false}),goalWait=false,wordTimer=0;
 const today=()=>new Date().toLocaleDateString("sv");
 function freshDay(){if(day.d!==today())day={d:today(),n:0,hit:false}}
-function record(kind){const s=stats[ch]||(stats[ch]={ok:0,miss:0});s[kind]++;write("hira-stats",stats)}
+function record(kind){const s=stats[ch]||(stats[ch]={ok:0,miss:0});s[kind]++;write(K("hira-stats"),stats)}
 function hideWord(){clearTimeout(wordTimer);$("word").hidden=true}
 function showWord(c){const w=WORDS[c];if(!w||app.hidden||ch!==c||!finishT||!$("forge").hidden||!$("goal").hidden)return;
  const x=$("wordpic").getContext("2d");x.clearRect(0,0,480,480);x.font='390px "Apple Color Emoji","Noto Color Emoji",sans-serif';x.textAlign="center";x.textBaseline="middle";x.fillText(w[1],240,260);
@@ -763,8 +790,8 @@ FRIENDS.forEach((_,f)=>{const c=document.createElement("canvas");c.width=140;c.h
 
 function complete(){
  const c=ch,first=!done.has(c),n=first?2:1,from=gems;
- done.add(c);write("hira-done",[...done]);record("ok");cal[today()]=(cal[today()]||0)+1;write("hira-cal",cal);freshDay();day.n++;if(day.n>=goal&&!day.hit){day.hit=true;goalWait=true}write("hira-day",day);
- who=(who+1)%3;finishT=performance.now();gems+=n;flying+=n;flown=false;write("hira-gems",gems);meter();
+ done.add(c);write(K("hira-done"),[...done]);record("ok");treats++;write(K("hira-treats"),treats);cal[today()]=(cal[today()]||0)+1;write(K("hira-cal"),cal);freshDay();day.n++;if(day.n>=goal&&!day.hit){day.hit=true;goalWait=true}write(K("hira-day"),day);
+ who=(who+1)%3;finishT=performance.now();gems+=n;flying+=n;flown=false;write(K("hira-gems"),gems);meter();
  for(let i=1;i<=n;i++)setTimeout(()=>fly(from+i),900+(i-1)*260);
  const who2=name?name+"、":"",crossed=Math.floor(gems/10)>Math.floor(from/10);
  let text=crossed?`${who2}10こ あつまった！`:first?`${who2}はじめての もじ！　ダイヤ 2こ！`:`${who2}ダイヤ ゲット！　やったね`;
@@ -784,11 +811,11 @@ const nameChars=()=>[...name].filter(c=>S[c]&&!/[0-9a-zA-Z]/.test(c));
 
 // ---- おうちのひと ----
 function renderWords(){const b=$("wordbtns");b.innerHTML="";words.forEach((w,i)=>{const e=document.createElement("span");e.className="w";const p=document.createElement("button");p.textContent=w;p.onclick=()=>{wordText=w;$("wordsel").hidden=true;start("word")};
- const x=document.createElement("button");x.textContent="×";x.className="x";x.setAttribute("aria-label",w+"を消す");x.onclick=()=>{words.splice(i,1);write("hira-words",words);renderWords()};e.append(p,x);b.appendChild(e)});
+ const x=document.createElement("button");x.textContent="×";x.className="x";x.setAttribute("aria-label",w+"を消す");x.onclick=()=>{words.splice(i,1);write(K("hira-words"),words);renderWords()};e.append(p,x);b.appendChild(e)});
  if(!words.length){const t=document.createElement("small");t.textContent="ことばを いれて ついか してね";b.appendChild(t)}}
 $("wadd").onclick=()=>{const w=$("wordin").value.trim();if(!w)return;const bad=[...w].filter(c=>!S[c]||/[0-9a-zA-Z]/.test(c));
  if(bad.length){$("wmsg").textContent=`「${bad.join("")}」は まだ つかえません（ひらがな・カタカナのみ）`;return}
- if(!words.includes(w))words.push(w);write("hira-words",words);$("wordin").value="";$("wmsg").textContent="";renderWords()};
+ if(!words.includes(w))words.push(w);write(K("hira-words"),words);$("wordin").value="";$("wmsg").textContent="";renderWords()};
 $("wordin").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing)$("wadd").click()};
 function parent(){freshDay();
  const rows=Object.entries(stats),total=rows.reduce((a,[,s])=>a+s.ok,0);
@@ -797,18 +824,18 @@ function parent(){freshDay();
   if(!top.length){box.textContent="まだ記録がありません";return}
   top.forEach(([c,s])=>{const e=document.createElement("span"),b=document.createElement("b");b.textContent=c;e.append(b,`${s[key]}${unit}`);box.appendChild(e)})};
  fill("pmiss","miss","回");fill("pok","ok","回");
- document.querySelectorAll("[data-goal]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.goal===goal));document.querySelectorAll("[data-lv]").forEach(b=>{b.setAttribute("aria-pressed",+b.dataset.lv===level);b.onclick=()=>{level=+b.dataset.lv;write("hira-level",level);parent()}});
- $("preset").textContent="書いた記録を消す";$("allreset").textContent="ぜんぶ初期化";$("allreset").dataset.s="";$("parent").hidden=false}
+ document.querySelectorAll("[data-goal]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.goal===goal));document.querySelectorAll("[data-lv]").forEach(b=>{b.setAttribute("aria-pressed",+b.dataset.lv===level);b.onclick=()=>{level=+b.dataset.lv;write(K("hira-level"),level);parent()}});
+ $("preset").textContent="書いた記録を消す";$("allreset").textContent="ぜんぶ初期化";$("gallb").textContent="ゲーム："+(gall?"いつでも":"もくひょうたっせいで");$("gallb").onclick=()=>{gall=gall?0:1;write(K("hira-gall"),gall);parent()};$("allreset").dataset.s="";$("parent").hidden=false}
 // 子供がうっかり開かないように、長押しで開く
 let hold=0;const ob=$("open-parent");
 ob.onpointerdown=()=>{hold=setTimeout(parent,1200)};
 ["pointerup","pointerleave","pointercancel"].forEach(t=>ob.addEventListener(t,()=>clearTimeout(hold)));
 ob.onkeydown=e=>{if(e.key==="Enter")parent()};ob.oncontextmenu=e=>e.preventDefault();
-document.querySelectorAll("[data-goal]").forEach(b=>b.onclick=()=>{goal=+b.dataset.goal;write("hira-goal",goal);freshDay();day.hit=day.n>=goal;write("hira-day",day);meter();parent()});
+document.querySelectorAll("[data-goal]").forEach(b=>b.onclick=()=>{goal=+b.dataset.goal;write(K("hira-goal"),goal);freshDay();day.hit=day.n>=goal;write(K("hira-day"),day);meter();parent()});
 $("preset").onclick=()=>{const b=$("preset");if(b.textContent!=="もう一度押すと消えます"){b.textContent="もう一度押すと消えます";return}
- stats={};day={d:today(),n:0,hit:false};write("hira-stats",stats);write("hira-day",day);meter();parent()};
+ stats={};day={d:today(),n:0,hit:false};write(K("hira-stats"),stats);write(K("hira-day"),day);meter();parent()};
 $("allreset").onclick=()=>{const b=$("allreset");if(b.dataset.s!=="1"){b.dataset.s="1";b.textContent="名前・ダイヤも全部消えます。もう一度押す";return}
- try{Object.keys(localStorage).filter(k=>k.startsWith("hira-")).forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
+ try{const mine=k=>PID?k.startsWith(`hira-p${PID}-`):/^hira-(?!p\d-|cur$|np$)/.test(k);Object.keys(localStorage).filter(mine).forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
 let calM=new Date();
 const ymd=d=>d.toLocaleDateString("sv");
 function showCal(){const y=calM.getFullYear(),m=calM.getMonth(),g=$("calgrid"),pre=`${y}-${String(m+1).padStart(2,"0")}`;$("calt").textContent=`${y}ねん ${m+1}がつ`;g.innerHTML="";
@@ -841,6 +868,61 @@ function swap(c){const w=$("wipe");if(calm.matches||app.hidden||!w.hidden){load(
  setTimeout(()=>{w.hidden=true;w.innerHTML=""},cover+650+mx*st+dur+50)}
 $("next").onclick=()=>{if(!ch)return openList(true);const all=list();idx=(idx+1)%all.length;swap(all[idx])};
 $("back").onclick=()=>{if(!ch)return openList(true);const all=list();idx=(idx-1+all.length)%all.length;swap(all[idx])};
+
+/* ---- おまけ: ひとり増やす、ゲーム、なかま ---- */
+let treats=read(K("hira-treats"),0),food=read(K("hira-food"),[0,0,0]),gall=read(K("hira-gall"),1);
+const NP=Math.min(4,+(localStorage.getItem("hira-np")||1)),pn=i=>{try{return localStorage.getItem(i?`hira-p${i}-name`:`hira-name`)||""}catch(e){return ""}};
+function profiles(){const b=$("profiles");b.innerHTML="";
+ for(let i=0;i<NP;i++){const e=document.createElement("button");e.textContent=pn(i)||`ひとり${i+1}`;e.setAttribute("aria-pressed",i===PID);e.onclick=()=>{if(i===PID)return;try{localStorage.setItem("hira-cur",i)}catch(x){}location.reload()};b.appendChild(e)}
+ if(NP<4){const a=document.createElement("button");a.textContent="＋";a.setAttribute("aria-label","ひとり ふやす");a.onclick=()=>{try{localStorage.setItem("hira-np",NP+1);localStorage.setItem("hira-cur",NP)}catch(x){}location.reload()};b.appendChild(a)}}
+profiles();$("name").addEventListener("input",profiles);
+const rnd=n=>Math.floor(Math.random()*n),shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]),mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+function gamesOpen(){freshDay();const ok=gall||(day.d===today()&&day.hit);
+ $("gnote").textContent=ok?`おやつ ${treats}こ`:`きょうの もくひょうを たっせいすると あそべるよ（あと ${Math.max(0,goal-(day.d===today()?day.n:0))}もじ）`;
+ document.querySelectorAll("[data-g]").forEach(b=>b.disabled=!ok);$("games").hidden=false}
+$("play-btn").onclick=gamesOpen;$("gclose").onclick=()=>$("games").hidden=true;
+document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>startGame(b.dataset.g));
+let G=null,gTimer=0;
+function playEnd(){clearTimeout(gTimer);hush();$("play").hidden=true;G=null}
+$("pquit").onclick=()=>{playEnd();gamesOpen()};
+function result(text,earn,kind){clearTimeout(gTimer);treats+=earn;write(K("hira-treats"),treats);const b=$("pbody");b.innerHTML="";
+ const again=mk("button","","もういちど"),end=mk("button","","おしまい"),r=mk("div","row");again.onclick=()=>startGame(kind);end.onclick=()=>{playEnd();gamesOpen()};r.append(again,end);
+ b.append(mk("p","pr",`${text}\nおやつ ${earn}こ ゲット！`),r);$("pscore").textContent="";chime([523,659,784,1047]);say("game_end");G=null;tntBurst()}
+function startGame(kind){hush();$("games").hidden=true;$("play").hidden=false;if(kind==="dig")return dig2();G={kind,q:0,score:0,rounds:8,lock:false};nextQ()}
+const KS=[...KATA];
+function nextQ(){if(!G)return;if(G.q>=G.rounds){const e=1+(G.score>=6?1:0)+(G.score===G.rounds?1:0);return result(`${G.score} / ${G.rounds}もん せいかい！`,e,G.kind)}
+ G.q++;G.missed=false;G.lock=false;$("pscore").textContent=`${G.q} / ${G.rounds}　せいかい ${G.score}`;
+ const kind=G.kind==="tnt"?["moji","kazu","yomi"][rnd(3)]:G.kind,b=$("pbody");b.innerHTML="";let ans,opts,vis=mk("div","pv"),prompt;
+ if(kind==="moji"){const pool=[...HIRA];ans=pool[rnd(pool.length)];opts=shuf([ans,...shuf(pool.filter(c=>c!==ans)).slice(0,3)]);prompt="この こえの もじは どれ？";
+  const sp=mk("button","","🔊 もういちど きく");sp.onclick=()=>say(charClip(ans),"q_which");vis.appendChild(sp);setTimeout(()=>say(charClip(ans),"q_which"),300)}
+ else if(kind==="kazu"){const n=1+rnd(9);ans=String(n);opts=shuf([ans,...shuf("123456789".split("").filter(c=>c!==ans)).slice(0,3)]);prompt="ブロックは いくつ あるかな？";for(let k=0;k<n;k++)vis.appendChild(mk("i"));setTimeout(()=>say("q_count"),300)}
+ else{const kc=KS[rnd(KS.length)];ans=String.fromCharCode(kc.charCodeAt(0)-96);const hp=[...HIRA];opts=shuf([ans,...shuf(hp.filter(c=>c!==ans)).slice(0,3)]);prompt="これは ひらがなで どれ？";vis.appendChild(mk("div","big",kc));setTimeout(()=>say(charClip(kc),"q_read"),300)}
+ const row=mk("div","popts");opts.forEach(o=>{const e=mk("button","",o);e.onclick=()=>choose(e,o===ans);row.appendChild(e)});b.append(mk("p","pr",prompt),vis,row)}
+function choose(e,ok){if(!G||G.lock||e.disabled)return;
+ if(ok){G.lock=true;e.classList.add("ok");if(!G.missed)G.score++;$("pscore").textContent=`${G.q} / ${G.rounds}　せいかい ${G.score}`;chime([784,988,1319]);say("right");if(G.kind==="tnt")tntBurst();gTimer=setTimeout(nextQ,G.kind==="tnt"?2000:1400)}
+ else{G.missed=true;e.disabled=true;e.classList.add("no");say("oops")}}
+function tntBurst(){const c=mk("canvas","ptnt");c.width=240;c.height=160;$("play").appendChild(c);const x=c.getContext("2d"),t0=performance.now();
+ (function f(){const t=(performance.now()-t0)/1000;if(t>1.8||$("play").hidden){c.remove();return}x.clearRect(0,0,240,160);
+  if(t<.6)tnt(x,120,95,5,Math.floor(t*10)%2);else{const k=t-.6;for(let i=0;i<40;i++){const an=i*2.4,v=30+(i*37%70),z=9*(1-k/1.2)+2;x.fillStyle=["#ffd83d","#ff8a2a","#e8708a","#5ee6e0","#59a83c","#fff"][i%6];x.fillRect(120+Math.cos(an)*v*k*1.4-z/2,85+Math.sin(an)*v*k*1.2+30*k*k-z/2,z,z)}}
+  requestAnimationFrame(f)})()}
+function dig2(){const N=20,gems=new Set(shuf([...Array(N).keys()]).slice(0,6));let found=0;const b=$("pbody");b.innerHTML="";G={kind:"dig"};
+ $("pscore").textContent="ダイヤ 0 / 6";const grid=mk("div","pgrid");
+ for(let i=0;i<N;i++){const c=mk("button","pb");let hp=2;c.setAttribute("aria-label","ブロック");
+  c.onclick=()=>{if(c.dataset.open)return;dig();hp--;if(hp>0){c.classList.add("crack");return}
+   c.dataset.open=1;c.classList.remove("crack");c.classList.add("open");
+   if(gems.has(i)){const g=mk("canvas");g.width=12;g.height=9;g.getContext("2d").drawImage(pic,0,0);c.appendChild(g);found++;$("pscore").textContent=`ダイヤ ${found} / 6`;chime([988,1319]);
+    if(found===6){say("dig_done");gTimer=setTimeout(()=>result("ぜんぶ みつけた！",2,"dig"),1200)}}};
+  grid.appendChild(c)}
+ b.append(mk("p","pr","ブロックを タッチして\nダイヤを さがそう！"),grid)}
+const PETS=[["モコ",0],["ゴロ",1],["ヒエ",2]];
+function petsOpen(note,fed){$("ptreat").textContent=note||`おやつ ${treats}こ　なかまを タッチして あげよう`;const row=$("petrow");row.innerHTML="";
+ PETS.forEach(([nm,f],i)=>{const lv=Math.min(9,1+Math.floor(food[i]/3)),w=mk("button","pet"+(fed===i?" fed":"")),c=mk("canvas");c.width=140;c.height=140;const x=c.getContext("2d");face(x,f,0,26,10);
+  if(lv>=5){x.fillStyle="#ffd83d";x.fillRect(40,12,60,10);[40,62,86].forEach(a=>x.fillRect(a,2,12,10))}
+  c.style.width=(60+lv*14)+"px";w.append(c,mk("span","",`${nm}　Lv.${lv}`));w.onclick=()=>feed(i);row.appendChild(w)});$("pets").hidden=false}
+function feed(i){if(treats<1){petsOpen("おやつが ないよ。ゲームで ゲットしよう！");return}
+ const before=1+Math.floor(food[i]/3);treats--;food[i]++;write(K("hira-treats"),treats);write(K("hira-food"),food);const after=1+Math.floor(food[i]/3);
+ chime(after>before?[523,659,784,1047]:[660,880]);say("thanks");petsOpen(after>before&&after<=9?`${PETS[i][0]}が Lv.${after}に なったよ！`:"",i)}
+$("pet-btn").onclick=()=>petsOpen();$("petclose").onclick=()=>$("pets").hidden=true;
 new ResizeObserver(()=>{cv.width=cv.height=Math.round(cv.clientWidth*(devicePixelRatio||1));if(pts.length)draw()}).observe(cv);
 </script>
 <script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("benkyo-sw.js",{scope:"./お勉強.html"}).catch(()=>{})</script>

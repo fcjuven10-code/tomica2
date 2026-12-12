@@ -1,8 +1,11 @@
-# VOICEVOX（春日部つむぎ）で、お勉強アプリの声を作る。GitHubの自動処理から実行する
+# VOICEVOXで、お勉強アプリの声を作る。GitHubの自動処理から実行する
+# 声を変えたいときは、下の SPEAKER_NAME だけ書きかえて、もう一度「こえを作る」を実行する
+# （例: 雨晴はう / 春日部つむぎ / もち子さん(cv 明日葉よもぎ) / 冥鳴ひまり / 四国めたん / 波音リツ / 櫻歌ミコ）
 import json, os, subprocess, time, urllib.parse, urllib.request
 
 BASE = os.environ.get("VOICEVOX", "http://127.0.0.1:50021")
-SPEAKER = 8  # 春日部つむぎ（ノーマル）
+SPEAKER_NAME = os.environ.get("SPEAKER_NAME", "雨晴はう")
+STYLE_NAME = "ノーマル"
 
 def call(path, data=None):
     req = urllib.request.Request(BASE + path, data=data, method="GET" if data is None else "POST",
@@ -10,7 +13,23 @@ def call(path, data=None):
     with urllib.request.urlopen(req, timeout=300) as r:
         return r.read()
 
+def pick_speaker():
+    try:
+        for sp in json.loads(call("/speakers")):
+            if sp["name"] == SPEAKER_NAME:
+                for st in sp["styles"]:
+                    if st["name"] == STYLE_NAME:
+                        return st["id"], sp["name"]
+                return sp["styles"][0]["id"], sp["name"]
+    except Exception as e:
+        print("speakers error", e)
+    print("声が見つからないので 春日部つむぎ にします")
+    return 8, "春日部つむぎ"
+
 PHRASES = {
+    "q_which": "どれかな？", "q_count": "いくつ、あるかな？", "q_read": "これは、なんて、よむのかな？",
+    "right": "せいかい！ すごいね！", "oops": "おしい！ もういちど！", "dig_done": "ぜんぶ、みつけたよ！",
+    "thanks": "ありがとう！ おいしいよ！", "game_end": "おつかれさま！ よくがんばったね！", "treat": "おやつ、ゲット！",
     "nazotte": "赤い四角から、なぞってね。", "retry": "もう一度。赤い四角から、書いてね。",
     "cont": "続きを書こう。", "again": "赤い四角から、もう一度。",
     "get": "ダイヤ、ゲット！", "first": "はじめての文字！ ダイヤ、二個！", "ten": "十個、集まったよ！",
@@ -22,6 +41,11 @@ for i, n in enumerate(["ダイヤ", "ほのお", "こおり", "かみなり", "�
 KANA = "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんがぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ"
 READ = {c: c for c in KANA}
 READ.update({"は": "ハ", "へ": "ヘ", "を": "お", "っ": "小さい、つ", "ゃ": "小さい、や", "ゅ": "小さい、ゆ", "ょ": "小さい、よ"})
+HIRA2KATA = {c: chr(ord(c) + 96) for c in "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんがぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ"}
+for h, k in HIRA2KATA.items():
+    READ[k] = READ[h]
+READ.update({"ヲ": "お", "ヴ": "ブ", "ッ": "小さい、つ", "ャ": "小さい、や", "ュ": "小さい、ゆ", "ョ": "小さい、よ",
+             "ァ": "小さい、あ", "ィ": "小さい、い", "ゥ": "小さい、う", "ェ": "小さい、え", "ォ": "小さい、お", "ー": "のばす ぼう"})
 READ.update(zip("0123456789", ["ゼロ", "いち", "に", "さん", "よん", "ご", "ろく", "なな", "はち", "きゅう"]))
 ABC = "エー ビー シー ディー イー エフ ジー エイチ アイ ジェー ケー エル エム エヌ オー ピー キュー アール エス ティー ユー ブイ ダブリュー エックス ワイ ゼット".split()
 for i, name in enumerate(ABC):
@@ -33,9 +57,13 @@ WORDS = ("あ あり,い いぬ,う うし,え えび,お おにぎり,か か�
          "が がっこう,ぎ ぎゅうにゅう,ぐ ぐんて,げ げんき,ご ごりら,ざ ざりがに,じ じてんしゃ,ず ずぼん,ぜ ぜりー,ぞ ぞう,だ だんご,づ かんづめ,で でんしゃ,ど どんぐり,"
          "ば ばなな,び びすけっと,ぶ ぶどう,べ べる,ぼ ぼうし,ぱ ぱん,ぴ ぴあの,ぷ ぷりん,ぺ ぺんぎん,ぽ ぽすと,っ らっぱ,ゃ しゃしん,ゅ じゅーす,ょ しょうぼうしゃ")
 
+KWORDS = ("ア アイス,イ イルカ,ウ ウサギ,エ エビ,オ オレンジ,カ カメ,キ キリン,ク クジラ,ケ ケーキ,コ コアラ,サ サル,シ シマウマ,ス スイカ,セ セーター,ソ ソーセージ,"
+          "タ タコ,チ チーズ,ツ ツリー,テ テント,ト トマト,ナ ナス,ニ ニワトリ,ヌ ヌードル,ネ ネクタイ,ノ ノート,ハ ハンバーガー,ヒ ヒヨコ,フ フォーク,ヘ ヘリコプター,ホ ホテル,"
+          "マ マスク,ミ ミルク,ム ムシ,メ メロン,モ モモ,ヤ ヤギ,ユ ユニコーン,ヨ ヨット,ラ ライオン,リ リンゴ,ル ルビー,レ レモン,ロ ロボット,ワ ワニ")
 clips = dict(PHRASES)
 clips.update({f"c_{ord(c):x}": t for c, t in READ.items()})
 clips.update({f"w_{ord(s.split()[0]):x}": s.split()[1] for s in WORDS.split(",")})
+clips.update({f"w_{ord(s.split()[0]):x}": s.split()[1] for s in KWORDS.split(",")})
 
 for _ in range(120):  # エンジンの起動を待つ
     try:
@@ -43,12 +71,16 @@ for _ in range(120):  # エンジンの起動を待つ
     except Exception:
         time.sleep(3)
 
+SPEAKER, SPEAKER_LABEL = pick_speaker()
+print("speaker", SPEAKER, SPEAKER_LABEL, flush=True)
 os.makedirs("voice", exist_ok=True)
 for n, (key, text) in enumerate(sorted(clips.items()), 1):
     q = json.loads(call(f"/audio_query?speaker={SPEAKER}&text={urllib.parse.quote(text)}", b""))
-    q.update(speedScale=0.95, intonationScale=1.2, prePhonemeLength=0.05, postPhonemeLength=0.1)
+    q.update(speedScale=1.0, intonationScale=1.05, pitchScale=0.0, prePhonemeLength=0.1, postPhonemeLength=0.15)
     wav = call(f"/synthesis?speaker={SPEAKER}", json.dumps(q).encode())
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", "pipe:0", "-ac", "1", "-b:a", "64k", f"voice/{key}.mp3"], input=wav, check=True)
     print(n, "/", len(clips), key, text, flush=True)
+with open("voice/info.json", "w") as f:
+    json.dump({"credit": "VOICEVOX:" + SPEAKER_LABEL}, f, ensure_ascii=False)
 with open("voice/list.json", "w") as f:
     json.dump(sorted(clips), f)
