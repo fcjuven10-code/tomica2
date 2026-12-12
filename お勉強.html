@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="お勉強">
@@ -106,7 +106,7 @@ aside .btns button,#home{min-height:48px}
  aside:not(.open) .bar .count{margin:0;text-align:center}
 }
 /* 景色: 四角い雲と太陽、足もとの草ブロック */
-body,#menu{background:var(--grass) left bottom/32px 32px repeat-x,var(--clouds) left top/480px 200px repeat-x,var(--sky)}
+body,#menu{background:var(--grass) left bottom/32px 32px repeat-x,var(--scene) 0 calc(100% - 32px)/512px 200px repeat-x,var(--clouds) left top/480px 200px repeat-x,var(--sky)}
 .app{padding-bottom:36px}
 #friends{display:flex;gap:clamp(16px,6vw,56px);align-items:flex-end}
 #friends canvas{width:clamp(52px,11vmin,110px);height:auto;image-rendering:pixelated;animation:hop 1.6s steps(4) infinite}
@@ -267,6 +267,13 @@ body{overflow:hidden}
 .pet.fed canvas{animation:hop .5s steps(4)}
 #profiles button{min-height:40px;font-size:15px;padding:2px 12px}#profiles [aria-pressed=true]{background:#ffd83d}
 button:disabled{opacity:.5}
+html,body,button,.pb{touch-action:manipulation}
+.pb{-webkit-user-select:none;user-select:none}
+#menu{justify-content:flex-start}#menu>:first-child{margin-top:auto}#menu>:last-child{margin-bottom:auto}
+@media (orientation:portrait) and (max-width:699px){#menu{gap:8px;padding-block:8px}.cards{grid-template-columns:repeat(3,minmax(0,98px))}#menu .cards b{font-size:38px}#menu .cards button{font-size:12px}#menu .btns button{min-height:42px;font-size:14px;padding:2px 10px}#profiles button{min-height:36px}#menu h1{font-size:26px}.name{padding-block:0}}
+#menu .cards .fun{background:var(--stone);background-size:100% 100%}
+@media (orientation:landscape){.cards{grid-template-columns:repeat(5,minmax(0,138px))}}
+@media (orientation:landscape) and (max-height:480px){.cards{grid-template-columns:repeat(9,minmax(0,76px))}#menu .cards b{font-size:34px}#menu .cards button{font-size:11px}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700&family=DotGothic16&display=swap">
 </head>
@@ -296,6 +303,8 @@ button:disabled{opacity:.5}
  <label class="name">なまえ<input id="name" maxlength="10" autocomplete="off" enterkeyhint="done" placeholder="ここに かいてね"></label>
  <div id="have"></div>
  <div class="cards">
+  <button id="play-btn" class="fun"><b>▶</b>あそぶ</button>
+  <button id="pet-btn" class="fun"><b>♥</b>なかま</button>
   <button data-set="hira"><b>あ</b>ひらがな</button>
   <button data-set="kata"><b>カ</b>カタカナ</button>
   <button data-set="num"><b>1</b>すうじ</button>
@@ -305,7 +314,7 @@ button:disabled{opacity:.5}
   <button data-set="review"><b>↻</b>ふくしゅう</button>
  </div>
  <div id="friends" aria-hidden="true"></div>
- <div class="btns"><button id="book">けん ずかん</button><button id="play-btn">あそぶ</button><button id="pet-btn">なかま</button><button id="cal">カレンダー</button><button id="open-parent">おうちのひと（ながおし）</button></div>
+ <div class="btns"><button id="book">けん ずかん</button><button id="cal">カレンダー</button><button id="open-parent">おうちのひと（ながおし）</button></div>
  <small id="voice-state"></small>
 </section>
 <div class="app" hidden>
@@ -474,6 +483,16 @@ function tntShow(){const c=$("goaltnt"),x=c.getContext("2d"),run=++tntRun,t0=per
 const sky=document.createElement("canvas");sky.width=240;sky.height=100;const kx=sky.getContext("2d");
 kx.fillStyle="#fff";[[20,30,48,10],[30,20,26,10],[130,55,56,10],[146,45,24,10]].forEach(r=>kx.fillRect(...r));
 kx.fillStyle="#ffe45c";kx.fillRect(200,12,22,22);rs.setProperty("--clouds",url(sky));
+// 山と木の景色（ドット絵を、くり返し並べられるように作る）
+{const W=128,H=50,P=4,sc=document.createElement("canvas");sc.width=W*P;sc.height=H*P;const cx=sc.getContext("2d");let n=11;const rd=()=>(n=(n*73+41)%997)/997;
+ const U=(x,y,c,w=1,h=1)=>{cx.fillStyle=c;cx.fillRect(x*P,y*P,w*P,h*P)},T=Math.PI*2/W;
+ const far=x=>Math.round((27+9*Math.sin(x*T*2+1)+5*Math.sin(x*T*5))/2)*2,mid=x=>Math.round((17+7*Math.sin(x*T*3+2)+3*Math.sin(x*T*7))/2)*2,near=x=>Math.round((8+4*Math.sin(x*T*4+.5)+2*Math.sin(x*T*9))/2)*2;
+ for(let x=0;x<W;x++){const h=far(x);for(let y=H-h;y<H;y++)U(x,y,y<H-h+2&&h>31?"#fff":y<H-h+4&&h>34?"#e6eef7":(x+y)%9===0?"#7d97b8":"#8fa8c8")}
+ for(let x=0;x<W;x++){const h=mid(x);for(let y=H-h;y<H;y++)U(x,y,y===H-h?"#79b85a":rd()<.12?"#4f8745":"#5e9a52")}
+ for(let x=0;x<W;x++){const h=near(x);for(let y=H-h;y<H;y++)U(x,y,y===H-h?"#68b947":rd()<.15?"#357030":"#3f7a34")}
+ const tree=(x,k)=>{const b=H-near(x+1);U(x,b-5,"#6e4f2d",2,5);U(x,b-4,"#5b3a22",1,3);U(x-2,b-9,"#2f7d32",6,4);U(x-1,b-12,"#3f9a3f",4,3);U(x-2,b-8,"#277028",1,1);U(x+3,b-6,"#277028",1,1);U(x,b-13,"#59b64a",2,1)};
+ [12,47,86,112].forEach((x,i)=>tree(x,i));
+ rs.setProperty("--scene",url(sc))}
 let who=0,gems=0,name="";
 try{name=localStorage.getItem(K("hira-name"))||"";gems=+localStorage.getItem(K("hira-gems"))||0}catch(e){}
 const pic=document.createElement("canvas");pic.width=12;pic.height=9;
@@ -923,6 +942,7 @@ function feed(i){if(treats<1){petsOpen("おやつが ないよ。ゲームで �
  const before=1+Math.floor(food[i]/3);treats--;food[i]++;write(K("hira-treats"),treats);write(K("hira-food"),food);const after=1+Math.floor(food[i]/3);
  chime(after>before?[523,659,784,1047]:[660,880]);say("thanks");petsOpen(after>before&&after<=9?`${PETS[i][0]}が Lv.${after}に なったよ！`:"",i)}
 $("pet-btn").onclick=()=>petsOpen();$("petclose").onclick=()=>$("pets").hidden=true;
+["dblclick","gesturestart"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
 new ResizeObserver(()=>{cv.width=cv.height=Math.round(cv.clientWidth*(devicePixelRatio||1));if(pts.length)draw()}).observe(cv);
 </script>
 <script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("benkyo-sw.js",{scope:"./お勉強.html"}).catch(()=>{})</script>
