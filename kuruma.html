@@ -10,7 +10,7 @@
 <meta name="robots" content="noindex">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}body{margin:0;font-size:14px}[hidden]{display:none!important}</style>
 <title>くるまであそぼう</title>
-<meta name="claude:search" content="2歳くらいの子ども向けの車の遊びアプリ。パトカー、消防車、救急車、バス、ショベルカー、青い車を大きなボタンで選び、車をタッチすると音が鳴り、信号をタッチすると走ったり止まったりする。文字が読めなくても遊べる知育おもちゃ。">
+<meta name="claude:search" content="2歳くらいの子ども向けの車の遊びアプリ。車と動物の2つのモードがあり、パトカー、ごみ収集車、飛行機、ヘリコプターなどの乗り物や、いぬ、ぞうなどの動物を大きなボタンで選び、タッチすると音や鳴き声が出て、信号をタッチすると走ったり止まったりする。文字が読めなくても遊べる知育おもちゃ。">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* 上: まちの景色と車 / 下: 車えらびの大きなボタン。絵本の町なので常に昼の色 */
@@ -56,15 +56,34 @@ button:focus-visible{outline:5px solid var(--ink);outline-offset:2px}
 #name{position:absolute;left:0;right:0;top:clamp(96px,20vmin,150px);text-align:center;font-weight:800;font-size:clamp(28px,7vmin,60px);color:#fff;-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;pointer-events:none}
 .pop{position:absolute;pointer-events:none;width:44px;height:44px;margin:-22px;animation:pop .8s ease-out forwards}
 @keyframes pop{from{transform:scale(.3)}to{transform:translateY(-70px) scale(1.5) rotate(60deg);opacity:0}}
-#tray{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-@media (min-aspect-ratio:1/1){#tray{grid-template-columns:repeat(6,1fr)}}
-#tray button{background:var(--tile);border-radius:22px;height:clamp(72px,13vh,130px);min-width:0;box-shadow:0 5px 0 #c99a00;border:5px solid transparent}
+#tray{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+@media (min-aspect-ratio:1/1){#tray{grid-template-columns:repeat(10,1fr)}}
+#tray button{background:var(--tile);border-radius:16px;height:clamp(62px,11vh,110px);min-width:0;box-shadow:0 5px 0 #c99a00;border:4px solid transparent}
 #tray button[aria-pressed="true"]{border-color:var(--on);box-shadow:0 5px 0 #b53030}
 #tray svg{width:100%;height:100%}
 #start{position:fixed;inset:0;z-index:5;background:var(--sky);display:flex;align-items:center;justify-content:center}
 #start span{display:block;width:44vmin;height:44vmin;border-radius:50%;background:var(--on);box-shadow:0 1.6vmin 0 #b53030;position:relative}
 #start span::after{content:"";position:absolute;left:36%;top:27%;border-style:solid;border-width:10vmin 0 10vmin 17vmin;border-color:transparent transparent transparent #fff}
-@media (prefers-reduced-motion:reduce){.cloud,.driving #scenery{animation:none}}
+#modes{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;gap:8px}
+#modes button{width:clamp(62px,13vmin,110px);height:clamp(62px,13vmin,110px);border-radius:20px;background:var(--tile);border:5px solid transparent;opacity:.75}
+#modes button[aria-pressed="true"]{border-color:var(--on);opacity:1}
+#modes svg{display:block;width:100%;height:100%}
+.animals #road{background:#6fbf4f;border-top-color:#8ccf6a}
+.animals #dash{background:repeating-linear-gradient(90deg,#e8d3a0 0 40px,transparent 40px 120px)}
+#car.fly{bottom:15%;max-height:66%}
+@media (max-width:500px){#modes{left:calc(max(16px,env(safe-area-inset-left,0px)) + 70px);transform:none;gap:6px}#modes button{width:58px;height:58px}#signal{width:118px}}
+.fly svg{animation:float 2.4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-12px)}}
+.rotor,.prop{transform-box:fill-box;transform-origin:center}
+.fly .rotor{animation:rotor .7s linear infinite}
+.fly .prop{animation:prop .5s linear infinite}
+.fly.flash .rotor,.driving .fly .rotor{animation-duration:.18s}
+.fly.flash .prop,.driving .fly .prop{animation-duration:.12s}
+@keyframes rotor{50%{transform:scaleX(.15)}}
+@keyframes prop{50%{transform:scaleY(.15)}}
+.flash .drum,.driving .drum{animation:drum .6s linear infinite}
+@keyframes drum{to{transform:translateX(24px)}}
+@media (prefers-reduced-motion:reduce){.cloud,.driving #scenery,.fly svg{animation:none}}
 </style>
 
 </head>
@@ -77,6 +96,7 @@ button:focus-visible{outline:5px solid var(--ink);outline-offset:2px}
     <div id="road"><div id="dash"></div></div>
     <button id="car" aria-label="くるま"></button>
     <div id="name" aria-live="polite"></div>
+    <div id="modes"></div>
     <button id="signal" aria-label="しんごう"><i id="go"></i><i id="stop" class="lit"></i></button>
   </div>
   <div id="tray"></div>
@@ -96,9 +116,29 @@ const V=[
  {id:'ambulance',name:'きゅうきゅうしゃ',art:`<path d="M10 34h118l30 8 28 34q4 4 4 12v16H10z" fill="#fff" ${S}/><path d="M12 78h174v10H12z" fill="#e9362f"/>${win(24,46,30,24)}${win(64,46,30,24)}<path d="M134 48h18l22 26h-40z" fill="#bfe8ff" ${S}/>${lamp(62,21)}${lamp(100,21,'b')}`,w:[48,152]},
  {id:'bus',name:'バス',art:`<rect x="8" y="28" width="184" height="76" rx="16" fill="#35b36b" ${S}/><path d="M10 80h180v10H10z" fill="#fff7d6"/>${win(20,40,30,30)}${win(57,40,30,30)}${win(94,40,30,30)}${win(131,40,22,48)}${win(162,40,22,30)}`,w:[46,154]},
  {id:'shovel',name:'ショベルカー',art:`<path d="M28 44h60v42H28z" fill="#ffb200" ${S}/>${win(52,50,30,28)}<path d="M16 68h110v22H16z" fill="#ffc933" ${S}/><g id="arm"><path d="M108 66l32-48 38 34-9 10-27-23-22 36z" fill="#ffc933" ${S}/><path d="M166 50l26 6-4 28q-22 2-30-16z" fill="#8d95a8" ${S}/></g><rect x="10" y="90" width="132" height="34" rx="17" fill="#555c6e" ${S}/>`,w:[30,59,93,122],r:11},
- {id:'car',name:'ぶーぶー',art:`<path d="${sedanTop}" fill="#3a86ff" ${S}/><path d="${sedanLow}" fill="#3a86ff" ${S}/>${win(70,42,27,23)}${win(103,42,30,23)}<circle cx="180" cy="80" r="7" fill="#ffe66d" ${S}/>`,w:[48,152]}
+ {id:'garbage',name:'ごみしゅうしゅうしゃ',art:`<path d="M12 40q0-10 10-10h104v74H12z" fill="#3fa7d6" ${S}/><path d="M12 62h24v42H12z" fill="#2b7fa8" ${S}/><path d="M134 46h36q20 4 20 30v28h-56z" fill="#fff" ${S}/>${win(142,55,32,24)}<path d="M52 54l14 24h-28z" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><path d="M82 50h30M82 66h30M82 82h30" stroke="#fff" stroke-width="5"/>`,w:[46,156]},
+ {id:'taxi',name:'タクシー',art:`<path d="${sedanTop}" fill="#ffd60a" ${S}/><path d="${sedanLow}" fill="#ffd60a" ${S}/>${win(70,42,27,23)}${win(103,42,30,23)}<rect x="80" y="17" width="38" height="17" rx="6" fill="#35b36b" ${S}/><path d="M14 80h172" stroke="#2b2d42" stroke-width="9" stroke-dasharray="12 12"/>`,w:[48,152]},
+ {id:'mixer',name:'ミキサーしゃ',art:`<path d="M10 86h180v18H10z" fill="#555c6e" ${S}/><path d="M134 40h36q20 4 20 30v20h-56z" fill="#f08c2e" ${S}/>${win(142,49,32,24)}<clipPath id="dc"><path d="M14 46L46 24h50l30 30-22 32H40z"/></clipPath><path d="M14 46L46 24h50l30 30-22 32H40z" fill="#fff"/><g clip-path="url(#dc)"><g class="drum"><path d="M-30 90l30-70M-6 90l30-70M18 90l30-70M42 90l30-70M66 90l30-70M90 90l30-70M114 90l30-70" stroke="#e9574f" stroke-width="10"/></g></g><path d="M14 46L46 24h50l30 30-22 32H40z" fill="none" ${S}/>`,w:[38,74,160]},
+ {id:'plane',name:'ひこうき',fly:1,art:`<path d="M20 60L12 22h24l30 40z" fill="#e9362f" ${S}/><path d="M22 62h132q38 6 38 22t-38 18H54q-30-6-32-40z" fill="#fff" ${S}/>${win(70,70,16,15)}${win(96,70,16,15)}${win(122,70,16,15)}${win(152,69,24,16)}<path d="M82 92h42l-36 36H66z" fill="#3a86ff" ${S}/><path d="M16 66h34" stroke="#2b2d42" stroke-width="10" stroke-linecap="round"/>`,w:[]},
+ {id:'heli',name:'ヘリコプター',fly:1,art:`<path d="M90 62H20l-4-26h16l12 16h50z" fill="#ff8c42" ${S}/><circle class="prop" cx="18" cy="48" r="15" fill="none" stroke="#2b2d42" stroke-width="4" stroke-dasharray="24 23"/><path d="M72 76q4-32 50-32 56 4 58 40-4 26-40 26h-36q-30-4-32-34z" fill="#ff8c42" ${S}/><path d="M132 52q34 4 40 30h-40z" fill="#bfe8ff" ${S}/>${win(96,60,24,22)}<path d="M122 44V26" stroke="#2b2d42" stroke-width="7"/><g class="rotor"><rect x="42" y="19" width="160" height="10" rx="5" fill="#555c6e" ${S}/></g><path d="M96 108v14M150 108v14M72 124h104" stroke="#2b2d42" stroke-width="7" stroke-linecap="round" fill="none"/>`,w:[]}
 ];
-const svg=v=>`<svg viewBox="0 0 200 130" aria-hidden="true"><g id="body">${v.art}</g>${v.w.map(x=>wheel(x,v.r||17)).join('')}</svg>`;
+const eyes=(y=62,dx=20,r=6)=>`<circle cx="${100-dx}" cy="${y}" r="${r}" fill="#2b2d42"/><circle cx="${100+dx}" cy="${y}" r="${r}" fill="#2b2d42"/>`;
+const C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${S}/>`;
+const E=(x,y,rx,ry,f,a=0)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" transform="rotate(${a} ${x} ${y})" ${S}/>`;
+const P=(d,f='none')=>`<path d="${d}" fill="${f}" ${S} stroke-linecap="round"/>`;
+const A=[
+ {id:'dog',name:'いぬ',cry:'ワンワン',art:C(100,70,52,'#e8b06a')+E(50,62,16,36,'#8a5a3b',18)+E(150,62,16,36,'#8a5a3b',-18)+E(100,92,28,22,'#fff3e0')+eyes()+E(100,82,10,7,'#2b2d42')+P('M88 98q12 10 24 0')+P('M94 104q6 16 12 0','#ff7b8a')},
+ {id:'cat',name:'ねこ',cry:'ニャーニャー',art:P('M54 56L52 12l38 22z','#b7bdcc')+P('M146 56l2-44-38 22z','#b7bdcc')+C(100,72,50,'#b7bdcc')+eyes()+P('M94 80h12l-6 8z','#ff7b8a')+P('M100 88q-8 12-18 2M100 88q8 12 18 2')+P('M58 80H26M60 92l-30 10M142 80h32M140 92l30 10')},
+ {id:'elephant',name:'ぞう',cry:'パオーン',art:E(44,64,34,42,'#9db4d6')+E(156,64,34,42,'#9db4d6')+C(100,62,46,'#b3c6e3')+eyes(52,22)+P('M88 72q-4 36 6 46t28 2l-4-14q-12 6-13-4t3-30z','#b3c6e3')},
+ {id:'cow',name:'うし',cry:'モーモー',art:P('M66 30Q48 24 54 8q6 14 24 12zM134 30q18-6 12-22-6 14-24 12z','#ffe9a8')+E(48,48,22,12,'#fff',20)+E(152,48,22,12,'#fff',-20)+E(100,66,46,52,'#fff')+`<path d="M62 40q24-30 36-4-8 24-32 20z" fill="#2b2d42"/>`+eyes(62,22)+E(100,98,36,22,'#ffb3c1')+`<circle cx="88" cy="96" r="5" fill="#2b2d42"/><circle cx="112" cy="96" r="5" fill="#2b2d42"/>`},
+ {id:'pig',name:'ぶた',cry:'ブヒブヒ',art:P('M56 48L52 14l34 14z','#ff9fb2')+P('M144 48l4-34-34 14z','#ff9fb2')+C(100,70,52,'#ffc2cf')+eyes(58,24)+E(100,84,26,18,'#ff9fb2')+E(91,84,4,7,'#2b2d42')+E(109,84,4,7,'#2b2d42')+P('M86 110q14 8 28 0')},
+ {id:'lion',name:'ライオン',cry:'ガオー',art:`<circle cx="100" cy="66" r="58" fill="none" stroke="#d9772b" stroke-width="14" stroke-linecap="round" stroke-dasharray="1 22"/>`+C(100,66,56,'#e98b35')+C(68,32,12,'#ffd166')+C(132,32,12,'#ffd166')+C(100,68,40,'#ffd166')+eyes(58,17)+P('M92 72h16l-8 9z','#8a5a3b')+P('M100 81q-6 12-18 4M100 81q6 12 18 4')},
+ {id:'frog',name:'かえる',cry:'ケロケロ',art:C(66,38,24,'#6fce5a')+C(134,38,24,'#6fce5a')+E(100,78,64,46,'#6fce5a')+C(66,38,13,'#fff')+C(134,38,13,'#fff')+eyes(38,34,7)+P('M62 82q38 32 76 0')+`<circle cx="56" cy="86" r="8" fill="#ff9fb2"/><circle cx="144" cy="86" r="8" fill="#ff9fb2"/>`},
+ {id:'rabbit',name:'うさぎ',cry:'ぴょんぴょん',art:E(76,34,15,34,'#fff',-8)+E(124,34,15,34,'#fff',8)+`<ellipse cx="76" cy="34" rx="6" ry="22" fill="#ffb3c1"/><ellipse cx="124" cy="34" rx="6" ry="22" fill="#ffb3c1"/>`+C(100,84,42,'#fff')+eyes(76,17)+P('M94 90h12l-6 7z','#ff7b8a')+P('M100 97q-6 9-14 3M100 97q6 9 14 3')},
+ {id:'monkey',name:'さる',cry:'ウッキー',art:C(44,66,22,'#f6c9a0')+C(156,66,22,'#f6c9a0')+C(100,68,52,'#9a6440')+`<path d="M100 46q14-20 32-4 10 14-2 28 20 40-30 44-50-4-30-44-12-14-2-28 18-16 32 4z" fill="#f6c9a0"/>`+eyes(62,18)+P('M80 92q20 18 40 0')+`<circle cx="95" cy="79" r="3" fill="#2b2d42"/><circle cx="105" cy="79" r="3" fill="#2b2d42"/>`},
+ {id:'panda',name:'パンダ',cry:'むしゃむしゃ',art:C(58,30,21,'#2b2d42')+C(142,30,21,'#2b2d42')+C(100,70,54,'#fff')+E(77,66,14,19,'#2b2d42',35)+E(123,66,14,19,'#2b2d42',-35)+`<circle cx="79" cy="63" r="6" fill="#fff"/><circle cx="121" cy="63" r="6" fill="#fff"/><circle cx="80" cy="64" r="3" fill="#2b2d42"/><circle cx="120" cy="64" r="3" fill="#2b2d42"/>`+E(100,88,10,7,'#2b2d42')+P('M100 95q-7 11-17 4M100 95q7 11 17 4')}
+];
+const svg=v=>`<svg viewBox="0 0 200 130" aria-hidden="true"><g id="body">${v.art}</g>${(v.w||[]).map(x=>wheel(x,v.r||17)).join('')}</svg>`;
 
 /* まちの景色(2枚並べてループ) */
 const tree=x=>`<path d="M${x} 90h8v30h-8z" fill="#8a5a3b"/><circle cx="${x+4}" cy="80" r="22" fill="#3f9d55"/>`;
@@ -129,18 +169,33 @@ const sounds={
   ambulance(){for(let i=0;i<3;i++){tone(i*1.1,.55,960,{type:'triangle',vol:.4});tone(i*1.1+.55,.55,770,{type:'triangle',vol:.4})}},
   bus(){[[0,.25],[.35,.7]].forEach(([t,d])=>{tone(t,d,233,{vol:.12});tone(t,d,294,{vol:.12})})},
   shovel(){for(let i=0;i<10;i++)tone(i*.13,.09,i%2?70:95,{type:'sawtooth',vol:.4});tone(.1,1.2,180,{to:320,type:'triangle',vol:.2})},
-  car(){[[0,.16],[.25,.45]].forEach(([t,d])=>{tone(t,d,420,{vol:.13});tone(t,d,525,{vol:.13})})}
+  garbage(){[659,784,880,784,1047,880,784,659].forEach((f,i)=>tone(i*.22,.2,f,{type:'triangle',vol:.3}));for(let i=0;i<6;i++)tone(1.9+i*.12,.09,80,{type:'sawtooth',vol:.35})},
+  taxi(){tone(0,.18,520,{vol:.13});tone(.26,.18,520,{vol:.13});tone(.7,.35,988,{type:'sine',vol:.35});tone(1.05,.6,784,{type:'sine',vol:.35})},
+  mixer(){for(let i=0;i<8;i++)tone(i*.28,.24,70,{to:120,type:'sawtooth',vol:.3})},
+  plane(){tone(0,2.4,130,{to:620,type:'sawtooth',vol:.12});tone(0,2.4,134,{to:640,type:'triangle',vol:.25})},
+  heli(){for(let i=0;i<26;i++)tone(i*.09,.05,i%2?85:110,{vol:.3})},
+  dog(){[0,.3].forEach(t=>tone(t,.16,520,{to:250,type:'sawtooth',vol:.2}))},
+  cat(){tone(0,.3,600,{to:1000,type:'triangle',vol:.3});tone(.3,.5,1000,{to:550,type:'triangle',vol:.3})},
+  elephant(){tone(0,.4,250,{to:700,type:'sawtooth',vol:.18});tone(.4,.7,700,{to:600,type:'sawtooth',vol:.18})},
+  cow(){tone(0,1.1,150,{to:115,type:'sawtooth',vol:.22})},
+  pig(){[0,.25,.5].forEach(t=>tone(t,.14,180,{to:110,vol:.18}))},
+  lion(){for(let i=0;i<12;i++)tone(i*.08,.09,110-i*4,{type:'sawtooth',vol:.35})},
+  frog(){[0,.35].forEach(t=>{for(let i=0;i<5;i++)tone(t+i*.04,.025,320,{vol:.18})})},
+  rabbit(){[0,.35,.7].forEach(t=>tone(t,.22,300,{to:900,type:'sine',vol:.35}))},
+  monkey(){[0,.18,.36,.6].forEach(t=>tone(t,.12,700,{to:1300,type:'triangle',vol:.3}))},
+  panda(){[0,.25,.5,.75].forEach((t,i)=>tone(t,.12,i%2?330:392,{type:'triangle',vol:.3}))}
 };
 function say(text){
   try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';u.pitch=1.3;u.rate=.9;speechSynthesis.speak(u);}catch(e){}
 }
 
 /* あそび */
-let cur=V[0],hopT,flashT,sayT;
+let cur=V[0],list=V,hopT,flashT,sayT;
+const last={car:V[0],animal:A[0]};
 const car=$('car'),stage=$('stage');
 function show(v){
   cur=v;car.innerHTML=svg(v);car.setAttribute('aria-label',v.name);$('name').textContent=v.name;
-  car.classList.remove('flash','hop');
+  car.classList.remove('flash','hop');car.classList.toggle('fly',!!v.fly);
   [...$('tray').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===v.id));
 }
 function hop(){
@@ -149,6 +204,7 @@ function hop(){
 }
 function honk(){
   hush();clearTimeout(sayT);sounds[cur.id]();hop();
+  if(cur.cry){$('name').textContent=cur.cry;say(cur.cry)}else $('name').textContent=cur.name;
   car.classList.add('flash');clearTimeout(flashT);flashT=setTimeout(()=>car.classList.remove('flash'),3200);
 }
 function star(x,y){
@@ -169,23 +225,37 @@ function drive(on){
   driving=on;stage.classList.toggle('driving',on);
   $('go').classList.toggle('lit',on);$('stop').classList.toggle('lit',!on);
   clearInterval(engine);
-  if(on)engine=setInterval(()=>tone(0,.11,75+Math.random()*15,{type:'triangle',vol:.3,keep:false}),130);
+  if(on)engine=setInterval(()=>list===V?tone(0,.11,75+Math.random()*15,{type:'triangle',vol:.3,keep:false}):tone(0,.08,200,{to:120,type:'sine',vol:.35,keep:false}),list===V?130:350);
 }
 press($('signal'),()=>{drive(!driving);tone(0,.15,driving?880:440,{type:'sine',vol:.4,keep:false});say(driving?'しゅっぱつ':'とまれ')});
 press(car,e=>{honk();if(e.clientX)star(e.clientX,e.clientY)});
 press($('sun'),e=>{hush();[523,659,784,1047].forEach((f,i)=>tone(i*.12,.25,f,{type:'sine',vol:.35}));if(e.clientX)star(e.clientX,e.clientY)});
 stage.addEventListener('pointerdown',e=>{unlock();star(e.clientX,e.clientY);tone(0,.12,500+Math.random()*700,{type:'sine',vol:.3,keep:false})});
-V.forEach(v=>{
-  const b=document.createElement('button');b.dataset.id=v.id;b.setAttribute('aria-label',v.name);
-  b.innerHTML=svg(v).replaceAll('id="body"','').replaceAll('id="arm"','');
-  press(b,()=>{show(v);hush();hop();say(v.name);clearTimeout(sayT);sayT=setTimeout(honk,1100)});
-  $('tray').appendChild(b);
+function setMode(mode){
+  list=mode==='animal'?A:V;
+  stage.classList.toggle('animals',mode==='animal');
+  car.setAttribute('aria-label',mode==='animal'?'どうぶつ':'くるま');
+  $('tray').replaceChildren(...list.map(v=>{
+    const b=document.createElement('button');b.dataset.id=v.id;b.setAttribute('aria-label',v.name);
+    b.innerHTML=svg(v).replace(/ id="(body|arm)"/g,'').replace('id="dc"','id="dct"').replace('url(#dc)','url(#dct)').replaceAll('class="','class="t-');
+    press(b,()=>{last[mode]=v;show(v);hush();hop();say(v.name);clearTimeout(sayT);sayT=setTimeout(honk,1100)});
+    return b;
+  }));
+  [...$('modes').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+  show(last[mode]);
+  if(driving)drive(true);
+}
+[['car','くるま',V[0]],['animal','どうぶつ',A[0]]].forEach(([mode,label,v])=>{
+  const b=document.createElement('button');b.dataset.mode=mode;b.setAttribute('aria-label',label);
+  b.innerHTML=svg(v).replace(' id="body"','').replaceAll('class="','class="t-');
+  press(b,()=>{hush();setMode(mode);say(label);clearTimeout(sayT);sayT=setTimeout(honk,1100)});
+  $('modes').appendChild(b);
 });
 $('start').addEventListener('click',()=>{unlock();$('start').hidden=true;say(cur.name);sayT=setTimeout(honk,1100)});
 ['contextmenu','dblclick','gesturestart','touchmove'].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('pointerup',()=>{if(ac&&ac.state!=='running')ac.resume()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){drive(false);hush()}});
-show(cur);
+setMode('car');
 </script>
 </body>
 </html>
