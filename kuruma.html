@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="くるま">
+<meta name="robots" content="noindex">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}body{margin:0;font-size:14px}[hidden]{display:none!important}</style>
+<title>くるまであそぼう</title>
+<meta name="claude:search" content="2歳くらいの子ども向けの車の遊びアプリ。パトカー、消防車、救急車、バス、ショベルカー、青い車を大きなボタンで選び、車をタッチすると音が鳴り、信号をタッチすると走ったり止まったりする。文字が読めなくても遊べる知育おもちゃ。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* 上: まちの景色と車 / 下: 車えらびの大きなボタン。絵本の町なので常に昼の色 */
+:root{--sky:#8fd3f4;--hill:#8ccf6a;--road:#4d5566;--line:#fff7d6;--tray:#ffd23f;--tile:#fffdf5;--ink:#2b2d42;--on:#ff5d5d;color-scheme:light}
+html,body{height:100%}
+body{background:var(--tray);color:var(--ink);font-family:"Hiragino Maru Gothic ProN","BIZ UDPGothic",sans-serif;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#app{height:100%;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;border:0;padding:0;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:5px solid var(--ink);outline-offset:2px}
+#stage{position:relative;flex:1;min-height:0;overflow:hidden;background:var(--sky)}
+#sun{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:12px;width:clamp(64px,13vmin,120px);aspect-ratio:1;background:none}
+.cloud{position:absolute;width:22vmin;height:7vmin;border-radius:9vmin;background:#fff;animation:drift 40s linear infinite}
+.cloud::before{content:"";position:absolute;width:10vmin;height:10vmin;border-radius:50%;background:#fff;left:5vmin;bottom:1vmin}
+@keyframes drift{from{transform:translateX(-35vmin)}to{transform:translateX(110vw)}}
+#scenery{position:absolute;left:0;bottom:24%;width:200%;height:34%;display:flex}
+#scenery svg{width:50%;height:100%}
+#road{position:absolute;left:0;right:0;bottom:0;height:26%;background:var(--road);border-top:6px solid #c9ced9}
+#dash{position:absolute;left:0;right:-240px;top:55%;height:8px;background:repeating-linear-gradient(90deg,var(--line) 0 70px,transparent 70px 120px)}
+.driving #scenery{animation:scroll 7s linear infinite}
+.driving #dash{animation:dash .35s linear infinite}
+@keyframes scroll{to{transform:translateX(-50%)}}
+@keyframes dash{to{transform:translateX(-120px)}}
+#car{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);width:min(86%,78vh);max-height:74%;aspect-ratio:200/130;background:none}
+#car svg{display:block;width:100%;height:100%;overflow:visible}
+#body{transform-origin:100px 115px}
+.hop #body{animation:hop .5s ease-out}
+@keyframes hop{30%{transform:translateY(-16px) scale(.97,1.05)}65%{transform:scale(1.06,.93)}}
+.driving #body{animation:rumble .25s linear infinite}
+@keyframes rumble{50%{transform:translateY(-2.5px)}}
+.spoke{transform-box:fill-box;transform-origin:center}
+.driving .spoke{animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.flash .lamp{animation:blink .4s steps(1) infinite}
+.flash .lamp.b{animation-delay:-.2s}
+@keyframes blink{50%{fill:#ffe9e9}}
+#arm{transform-origin:118px 62px}
+.hop #arm{animation:dig 1.4s ease-in-out}
+@keyframes dig{35%{transform:rotate(-28deg)}70%{transform:rotate(14deg)}}
+#signal{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:12px;width:clamp(130px,30vmin,240px);height:clamp(72px,15vmin,120px);background:var(--ink);border-radius:999px;display:flex;align-items:center;justify-content:space-around;padding:0 8px}
+#signal i{width:38%;aspect-ratio:1;border-radius:50%;opacity:.25}
+#go{background:#27d3a2}#stop{background:#ff4d4d}
+#signal i.lit{opacity:1;box-shadow:0 0 18px 6px rgba(255,255,255,.55)}
+#name{position:absolute;left:0;right:0;top:clamp(96px,20vmin,150px);text-align:center;font-weight:800;font-size:clamp(28px,7vmin,60px);color:#fff;-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;pointer-events:none}
+.pop{position:absolute;pointer-events:none;width:44px;height:44px;margin:-22px;animation:pop .8s ease-out forwards}
+@keyframes pop{from{transform:scale(.3)}to{transform:translateY(-70px) scale(1.5) rotate(60deg);opacity:0}}
+#tray{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+@media (min-aspect-ratio:1/1){#tray{grid-template-columns:repeat(6,1fr)}}
+#tray button{background:var(--tile);border-radius:22px;height:clamp(72px,13vh,130px);min-width:0;box-shadow:0 5px 0 #c99a00;border:5px solid transparent}
+#tray button[aria-pressed="true"]{border-color:var(--on);box-shadow:0 5px 0 #b53030}
+#tray svg{width:100%;height:100%}
+#start{position:fixed;inset:0;z-index:5;background:var(--sky);display:flex;align-items:center;justify-content:center}
+#start span{display:block;width:44vmin;height:44vmin;border-radius:50%;background:var(--on);box-shadow:0 1.6vmin 0 #b53030;position:relative}
+#start span::after{content:"";position:absolute;left:36%;top:27%;border-style:solid;border-width:10vmin 0 10vmin 17vmin;border-color:transparent transparent transparent #fff}
+@media (prefers-reduced-motion:reduce){.cloud,.driving #scenery{animation:none}}
+</style>
+
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <div class="cloud" style="top:9%"></div><div class="cloud" style="top:30%;animation-delay:-22s"></div>
+    <button id="sun" aria-label="たいよう"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#ffd23f" stroke="#ff9f1c" stroke-width="7"/><circle cx="36" cy="44" r="5" fill="#2b2d42"/><circle cx="64" cy="44" r="5" fill="#2b2d42"/><path d="M32 62q18 18 36 0" fill="none" stroke="#2b2d42" stroke-width="6" stroke-linecap="round"/></svg></button>
+    <div id="scenery"></div>
+    <div id="road"><div id="dash"></div></div>
+    <button id="car" aria-label="くるま"></button>
+    <div id="name" aria-live="polite"></div>
+    <button id="signal" aria-label="しんごう"><i id="go"></i><i id="stop" class="lit"></i></button>
+  </div>
+  <div id="tray"></div>
+</div>
+<button id="start" aria-label="はじめる"><span></span></button>
+
+<script>
+const $=id=>document.getElementById(id);
+const wheel=(x,r=17)=>`<circle cx="${x}" cy="108" r="${r}" fill="#2b2d42"/><g class="spoke"><circle cx="${x}" cy="108" r="${r*.5}" fill="#dfe3ec"/><path d="M${x-r*.5} 108h${r}M${x} ${108-r*.5}v${r}" stroke="#7b8296" stroke-width="3"/></g>`;
+const S='stroke="#2b2d42" stroke-width="4" stroke-linejoin="round"';
+const win=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#bfe8ff" ${S}/>`;
+const lamp=(x,y,c='')=>`<rect class="lamp ${c}" x="${x}" y="${y}" width="17" height="13" rx="5" fill="#ff3b3b" ${S}/>`;
+const sedanTop='M48 66L68 34h60l28 32z', sedanLow='M14 66h166q10 2 10 14v24H10V80q0-12 4-14z';
+const V=[
+ {id:'police',name:'パトカー',art:`<path d="${sedanTop}" fill="#fff" ${S}/><path d="${sedanLow}" fill="#fff" ${S}/><path d="M10 86h180v18H10z" fill="#333848" ${S}/>${win(70,42,27,23)}${win(103,42,30,23)}${lamp(80,19)}${lamp(101,19,'b')}`,w:[48,152]},
+ {id:'fire',name:'しょうぼうしゃ',art:`<path d="M10 56h122v48H10zM132 42h42q16 4 16 30v32h-58z" fill="#e9362f" ${S}/>${win(142,51,34,27)}<path d="M14 34h122M14 50h122M28 34v16M48 34v16M68 34v16M88 34v16M108 34v16M128 34v16" stroke="#8d95a8" stroke-width="5"/><path d="M22 70h40v24H22zM72 70h40v24H72z" fill="#c9ced9" ${S}/>${lamp(147,29)}`,w:[44,82,160]},
+ {id:'ambulance',name:'きゅうきゅうしゃ',art:`<path d="M10 34h118l30 8 28 34q4 4 4 12v16H10z" fill="#fff" ${S}/><path d="M12 78h174v10H12z" fill="#e9362f"/>${win(24,46,30,24)}${win(64,46,30,24)}<path d="M134 48h18l22 26h-40z" fill="#bfe8ff" ${S}/>${lamp(62,21)}${lamp(100,21,'b')}`,w:[48,152]},
+ {id:'bus',name:'バス',art:`<rect x="8" y="28" width="184" height="76" rx="16" fill="#35b36b" ${S}/><path d="M10 80h180v10H10z" fill="#fff7d6"/>${win(20,40,30,30)}${win(57,40,30,30)}${win(94,40,30,30)}${win(131,40,22,48)}${win(162,40,22,30)}`,w:[46,154]},
+ {id:'shovel',name:'ショベルカー',art:`<path d="M28 44h60v42H28z" fill="#ffb200" ${S}/>${win(52,50,30,28)}<path d="M16 68h110v22H16z" fill="#ffc933" ${S}/><g id="arm"><path d="M108 66l32-48 38 34-9 10-27-23-22 36z" fill="#ffc933" ${S}/><path d="M166 50l26 6-4 28q-22 2-30-16z" fill="#8d95a8" ${S}/></g><rect x="10" y="90" width="132" height="34" rx="17" fill="#555c6e" ${S}/>`,w:[30,59,93,122],r:11},
+ {id:'car',name:'ぶーぶー',art:`<path d="${sedanTop}" fill="#3a86ff" ${S}/><path d="${sedanLow}" fill="#3a86ff" ${S}/>${win(70,42,27,23)}${win(103,42,30,23)}<circle cx="180" cy="80" r="7" fill="#ffe66d" ${S}/>`,w:[48,152]}
+];
+const svg=v=>`<svg viewBox="0 0 200 130" aria-hidden="true"><g id="body">${v.art}</g>${v.w.map(x=>wheel(x,v.r||17)).join('')}</svg>`;
+
+/* まちの景色(2枚並べてループ) */
+const tree=x=>`<path d="M${x} 90h8v30h-8z" fill="#8a5a3b"/><circle cx="${x+4}" cy="80" r="22" fill="#3f9d55"/>`;
+const house=(x,w,r)=>`<path d="M${x} 72h50v48h-50z" fill="${w}"/><path d="M${x-6} 76l31-28 31 28z" fill="${r}"/><path d="M${x+18} 94h15v26h-15z" fill="#6b4a3a"/>`;
+const view=`<svg viewBox="0 0 600 120" preserveAspectRatio="none"><path d="M0 120V80q75-45 150 0t150 0t150 0t150 0v40z" fill="#8ccf6a"/>${tree(40)}${house(110,'#fff3e0','#e9574f')}${tree(215)}${tree(260)}${house(340,'#fde2ef','#5b6ee1')}${tree(450)}${house(510,'#fffbe6','#f08c2e')}</svg>`;
+$('scenery').innerHTML=view+view;
+
+/* 音 */
+let ac,master,playing=[];
+function unlock(){
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();
+  if(!master){master=ac.createGain();master.gain.value=.5;master.connect(ac.destination);}}catch(e){}
+}
+function tone(t,dur,f,{type='square',to,vol=.25,keep=true}={}){
+  if(!ac)return;
+  const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;
+  o.type=type;o.frequency.setValueAtTime(f,s);
+  if(to)o.frequency.linearRampToValueAtTime(to,s+dur);
+  g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(vol,s+.02);
+  g.gain.setValueAtTime(vol,s+Math.max(.03,dur-.05));g.gain.linearRampToValueAtTime(0,s+dur);
+  o.connect(g).connect(master);o.start(s);o.stop(s+dur+.02);
+  if(keep)playing.push(o);
+}
+const hush=()=>{playing.forEach(o=>{try{o.stop()}catch(e){}});playing=[]};
+const sounds={
+  police(){for(let i=0;i<2;i++){tone(i*1.6,.8,430,{to:870,type:'sawtooth',vol:.15});tone(i*1.6+.8,.8,870,{to:430,type:'sawtooth',vol:.15})}},
+  fire(){tone(0,1.2,350,{to:800,type:'sawtooth',vol:.15});tone(1.2,1,800,{to:400,type:'sawtooth',vol:.15});for(let i=0;i<6;i++)tone(.3+i*.35,.12,1250,{type:'triangle',vol:.35})},
+  ambulance(){for(let i=0;i<3;i++){tone(i*1.1,.55,960,{type:'triangle',vol:.4});tone(i*1.1+.55,.55,770,{type:'triangle',vol:.4})}},
+  bus(){[[0,.25],[.35,.7]].forEach(([t,d])=>{tone(t,d,233,{vol:.12});tone(t,d,294,{vol:.12})})},
+  shovel(){for(let i=0;i<10;i++)tone(i*.13,.09,i%2?70:95,{type:'sawtooth',vol:.4});tone(.1,1.2,180,{to:320,type:'triangle',vol:.2})},
+  car(){[[0,.16],[.25,.45]].forEach(([t,d])=>{tone(t,d,420,{vol:.13});tone(t,d,525,{vol:.13})})}
+};
+function say(text){
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';u.pitch=1.3;u.rate=.9;speechSynthesis.speak(u);}catch(e){}
+}
+
+/* あそび */
+let cur=V[0],hopT,flashT,sayT;
+const car=$('car'),stage=$('stage');
+function show(v){
+  cur=v;car.innerHTML=svg(v);car.setAttribute('aria-label',v.name);$('name').textContent=v.name;
+  car.classList.remove('flash','hop');
+  [...$('tray').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===v.id));
+}
+function hop(){
+  car.classList.remove('hop');void car.offsetWidth;car.classList.add('hop');
+  clearTimeout(hopT);hopT=setTimeout(()=>car.classList.remove('hop'),1400);
+}
+function honk(){
+  hush();clearTimeout(sayT);sounds[cur.id]();hop();
+  car.classList.add('flash');clearTimeout(flashT);flashT=setTimeout(()=>car.classList.remove('flash'),3200);
+}
+function star(x,y){
+  if(document.querySelectorAll('.pop').length>15)return;
+  const r=stage.getBoundingClientRect(),d=document.createElement('div');
+  d.className='pop';d.style.left=(x-r.left)+'px';d.style.top=(y-r.top)+'px';
+  const c=['#ff5d5d','#ffd23f','#fff','#b56bff','#ff8fc7'][Math.random()*5|0];
+  d.innerHTML=`<svg viewBox="0 0 40 40"><path d="M20 2l5 12 13 1-10 9 3 13-11-7-11 7 3-13L2 15l13-1z" fill="${c}" stroke="#2b2d42" stroke-width="2"/></svg>`;
+  stage.appendChild(d);setTimeout(()=>d.remove(),800);
+}
+/* 2歳の指はすべりやすいので、触れた瞬間に反応する */
+function press(el,fn){
+  el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();unlock();fn(e)});
+  el.addEventListener('click',e=>{if(e.detail===0){unlock();fn(e)}});
+}
+let driving=false,engine;
+function drive(on){
+  driving=on;stage.classList.toggle('driving',on);
+  $('go').classList.toggle('lit',on);$('stop').classList.toggle('lit',!on);
+  clearInterval(engine);
+  if(on)engine=setInterval(()=>tone(0,.11,75+Math.random()*15,{type:'triangle',vol:.3,keep:false}),130);
+}
+press($('signal'),()=>{drive(!driving);tone(0,.15,driving?880:440,{type:'sine',vol:.4,keep:false});say(driving?'しゅっぱつ':'とまれ')});
+press(car,e=>{honk();if(e.clientX)star(e.clientX,e.clientY)});
+press($('sun'),e=>{hush();[523,659,784,1047].forEach((f,i)=>tone(i*.12,.25,f,{type:'sine',vol:.35}));if(e.clientX)star(e.clientX,e.clientY)});
+stage.addEventListener('pointerdown',e=>{unlock();star(e.clientX,e.clientY);tone(0,.12,500+Math.random()*700,{type:'sine',vol:.3,keep:false})});
+V.forEach(v=>{
+  const b=document.createElement('button');b.dataset.id=v.id;b.setAttribute('aria-label',v.name);
+  b.innerHTML=svg(v).replaceAll('id="body"','').replaceAll('id="arm"','');
+  press(b,()=>{show(v);hush();hop();say(v.name);clearTimeout(sayT);sayT=setTimeout(honk,1100)});
+  $('tray').appendChild(b);
+});
+$('start').addEventListener('click',()=>{unlock();$('start').hidden=true;say(cur.name);sayT=setTimeout(honk,1100)});
+['contextmenu','dblclick','gesturestart','touchmove'].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('pointerup',()=>{if(ac&&ac.state!=='running')ac.resume()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){drive(false);hush()}});
+show(cur);
+</script>
+</body>
+</html>
