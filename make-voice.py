@@ -38,6 +38,33 @@ PHRASES = {
 for i, n in enumerate(["ダイヤ", "ほのお", "こおり", "かみなり", "葉っぱ", "虹"]):
     PHRASES[f"sword{i}"] = f"{n}の剣が、できた！"
 
+# くるまアプリ(kuruma.html)の声
+PHRASES.update({
+    "k_police": "パトカー",
+    "k_fire": "しょうぼうしゃ",
+    "k_ambulance": "きゅうきゅうしゃ",
+    "k_bus": "バス",
+    "k_shovel": "ショベルカー",
+    "k_garbage": "ごみしゅうしゅうしゃ",
+    "k_taxi": "タクシー",
+    "k_mixer": "ミキサーしゃ",
+    "k_plane": "ひこうき",
+    "k_heli": "ヘリコプター",
+    "k_pig": "ぶた",
+    "k_frog": "かえる",
+    "k_rabbit": "うさぎ",
+    "k_monkey": "さる",
+    "k_car_mode": "くるま",
+    "k_animal_mode": "どうぶつ",
+    "k_go": "しゅっぱつ！",
+    "k_stop": "とまれ！",
+    "k_elephant_cry": "ぱおーん！",
+    "k_lion_cry": "がおー！",
+    "k_rabbit_cry": "ぴょんぴょん！",
+    "k_monkey_cry": "うっきー！",
+    "k_panda_cry": "むしゃむしゃ",
+})
+
 KANA = "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんがぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ"
 READ = {c: c for c in KANA}
 READ.update({"は": "ハ", "へ": "ヘ", "を": "お", "っ": "小さい、つ", "ゃ": "小さい、や", "ゅ": "小さい、ゆ", "ょ": "小さい、よ"})
