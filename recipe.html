@@ -14,6 +14,7 @@
 :root{--bg:#F4EDE0;--card:#FFFAF1;--card2:#EBE1CF;--ink:#3B3027;--mute:#857667;--line:rgba(90,70,40,.16);--acc:#4DA356;--accink:#fff;--ok:#3d9a58;color-scheme:light}
 :root[data-theme="light"]{--bg:#F2F2F7;--card:#FFFFFF;--card2:#E9E9EE;--ink:#1C1C1E;--mute:#6E6E73;--line:rgba(0,0,0,.12);--acc:#34A853;color-scheme:light}
 :root[data-theme="dark"]{--bg:#1C1C1E;--card:#2C2C2E;--card2:#3A3A3C;--ink:#F2F2F7;--mute:#A1A1A6;--line:rgba(255,255,255,.14);--acc:#5FC16A;--accink:#102014;color-scheme:dark}
+html[data-fs="xl"] .pill{display:none}html[data-fs="l"] header h1,html[data-fs="xl"] header h1{font-size:21px}
 html[data-fs="l"] body{zoom:1.12}html[data-fs="xl"] body{zoom:1.25}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
@@ -21,8 +22,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,
 button,input,select,textarea{font:inherit;color:inherit}
 .wrap{max-width:640px;margin:0 auto;padding:0 16px}
 header{display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 16px 10px;max-width:640px;margin:0 auto}
-header h1{flex:1;margin:0;font-size:28px;font-weight:800;letter-spacing:.02em}
-.pill{border:0;border-radius:999px;background:var(--card);padding:8px 12px;font-size:13px;color:var(--mute);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+header{gap:10px;flex-wrap:nowrap}
+header h1{flex:1 1 0;min-width:0;margin:0;font-size:clamp(20px,6.4vw,27px);font-weight:800;letter-spacing:0;white-space:nowrap}
+.pill{flex:none;border:0;border-radius:999px;background:var(--card);padding:7px 11px;font-size:12px;white-space:nowrap;color:var(--mute);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .ic{width:46px;height:46px;border:0;border-radius:50%;background:var(--card);display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .ic svg{width:24px;height:24px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .search{width:100%;border:0;border-radius:14px;background:var(--card2);padding:14px 16px;font-size:17px}
@@ -79,7 +81,8 @@ textarea.in{min-height:130px;line-height:1.6;resize:vertical}
 .photos img{width:84px;height:84px;object-fit:cover;border-radius:12px}
 .fav{border:0;background:transparent;font-size:30px;padding:4px 8px;color:var(--mute)}
 .fav.on{color:#f2b01e}
-.logo{width:46px;height:46px;border-radius:14px;display:block}
+.logo{flex:none;width:46px;height:46px;border-radius:14px;display:block}
+.ic{flex:none}
 .cfgsec{margin:12px 0}
 .cfgsec>summary{list-style:none;cursor:pointer;font-size:22px;font-weight:800;padding:14px 6px;display:flex;justify-content:space-between;align-items:center}
 .cfgsec>summary::-webkit-details-marker{display:none}
@@ -450,7 +453,7 @@ function setPill(k){
   if(!syncOn()){p.hidden=true;return}
   p.hidden=false;
   const hm=SY.ok?new Date(SY.ok).toTimeString().slice(0,5):"";
-  p.textContent=k==="busy"?"同期中…":k==="err"?"同期できません":"共有中 "+hm;
+  p.textContent=k==="busy"?"同期中":k==="err"?"エラー":"共有中";p.title=hm?"最後の同期 "+hm:"";
 }
 $("syncpill").onclick=()=>{if(syncOn())syncNow(true)};
 function schedSync(){if(syncOn()){clearTimeout(SY.t);SY.t=setTimeout(syncNow,1200)}}
