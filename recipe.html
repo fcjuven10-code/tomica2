@@ -295,6 +295,20 @@ async function shareRecipe(r){
 
 /* ---- 編集 ---- */
 let ED=null;
+function renderEPhoto(){
+  const ph=$("e-photo");clear(ph);if(!ED)return;
+  const src=ED.removePhoto?null:(ED.photoData||ED.cur);
+  if(src)ph.append(h("img",{class:"hero",src:src,alt:""}));
+  const pick=h("input",{type:"file",accept:"image/*",hidden:true});
+  pick.addEventListener("change",async ev=>{
+    const f=ev.target.files[0];if(!f)return;
+    try{ED.photoData=(await canvasOf(f,900)).toDataURL("image/jpeg",0.72);ED.removePhoto=false;renderEPhoto()}catch(e){toast("写真を読み込めませんでした")}
+  });
+  const row=h("div",{class:"row"},
+    h("label",{class:"btn sm",style:"flex:1;text-align:center;cursor:pointer"},src?"写真を変える":"写真を入れる",pick),
+    src?h("button",{class:"btn sm danger",type:"button",style:"flex:1",text:"写真を消す",onclick:()=>{ED.removePhoto=true;ED.photoData=null;renderEPhoto()}}):null);
+  ph.append(row);
+}
 $("e-cat").append(...CATS.map(c=>h("option",{value:c,text:c})));
 const ingToText=l=>(l||[]).map(i=>i.n+(i.a?" "+i.a:"")).join("\n");
 const textToIng=t=>t.split("\n").map(s=>s.trim()).filter(Boolean).map(s=>{const m=s.match(/^(\S+)[\s　]+(.+)$/);return m?{n:m[1],a:m[2].trim()}:{n:s,a:""}});
@@ -308,9 +322,9 @@ function openEdit(id,pre){
   $("e-time").value=d.time||"";$("e-serv").value=d.servings||"";
   $("e-ing").value=ingToText(d.ing||d.ingredients);$("e-steps").value=(d.steps||[]).join("\n");$("e-memo").value=d.memo||"";
   $("e-del").hidden=!r;
-  const ph=$("e-photo");clear(ph);
-  if(ED.photoData)ph.append(h("img",{class:"hero",src:ED.photoData,alt:""}));
-  else if(r&&r.photo)pget(r.id).then(x=>{if(x)ph.append(h("img",{class:"hero",src:x,alt:""}))});
+  ED.cur=null;
+  if(r&&r.photo){const eid=r.id;pget(eid).then(x=>{if(ED&&ED.id===eid){ED.cur=x||null;renderEPhoto()}})}
+  renderEPhoto();
   $("edit").hidden=false;$("edit").scrollTop=0;
 }
 $("manual").onclick=()=>openEdit(null);
@@ -322,7 +336,10 @@ $("e-save").onclick=async()=>{
   let r=ED.id?S.items.find(x=>x.id===ED.id):null;
   rec.u=Date.now();
   if(r)Object.assign(r,rec);else{r=Object.assign({id:uid(),fav:false,photo:false,created:Date.now()},rec);S.items.push(r)}
-  if(ED.photoData){const ok=await pput(r.id,ED.photoData);r.photo=ok!==null;if(ok!==null)unmarkUp(r.id)}
+  if(ED.photoData){
+    const ok=await pput(r.id,ED.photoData);r.photo=ok!==null;
+    if(ok!==null){unmarkUp(r.id);r.pv=Date.now();setPv(r.id,r.pv)}
+  }else if(ED.removePhoto&&r.photo){r.photo=false;r.pv=Date.now();setPv(r.id,r.pv);pdel(r.id)}
   save();$("edit").hidden=true;toast("保存しました");
   if(CUR===r.id)openDetail(r.id);else renderAll();
 };
@@ -447,6 +464,8 @@ const syncOn=()=>!!(CFG.url&&CFG.key&&CFG.sync);
 const SY={busy:false,again:false,t:null,ok:0,err:false};
 const upSet=()=>{try{return new Set(JSON.parse(localStorage.getItem("recipe-note-up")||"[]"))}catch(e){return new Set()}};
 const upSave=s=>{try{localStorage.setItem("recipe-note-up",JSON.stringify([...s]))}catch(e){}};
+const pvMap=()=>{try{return JSON.parse(localStorage.getItem("recipe-note-pv")||"{}")}catch(e){return {}}};
+function setPv(id,v){const m=pvMap();m[id]=v;try{localStorage.setItem("recipe-note-pv",JSON.stringify(m))}catch(e){}}
 function unmarkUp(id){const s=upSet();s.delete(id);upSave(s)}
 function setPill(k){
   const p=$("syncpill");if(!p)return;
@@ -500,8 +519,8 @@ async function syncNow(manual){
     for(const r of S.items){
       if(!r.photo)continue;
       const have=await pget(r.id);
-      if(!have){
-        try{const d=await apiGet("/rphoto?id="+encodeURIComponent(r.id));if(d&&d.data){await pput(r.id,d.data);up.add(r.id);gotPhoto=true}}catch(e){}
+      if(!have||(r.pv&&pvMap()[r.id]!==r.pv)){
+        try{const d=await apiGet("/rphoto?id="+encodeURIComponent(r.id));if(d&&d.data){await pput(r.id,d.data);up.add(r.id);if(r.pv)setPv(r.id,r.pv);gotPhoto=true}}catch(e){}
       }else if(!up.has(r.id)){
         try{if(have.length<=690000){await apiPost("/rphoto?id="+encodeURIComponent(r.id),{data:have})}up.add(r.id)}catch(e){}
       }
