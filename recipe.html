@@ -8,9 +8,13 @@
 <meta name="theme-color" content="#F4EDE0">
 <link rel="apple-touch-icon" href="recipe-icon.png">
 <link rel="icon" type="image/png" href="recipe-icon.png">
+<script>try{var d=document.documentElement,t=localStorage.getItem("recipe-theme")||"beige",f=localStorage.getItem("recipe-fs")||"";d.setAttribute("data-theme",t);if(f)d.setAttribute("data-fs",f)}catch(e){document.documentElement.setAttribute("data-theme","beige")}</script>
 <title>うちのレシピ</title>
 <style>
 :root{--bg:#F4EDE0;--card:#FFFAF1;--card2:#EBE1CF;--ink:#3B3027;--mute:#857667;--line:rgba(90,70,40,.16);--acc:#4DA356;--accink:#fff;--ok:#3d9a58;color-scheme:light}
+:root[data-theme="light"]{--bg:#F2F2F7;--card:#FFFFFF;--card2:#E9E9EE;--ink:#1C1C1E;--mute:#6E6E73;--line:rgba(0,0,0,.12);--acc:#34A853;color-scheme:light}
+:root[data-theme="dark"]{--bg:#1C1C1E;--card:#2C2C2E;--card2:#3A3A3C;--ink:#F2F2F7;--mute:#A1A1A6;--line:rgba(255,255,255,.14);--acc:#5FC16A;--accink:#102014;color-scheme:dark}
+html[data-fs="l"] body{zoom:1.12}html[data-fs="xl"] body{zoom:1.25}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;padding-bottom:calc(120px + env(safe-area-inset-bottom))}
@@ -75,12 +79,29 @@ textarea.in{min-height:130px;line-height:1.6;resize:vertical}
 .photos img{width:84px;height:84px;object-fit:cover;border-radius:12px}
 .fav{border:0;background:transparent;font-size:30px;padding:4px 8px;color:var(--mute)}
 .fav.on{color:#f2b01e}
+.logo{width:46px;height:46px;border-radius:14px;display:block}
+.cfgsec{margin:12px 0}
+.cfgsec>summary{list-style:none;cursor:pointer;font-size:22px;font-weight:800;padding:14px 6px;display:flex;justify-content:space-between;align-items:center}
+.cfgsec>summary::-webkit-details-marker{display:none}
+.cfgsec>summary::after{content:"";width:11px;height:11px;border-right:3px solid currentColor;border-bottom:3px solid currentColor;transform:rotate(45deg);margin-right:8px;transition:transform .2s;opacity:.6}
+.cfgsec[open]>summary::after{transform:rotate(225deg)}
+.srv>summary{font-size:18px;font-weight:700;cursor:pointer;list-style:none;padding:12px 0}
+.srv>summary::-webkit-details-marker{display:none}
+.seg{display:flex;gap:8px;margin-top:8px}
+.seg button{flex:1;min-height:48px;border-radius:12px;border:2px solid transparent;background:var(--card2);font-weight:700;font-size:15px}
+.seg button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+.card{background:var(--card);border-radius:18px;padding:6px 16px 16px;margin:8px 0}
+.st{font-size:14px;margin:8px 2px;min-height:1em}
+.st.err{color:#c4432c}
+.tip{margin:6px 0 10px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--acc) 16%,transparent);font-size:15px;font-weight:700;line-height:1.4;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tipx{border:0;background:transparent;color:inherit;font-size:22px;line-height:1;padding:4px 10px;opacity:.6}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 
 <header>
+  <img class="logo" src="recipe-icon.png" alt="">
   <h1>うちのレシピ</h1>
   <button class="pill" id="syncpill" type="button" hidden></button>
   <button class="ic" id="gear" aria-label="設定"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
@@ -90,7 +111,7 @@ textarea.in{min-height:130px;line-height:1.6;resize:vertical}
   <input class="search" id="q" type="search" placeholder="さがす(料理名・材料)" autocomplete="off">
   <div class="chips" id="chips"></div>
   <div id="grid" class="grid"></div>
-  <div id="empty" class="empty" hidden><b>まだレシピがありません</b>下の「写真で追加」から<br>レシピの写真をえらんでください</div>
+  <div id="empty" class="empty" hidden><b>まだレシピがありません</b></div>
 </main>
 
 <div class="bar">
@@ -126,23 +147,48 @@ textarea.in{min-height:130px;line-height:1.6;resize:vertical}
 <div class="screen" id="cfg" hidden>
   <div class="top"><button id="c-back">‹ 戻る</button><div class="t">設定</div><span style="width:70px"></span></div>
   <div class="wrap">
-    <div class="sec">
-      <h3>写真の自動読み取り</h3>
-      <p class="note">「家計ノート」と同じ中継サーバーを使います。</p>
-      <label class="l" style="margin-top:4px">サーバーのURL</label><input class="in" id="c-url" placeholder="https://…workers.dev" autocomplete="off">
-      <label class="l">合言葉(あれば)</label><input class="in" id="c-key" autocomplete="off">
-      <label class="l">または、家計ノートの設定コード</label><input class="in" id="c-code" placeholder="kakei1.…" autocomplete="off">
-      <label class="l" style="display:flex;align-items:center;gap:12px"><input type="checkbox" id="c-sync" style="width:26px;height:26px"> 家族と共有する</label>
-      <p class="note">家族みんなが同じサーバーURLと合言葉を入れると、レシピと写真が共有されます。合言葉が必要です。</p>
-      <div class="row"><button class="btn" id="c-save">保存</button></div>
-      <p class="note" id="c-msg"></p>
-    </div>
-    <div class="sec">
-      <h3>バックアップ</h3>
-      <div class="row"><button class="btn" id="b-out">書き出す</button></div>
-      <div class="row"><label class="btn" style="text-align:center;cursor:pointer">読み込む<input type="file" id="b-in" accept=".json,application/json" hidden></label></div>
-      <p class="note">写真もいっしょに保存されます。機種変更のときに使えます。</p>
-    </div>
+    <details class="cfgsec" open><summary>見た目</summary>
+      <div class="card">
+        <label class="l">文字の大きさ</label>
+        <div class="seg" id="fsseg"><button type="button" data-fs="">ふつう</button><button type="button" data-fs="l">大</button><button type="button" data-fs="xl">特大</button></div>
+        <label class="l">色</label>
+        <div class="seg" id="themeseg"><button type="button" data-th="beige">ベージュ</button><button type="button" data-th="light">しろ</button><button type="button" data-th="dark">くろ</button></div>
+        <p class="note" style="margin-top:14px">ホーム画面に追加: Safariの共有ボタン → 「ホーム画面に追加」</p>
+      </div>
+    </details>
+
+    <details class="cfgsec"><summary>共有・AI</summary>
+      <div class="card">
+        <label class="l" style="display:flex;align-items:center;gap:12px"><input type="checkbox" id="c-sync" style="width:26px;height:26px"><span>家族とレシピを共有する</span></label>
+        <p class="note">同じURLと合言葉を入れた家族のスマホと、レシピと写真が自動で同じになります。下の「サーバー設定」で保存すると有効になります。</p>
+        <button class="btn" type="button" id="c-syncnow" style="width:100%;flex:none">今すぐ同期する</button>
+        <p class="st" id="c-syncst" role="status"></p>
+      </div>
+      <details class="card srv" id="srv-box">
+        <summary>サーバー設定</summary>
+        <label class="l" style="margin-top:4px">設定コード(家族からもらった)</label>
+        <input class="in" id="c-code" placeholder="コードを貼る" autocomplete="off">
+        <button class="btn" type="button" id="c-codego" style="width:100%;flex:none;margin-top:8px">コードで設定</button>
+        <button class="btn" type="button" id="c-codeout" style="width:100%;flex:none;margin-top:8px">設定コードをコピー(家族に渡す)</button>
+        <p class="st" id="c-codest" role="status"></p>
+        <label class="l">中継サーバーのURL</label><input class="in" id="c-url" type="url" inputmode="url" placeholder="https://…workers.dev" autocomplete="off">
+        <label class="l">合言葉(サーバーに設定した場合)</label><input class="in" id="c-key" type="password" autocomplete="off">
+        <button class="btn pri" type="button" id="c-save" style="width:100%;flex:none;margin-top:14px">保存</button>
+        <button class="btn" type="button" id="c-test" style="width:100%;flex:none;margin-top:10px">AIの接続テスト</button>
+        <p class="st" id="c-msg" role="status"></p>
+        <p class="note">写真の読み取りに使います。この端末のブラウザにだけ保存されます。家計ノートと同じ設定コードが使えます。</p>
+      </details>
+    </details>
+
+    <details class="cfgsec"><summary>データ</summary>
+      <div class="card">
+        <button class="btn pri" type="button" id="b-out" style="width:100%;flex:none;margin-top:12px">データを書き出す</button>
+        <label class="btn" for="b-in" style="margin:10px 0 0;width:100%;text-align:center;display:block;cursor:pointer">書き出したデータを読み込む</label>
+        <input type="file" id="b-in" accept=".json,application/json" hidden>
+        <p class="st" id="bk-status" role="status"></p>
+        <p class="note">ホーム画面に追加すると、記録の保存場所が別になります。先に書き出して、追加したあとで読み込んでください。写真もいっしょに保存されます。</p>
+      </div>
+    </details>
   </div>
 </div>
 
@@ -310,22 +356,73 @@ $("pick").addEventListener("change",async e=>{
 });
 
 /* ---- 設定・バックアップ ---- */
-function openCfg(){$("c-sync").checked=CFG.sync;$("c-url").value=CFG.url;$("c-key").value=CFG.key;$("c-code").value="";$("c-msg").textContent="";$("cfg").hidden=false}
+const say=(id,t,err)=>{const e=$(id);if(!e)return;e.textContent=t;e.classList.toggle("err",!!err)};
+function saveCfg(url,key,sync){try{localStorage.setItem("recipe-note-cfg",JSON.stringify({url:url,key:key,sync:sync}))}catch(e){}loadCfg();setPill("ok")}
+function fillCfg(){$("c-sync").checked=CFG.sync;$("c-url").value=CFG.url;$("c-key").value=CFG.key}
+function openCfg(){fillCfg();["c-code","c-msg","c-codest","c-syncst","bk-status"].forEach(i=>{if($(i).tagName==="INPUT")$(i).value="";else $(i).textContent=""});$("cfg").hidden=false;$("cfg").scrollTop=0}
 $("gear").onclick=openCfg;$("c-back").onclick=()=>{$("cfg").hidden=true};
+document.querySelectorAll(".cfgsec").forEach(d=>d.addEventListener("toggle",()=>{if(d.open)document.querySelectorAll(".cfgsec").forEach(o=>{if(o!==d)o.open=false})}));
+(function(){
+  const fsg=$("fsseg"),fcur=()=>document.documentElement.getAttribute("data-fs")||"";
+  const fpaint=()=>fsg.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.fs===fcur()?"true":"false"));
+  fsg.querySelectorAll("button").forEach(x=>x.addEventListener("click",()=>{
+    if(x.dataset.fs)document.documentElement.setAttribute("data-fs",x.dataset.fs);else document.documentElement.removeAttribute("data-fs");
+    try{localStorage.setItem("recipe-fs",x.dataset.fs)}catch(e){}fpaint();
+  }));fpaint();
+  const seg=$("themeseg"),cur=()=>document.documentElement.getAttribute("data-theme")||"beige";
+  const paint=()=>seg.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.th===cur()?"true":"false"));
+  seg.querySelectorAll("button").forEach(x=>x.addEventListener("click",()=>{
+    document.documentElement.setAttribute("data-theme",x.dataset.th);
+    try{localStorage.setItem("recipe-theme",x.dataset.th)}catch(e){}paint();
+  }));paint();
+})();
+function parseCode(code){
+  if(!/^kakei1\./.test(code))return null;
+  try{const j=JSON.parse(decodeURIComponent(escape(atob(code.slice(7)))));return {url:j.u||"",key:j.k||""}}catch(e){return null}
+}
+$("c-codego").onclick=()=>{
+  const c=parseCode($("c-code").value.trim());
+  if(!c||!c.url){say("c-codest","コードが正しくありません。",true);return}
+  saveCfg(c.url,c.key,CFG.sync);fillCfg();$("c-code").value="";say("c-codest","設定しました。");
+};
+$("c-codeout").onclick=async()=>{
+  if(!CFG.url){say("c-codest","先にURLを入れて「保存」を押してください。",true);return}
+  const code="kakei1."+btoa(unescape(encodeURIComponent(JSON.stringify({u:CFG.url,k:CFG.key||""}))));
+  try{await navigator.clipboard.writeText(code);say("c-codest","コピーしました。家族にLINEなどで送ってください。")}
+  catch(e){$("c-code").value=code;$("c-code").select();say("c-codest","上の欄のコードをコピーしてください。")}
+};
 $("c-save").onclick=()=>{
-  let url=$("c-url").value.trim(),key=$("c-key").value.trim();const code=$("c-code").value.trim();
-  if(code){
-    if(!/^kakei1\./.test(code)){$("c-msg").textContent="コードが正しくありません。";return}
-    try{const j=JSON.parse(decodeURIComponent(escape(atob(code.slice(7)))));url=j.u||"";key=j.k||""}catch(e){$("c-msg").textContent="コードが読めませんでした。";return}
+  const url=$("c-url").value.trim(),key=$("c-key").value.trim(),sync=$("c-sync").checked;
+  if(url&&!/^https:\/\//.test(url)){say("c-msg","https:// で始まるURLを入れてください。",true);return}
+  if(sync&&!(url&&key)){say("c-msg","共有するには、URLと合言葉が必要です。",true);return}
+  saveCfg(url,key,sync);say("c-msg","保存しました。");if(syncOn())syncNow();
+};
+$("c-sync").addEventListener("change",()=>{
+  const sync=$("c-sync").checked;
+  if(sync&&!(CFG.url&&CFG.key)){$("c-sync").checked=false;say("c-syncst","先に「サーバー設定」でURLと合言葉を保存してください。",true);$("srv-box").open=true;return}
+  saveCfg(CFG.url,CFG.key,sync);say("c-syncst",sync?"共有をオンにしました。":"共有をオフにしました。");if(sync)syncNow(true);
+});
+$("c-syncnow").onclick=async()=>{
+  if(!syncOn()){say("c-syncst","先に共有をオンにしてください。",true);return}
+  say("c-syncst","同期中です…");await syncNow(true);say("c-syncst",SY.err?"同期できませんでした。":"同期しました。",!!SY.err);
+};
+$("c-test").onclick=async()=>{
+  if(!CFG.url){say("c-msg","先にURLを入れて「保存」を押してください。",true);return}
+  say("c-msg","テスト中です。AIが混んでいると30秒ほどかかることがあります…");
+  try{
+    const c=document.createElement("canvas");c.width=64;c.height=64;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,64,64);
+    await api("/recipe",{images:[c.toDataURL("image/jpeg",0.8).split(",")[1]],today:new Date().toISOString().slice(0,10)});
+    say("c-msg","成功: AIにつながりました。")
+  }catch(e){
+    const c=e&&e.code;
+    if(c==="invalid_json")say("c-msg","成功: AIにつながりました(テスト用の白い画像なので、結果は空でした)。");
+    else say("c-msg","失敗: "+(c==="network"?"つながりません":c==="unauthorized"||c==="http_401"?"合言葉がちがいます":c==="server_not_configured"?"サーバーにAIの鍵が入っていません":String(c||"")),true);
   }
-  if(url&&!/^https:\/\//.test(url)){$("c-msg").textContent="https:// で始まるURLを入れてください。";return}
-  if($("c-sync").checked&&!key){$("c-msg").textContent="共有するには、合言葉が必要です。";return}
-  try{localStorage.setItem("recipe-note-cfg",JSON.stringify({url:url,key:key,sync:$("c-sync").checked}))}catch(e){}
-  loadCfg();$("c-url").value=CFG.url;$("c-key").value=CFG.key;$("c-code").value="";$("c-msg").textContent="保存しました。";setPill("ok");if(syncOn())syncNow();
 };
 $("b-out").onclick=async()=>{
   const photos=await pall();
   const blob=new Blob([JSON.stringify({app:"recipe-note",v:1,data:S,photos:photos})],{type:"application/json"});
+  try{localStorage.setItem("recipe-lastbk",String(Date.now()))}catch(e){}
   const name="うちのレシピ-"+new Date().toISOString().slice(0,10)+".json";
   const f=new File([blob],name,{type:"application/json"});
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e&&e.name==="AbortError")return}
@@ -338,13 +435,13 @@ $("b-in").addEventListener("change",async e=>{
     if(!j||j.app!=="recipe-note"||!j.data||!Array.isArray(j.data.items))throw 0;
     const have=new Set(S.items.map(x=>x.id));let n=0;
     for(const r of j.data.items){if(have.has(r.id))continue;r.u=Date.now();S.items.push(r);n++;if(r.photo&&j.photos&&j.photos[r.id])await pput(r.id,j.photos[r.id])}
-    save();renderAll();$("c-msg").textContent=n+"件を読み込みました。";
-  }catch(err){$("c-msg").textContent="読み込めませんでした。"}
+    save();renderAll();say("bk-status",n+"件を読み込みました。");try{localStorage.setItem("recipe-lastbk",String(Date.now()))}catch(e){}
+  }catch(err){say("bk-status","読み込めませんでした。",true)}
 });
 
 /* ---- 家族と共有 ---- */
 const syncOn=()=>!!(CFG.url&&CFG.key&&CFG.sync);
-const SY={busy:false,again:false,t:null,ok:0};
+const SY={busy:false,again:false,t:null,ok:0,err:false};
 const upSet=()=>{try{return new Set(JSON.parse(localStorage.getItem("recipe-note-up")||"[]"))}catch(e){return new Set()}};
 const upSave=s=>{try{localStorage.setItem("recipe-note-up",JSON.stringify([...s]))}catch(e){}};
 function unmarkUp(id){const s=upSet();s.delete(id);upSave(s)}
@@ -385,7 +482,7 @@ async function apiPost(path,body){
 async function syncNow(manual){
   if(!syncOn())return;
   if(SY.busy){SY.again=true;return}
-  SY.busy=true;setPill("busy");
+  SY.busy=true;SY.err=false;setPill("busy");
   try{
     const res=await apiGet("/rsync");
     const remote=res&&res.data&&Array.isArray(res.data.items)?res.data:null;
@@ -410,7 +507,7 @@ async function syncNow(manual){
     SY.ok=Date.now();setPill("ok");
     if(changed||gotPhoto){renderAll();if(!$("detail").hidden&&CUR){const cr=S.items.find(x=>x.id===CUR);if(!cr)closeDetail()}}
   }catch(e){
-    setPill("err");
+    SY.err=true;setPill("err");
     if(manual===true){const c=e&&e.code;toast(c==="http_401"||c==="unauthorized"?"合言葉がちがいます":c==="kv_not_configured"?"サーバーに保存場所(KV)の設定がありません":"同期できませんでした")}
   }
   SY.busy=false;
@@ -420,6 +517,18 @@ setInterval(()=>{if(!document.hidden&&syncOn())syncNow()},15000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&syncOn())syncNow()});
 setPill("ok");if(syncOn())syncNow();
 
+(function(){
+  let tx=false;try{tx=localStorage.getItem("recipe-tipx")==="1"}catch(e){}
+  if(!tx){
+    const m=document.querySelector("main");
+    const t=h("div",{class:"tip",id:"tip"},h("span",{text:"「写真で追加」を押して、レシピの写真をえらんでね"}),h("button",{class:"tipx",type:"button","aria-label":"閉じる",text:"×",onclick:()=>{try{localStorage.setItem("recipe-tipx","1")}catch(e){}t.remove()}}));
+    m.prepend(t);
+  }
+  try{
+    const now=Date.now(),lb=+localStorage.getItem("recipe-lastbk")||0,nag=+localStorage.getItem("recipe-bknag")||0;
+    if(S.items.length>=3&&now-lb>7*86400000&&now-nag>7*86400000){localStorage.setItem("recipe-bknag",String(now));setTimeout(()=>toast("バックアップをとりませんか?(設定 → データ)"),1500)}
+  }catch(e){}
+})();
 renderAll();
 </script>
 </body>
