@@ -5,13 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="うちのレシピ">
-<meta name="theme-color" content="#f3ecdf">
+<meta name="theme-color" content="#F4EDE0">
 <link rel="apple-touch-icon" href="recipe-icon.png">
 <link rel="icon" type="image/png" href="recipe-icon.png">
 <title>うちのレシピ</title>
 <style>
-:root{--bg:#f3ecdf;--card:#fffaf2;--card2:#ebe1cd;--ink:#3b3226;--mute:#8d806a;--line:#e3d8c3;--acc:#e07a3f;--accink:#fff;--ok:#3d9a58}
-@media (prefers-color-scheme:dark){:root{--bg:#1f1b16;--card:#2b261f;--card2:#383128;--ink:#f1e9da;--mute:#b3a68f;--line:#40382d;--acc:#f0925a;--accink:#2a1a0e;--ok:#6fcf8b}}
+:root{--bg:#F4EDE0;--card:#FFFAF1;--card2:#EBE1CF;--ink:#3B3027;--mute:#857667;--line:rgba(90,70,40,.16);--acc:#4DA356;--accink:#fff;--ok:#3d9a58;color-scheme:light}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;padding-bottom:calc(120px + env(safe-area-inset-bottom))}
@@ -19,6 +18,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .wrap{max-width:640px;margin:0 auto;padding:0 16px}
 header{display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 16px 10px;max-width:640px;margin:0 auto}
 header h1{flex:1;margin:0;font-size:28px;font-weight:800;letter-spacing:.02em}
+.pill{border:0;border-radius:999px;background:var(--card);padding:8px 12px;font-size:13px;color:var(--mute);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .ic{width:46px;height:46px;border:0;border-radius:50%;background:var(--card);display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .ic svg{width:24px;height:24px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .search{width:100%;border:0;border-radius:14px;background:var(--card2);padding:14px 16px;font-size:17px}
@@ -82,6 +82,7 @@ textarea.in{min-height:130px;line-height:1.6;resize:vertical}
 
 <header>
   <h1>うちのレシピ</h1>
+  <button class="pill" id="syncpill" type="button" hidden></button>
   <button class="ic" id="gear" aria-label="設定"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
 
@@ -131,6 +132,8 @@ textarea.in{min-height:130px;line-height:1.6;resize:vertical}
       <label class="l" style="margin-top:4px">サーバーのURL</label><input class="in" id="c-url" placeholder="https://…workers.dev" autocomplete="off">
       <label class="l">合言葉(あれば)</label><input class="in" id="c-key" autocomplete="off">
       <label class="l">または、家計ノートの設定コード</label><input class="in" id="c-code" placeholder="kakei1.…" autocomplete="off">
+      <label class="l" style="display:flex;align-items:center;gap:12px"><input type="checkbox" id="c-sync" style="width:26px;height:26px"> 家族と共有する</label>
+      <p class="note">家族みんなが同じサーバーURLと合言葉を入れると、レシピと写真が共有されます。合言葉が必要です。</p>
       <div class="row"><button class="btn" id="c-save">保存</button></div>
       <p class="note" id="c-msg"></p>
     </div>
@@ -150,9 +153,10 @@ const $=id=>document.getElementById(id);
 const h=(t,a,...k)=>{const e=document.createElement(t);for(const x in(a||{})){const v=a[x];if(x==="text")e.textContent=v;else if(x.startsWith("on"))e.addEventListener(x.slice(2),v);else if(v!==false&&v!=null)e.setAttribute(x,v===true?"":v)}k.flat().forEach(c=>{if(c!=null)e.append(c.nodeType?c:document.createTextNode(c))});return e};
 const clear=e=>{while(e.firstChild)e.removeChild(e.firstChild)};
 const KEY="recipe-note-v1",CATS=["主菜","副菜","汁物","ごはん・麺","おやつ","その他"];
-let S={v:1,items:[]};
+let S={v:1,items:[],del:{}};
 try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j&&Array.isArray(j.items))S=j}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("保存できませんでした(容量がいっぱいです)")}};
+if(!S.del)S.del={};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("保存できませんでした(容量がいっぱいです)")}schedSync()};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 let tt;function toast(m){let t=document.querySelector(".toast");if(t)t.remove();t=h("div",{class:"toast",text:m});document.body.append(t);clearTimeout(tt);tt=setTimeout(()=>t.remove(),2600)}
 
@@ -171,12 +175,12 @@ async function canvasOf(file,max){
 }
 
 /* ---- サーバー設定 ---- */
-const CFG={url:"",key:""};
+const CFG={url:"",key:"",sync:false};
 function loadCfg(){
   let mine=null;try{mine=JSON.parse(localStorage.getItem("recipe-note-cfg")||"null")}catch(e){}
   let kk=null;try{kk=JSON.parse(localStorage.getItem("kakei-note-cfg")||"null")}catch(e){}
   const src=(mine&&mine.url)?mine:(kk&&kk.url?kk:{});
-  CFG.url=src.url||"";CFG.key=src.key||"";
+  CFG.url=src.url||"";CFG.key=src.key||"";CFG.sync=!!(mine&&mine.sync);
 }
 loadCfg();
 async function api(path,body){
@@ -232,7 +236,7 @@ async function openDetail(id){
 }
 function closeDetail(){$("detail").hidden=true;CUR=null;try{wake&&wake.release()}catch(e){}wake=null;renderAll()}
 $("d-back").onclick=closeDetail;
-$("d-fav").onclick=()=>{const r=S.items.find(x=>x.id===CUR);if(!r)return;r.fav=!r.fav;save();$("d-fav").classList.toggle("on",!!r.fav)};
+$("d-fav").onclick=()=>{const r=S.items.find(x=>x.id===CUR);if(!r)return;r.fav=!r.fav;r.u=Date.now();save();$("d-fav").classList.toggle("on",!!r.fav)};
 $("d-edit").onclick=()=>openEdit(CUR);
 async function shareRecipe(r){
   const t=r.title+"\n"+[r.cat,r.time?r.time+"分":"",r.servings].filter(Boolean).join(" ・ ")+"\n\n【材料】\n"+(r.ing||[]).map(i=>"・"+i.n+" "+(i.a||"")).join("\n")+"\n\n【作り方】\n"+(r.steps||[]).map((s,i)=>(i+1)+". "+s).join("\n")+(r.memo?"\n\n"+r.memo:"");
@@ -267,8 +271,9 @@ $("e-save").onclick=async()=>{
   const rec={title:name,cat:$("e-cat").value,time:parseInt($("e-time").value,10)||null,servings:$("e-serv").value.trim(),
     ing:textToIng($("e-ing").value),steps:textToSteps($("e-steps").value),memo:$("e-memo").value.trim()};
   let r=ED.id?S.items.find(x=>x.id===ED.id):null;
+  rec.u=Date.now();
   if(r)Object.assign(r,rec);else{r=Object.assign({id:uid(),fav:false,photo:false,created:Date.now()},rec);S.items.push(r)}
-  if(ED.photoData){const ok=await pput(r.id,ED.photoData);r.photo=ok!==null}
+  if(ED.photoData){const ok=await pput(r.id,ED.photoData);r.photo=ok!==null;if(ok!==null)unmarkUp(r.id)}
   save();$("edit").hidden=true;toast("保存しました");
   if(CUR===r.id)openDetail(r.id);else renderAll();
 };
@@ -276,7 +281,7 @@ $("e-del").onclick=()=>{
   const b=$("e-del");
   if(b.dataset.s!=="1"){b.dataset.s="1";b.textContent="もう一度押すと消えます";setTimeout(()=>{b.dataset.s="";b.textContent="このレシピを消す"},3500);return}
   b.dataset.s="";b.textContent="このレシピを消す";
-  S.items=S.items.filter(x=>x.id!==ED.id);pdel(ED.id);save();$("edit").hidden=true;
+  S.items=S.items.filter(x=>x.id!==ED.id);S.del[ED.id]=Date.now();pdel(ED.id);save();$("edit").hidden=true;
   if(!$("detail").hidden)closeDetail();else renderAll();
   toast("消しました");
 };
@@ -305,7 +310,7 @@ $("pick").addEventListener("change",async e=>{
 });
 
 /* ---- 設定・バックアップ ---- */
-function openCfg(){$("c-url").value=CFG.url;$("c-key").value=CFG.key;$("c-code").value="";$("c-msg").textContent="";$("cfg").hidden=false}
+function openCfg(){$("c-sync").checked=CFG.sync;$("c-url").value=CFG.url;$("c-key").value=CFG.key;$("c-code").value="";$("c-msg").textContent="";$("cfg").hidden=false}
 $("gear").onclick=openCfg;$("c-back").onclick=()=>{$("cfg").hidden=true};
 $("c-save").onclick=()=>{
   let url=$("c-url").value.trim(),key=$("c-key").value.trim();const code=$("c-code").value.trim();
@@ -314,8 +319,9 @@ $("c-save").onclick=()=>{
     try{const j=JSON.parse(decodeURIComponent(escape(atob(code.slice(7)))));url=j.u||"";key=j.k||""}catch(e){$("c-msg").textContent="コードが読めませんでした。";return}
   }
   if(url&&!/^https:\/\//.test(url)){$("c-msg").textContent="https:// で始まるURLを入れてください。";return}
-  try{localStorage.setItem("recipe-note-cfg",JSON.stringify({url:url,key:key}))}catch(e){}
-  loadCfg();$("c-url").value=CFG.url;$("c-key").value=CFG.key;$("c-code").value="";$("c-msg").textContent="保存しました。";
+  if($("c-sync").checked&&!key){$("c-msg").textContent="共有するには、合言葉が必要です。";return}
+  try{localStorage.setItem("recipe-note-cfg",JSON.stringify({url:url,key:key,sync:$("c-sync").checked}))}catch(e){}
+  loadCfg();$("c-url").value=CFG.url;$("c-key").value=CFG.key;$("c-code").value="";$("c-msg").textContent="保存しました。";setPill("ok");if(syncOn())syncNow();
 };
 $("b-out").onclick=async()=>{
   const photos=await pall();
@@ -331,10 +337,88 @@ $("b-in").addEventListener("change",async e=>{
     const j=JSON.parse(await f.text());
     if(!j||j.app!=="recipe-note"||!j.data||!Array.isArray(j.data.items))throw 0;
     const have=new Set(S.items.map(x=>x.id));let n=0;
-    for(const r of j.data.items){if(have.has(r.id))continue;S.items.push(r);n++;if(r.photo&&j.photos&&j.photos[r.id])await pput(r.id,j.photos[r.id])}
+    for(const r of j.data.items){if(have.has(r.id))continue;r.u=Date.now();S.items.push(r);n++;if(r.photo&&j.photos&&j.photos[r.id])await pput(r.id,j.photos[r.id])}
     save();renderAll();$("c-msg").textContent=n+"件を読み込みました。";
   }catch(err){$("c-msg").textContent="読み込めませんでした。"}
 });
+
+/* ---- 家族と共有 ---- */
+const syncOn=()=>!!(CFG.url&&CFG.key&&CFG.sync);
+const SY={busy:false,again:false,t:null,ok:0};
+const upSet=()=>{try{return new Set(JSON.parse(localStorage.getItem("recipe-note-up")||"[]"))}catch(e){return new Set()}};
+const upSave=s=>{try{localStorage.setItem("recipe-note-up",JSON.stringify([...s]))}catch(e){}};
+function unmarkUp(id){const s=upSet();s.delete(id);upSave(s)}
+function setPill(k){
+  const p=$("syncpill");if(!p)return;
+  if(!syncOn()){p.hidden=true;return}
+  p.hidden=false;
+  const hm=SY.ok?new Date(SY.ok).toTimeString().slice(0,5):"";
+  p.textContent=k==="busy"?"同期中…":k==="err"?"同期できません":"共有中 "+hm;
+}
+$("syncpill").onclick=()=>{if(syncOn())syncNow(true)};
+function schedSync(){if(syncOn()){clearTimeout(SY.t);SY.t=setTimeout(syncNow,1200)}}
+const uOf=r=>r.u||r.created||0;
+function mergeS(a,b){
+  const del=Object.assign({},b.del||{});
+  Object.keys(a.del||{}).forEach(k=>{del[k]=Math.max(del[k]||0,a.del[k])});
+  const m=new Map();
+  (b.items||[]).concat(a.items||[]).forEach(r=>{const o=m.get(r.id);if(!o||uOf(r)>=uOf(o))m.set(r.id,r)});
+  const items=[...m.values()].filter(r=>!(del[r.id]&&del[r.id]>=uOf(r)));
+  const cut=Date.now()-90*86400000;Object.keys(del).forEach(k=>{if(del[k]<cut)delete del[k]});
+  return {v:1,items:items,del:del};
+}
+const canon=st=>JSON.stringify([(st.items||[]).map(r=>[r.id,uOf(r)]).sort(),Object.keys(st.del||{}).sort()]);
+async function apiGet(path){
+  const hd={};if(CFG.key)hd["X-App-Key"]=CFG.key;
+  let res;try{res=await fetch(CFG.url.replace(/\/+$/,"")+path,{headers:hd})}catch(e){throw {code:"network"}}
+  let d=null;try{d=await res.json()}catch(e){}
+  if(!res.ok)throw {code:(d&&d.error)||("http_"+res.status)};
+  return d;
+}
+async function apiPost(path,body){
+  const hd={"Content-Type":"application/json"};if(CFG.key)hd["X-App-Key"]=CFG.key;
+  let res;try{res=await fetch(CFG.url.replace(/\/+$/,"")+path,{method:"POST",headers:hd,body:JSON.stringify(body)})}catch(e){throw {code:"network"}}
+  let d=null;try{d=await res.json()}catch(e){}
+  if(!res.ok)throw {code:(d&&d.error)||("http_"+res.status)};
+  return d;
+}
+async function syncNow(manual){
+  if(!syncOn())return;
+  if(SY.busy){SY.again=true;return}
+  SY.busy=true;setPill("busy");
+  try{
+    const res=await apiGet("/rsync");
+    const remote=res&&res.data&&Array.isArray(res.data.items)?res.data:null;
+    const before=canon(S),beforeJ=JSON.stringify(S);
+    if(remote)S=mergeS(S,remote);
+    if(!S.del)S.del={};
+    const changed=canon(S)!==before;
+    if(changed||JSON.stringify(S)!==beforeJ){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+    if(!remote||canon(S)!==canon(remote))await apiPost("/rsync",{data:S});
+    // 写真: 足りないものを受け取り、まだ送っていないものを送る
+    const up=upSet();let gotPhoto=false;
+    for(const r of S.items){
+      if(!r.photo)continue;
+      const have=await pget(r.id);
+      if(!have){
+        try{const d=await apiGet("/rphoto?id="+encodeURIComponent(r.id));if(d&&d.data){await pput(r.id,d.data);up.add(r.id);gotPhoto=true}}catch(e){}
+      }else if(!up.has(r.id)){
+        try{if(have.length<=690000){await apiPost("/rphoto?id="+encodeURIComponent(r.id),{data:have})}up.add(r.id)}catch(e){}
+      }
+    }
+    upSave(up);
+    SY.ok=Date.now();setPill("ok");
+    if(changed||gotPhoto){renderAll();if(!$("detail").hidden&&CUR){const cr=S.items.find(x=>x.id===CUR);if(!cr)closeDetail()}}
+  }catch(e){
+    setPill("err");
+    if(manual===true){const c=e&&e.code;toast(c==="http_401"||c==="unauthorized"?"合言葉がちがいます":c==="kv_not_configured"?"サーバーに保存場所(KV)の設定がありません":"同期できませんでした")}
+  }
+  SY.busy=false;
+  if(SY.again){SY.again=false;setTimeout(syncNow,600)}
+}
+setInterval(()=>{if(!document.hidden&&syncOn())syncNow()},15000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&syncOn())syncNow()});
+setPill("ok");if(syncOn())syncNow();
 
 renderAll();
 </script>
