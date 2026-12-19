@@ -326,8 +326,10 @@ html,body,button,.pb{touch-action:manipulation}
  #meter{grid-area:meter;flex-direction:column;align-items:stretch;align-self:center;gap:2px;width:130px}
  .cells{grid-template-columns:repeat(10,1fr);width:130px;gap:1px;padding:2px}
  #total{font-size:11px;padding:1px 4px}
- .write .btns{grid-template-columns:1fr 1fr;align-self:center}
- .write .btns button{padding:2px 4px;font-size:15px}
+ .write .btns{grid-template-columns:repeat(2,minmax(0,1fr));align-self:center}
+ .write .btns button{padding:2px 2px;font-size:13px;min-width:0;white-space:nowrap}
+ .app.mission .write .btns{grid-template-columns:minmax(0,1fr)}
+ .app.mission .write .btns button{font-size:15px}
  .stage{--sw:min(22cqw,30cqh)}
 }
 #have{margin:0!important}#have:empty{display:none}
@@ -392,6 +394,52 @@ button.back{background:linear-gradient(#e8664f,#b83a2b);color:#fff;text-shadow:2
 @media (prefers-reduced-motion:reduce){.phint,.heart{animation:none}}
 #gbtns button{white-space:nowrap;padding-inline:10px}
 @media (max-height:480px){#petrow .pscene{max-width:130px}#petbtns button{min-width:64px;padding:2px 6px}#petbtns .e{font-size:1.6em}}
+
+/* ---- きょうの ミッション ---- */
+#menu[data-mode=start] #ask{display:none}
+#menu[data-mode=start] .cards{display:none!important}
+#start{flex-wrap:wrap;align-items:center}
+#start #go-mission{width:min(92vw,640px);aspect-ratio:auto;flex-direction:column;gap:8px;padding:12px;background:#ffd83d;border:4px solid var(--ink);box-shadow:inset -6px -6px 0 #d9a400,inset 6px 6px 0 #fff3a0,4px 4px 0 #000;color:var(--ink);text-shadow:none;font-size:clamp(14px,2.6vmin,22px)}
+#mpath{display:flex;align-items:center;justify-content:center}
+#mgo{display:block;background:#2fa84a;color:#fff;border:3px solid var(--ink);padding:4px 22px;text-shadow:2px 2px 0 #000;font-size:clamp(22px,5vmin,38px);animation:mgo 1s steps(2) infinite}
+@keyframes mgo{50%{transform:scale(1.07)}}
+#mstreak{font-size:clamp(14px,2.8vmin,22px)}
+#start #go-study,#start #go-game,#start #go-stk{width:min(26vw,22vh,150px);font-size:clamp(13px,2.6vmin,22px)}
+#start #go-study b,#start #go-stk b{font-size:clamp(30px,8vmin,64px)}
+#go-stk{background:var(--plank);background-size:64px}
+.mc{position:relative;display:grid;place-items:center;width:clamp(36px,7vmin,60px);aspect-ratio:1;border:3px solid var(--ink);background:#c9ced3;color:#6b747c;font:700 clamp(18px,3.6vmin,32px)/1 var(--font);text-shadow:none}
+.mc.ok{background:#7bd35a;color:#fff}
+.mc.cur{background:#fff;color:var(--ink);box-shadow:0 0 0 3px #e8502f;animation:mhop .8s steps(2) infinite}
+.mc i{position:absolute;right:-7px;top:-9px;font-style:normal;font-size:.55em;color:#1b7a1b;background:#fff;border:2px solid var(--ink);line-height:1;padding:1px 2px}
+.ml{width:clamp(8px,2vmin,20px);height:6px;background:var(--ink);flex:none}
+@keyframes mhop{50%{transform:translateY(-5px)}}
+#mbar{display:none}
+.app.mission #meter,.app.mission #pick,.app.mission #back,.app.mission #ghost{display:none}
+.app.mission #mbar{display:flex;flex:none;align-items:center;justify-content:center;width:100%;max-width:640px;padding:6px 0}
+@media (orientation:landscape){#start{flex-wrap:nowrap;max-width:98vw}#start #go-mission{flex:1 1 auto;width:auto;min-width:0}#start #go-study,#start #go-game,#start #go-stk{width:min(15vw,30vh,150px);flex:none}}
+@media (orientation:landscape) and (max-height:560px){.app.mission #mbar{grid-area:meter;align-self:center;width:130px;padding:0;min-height:47px}.app.mission .mc{width:22px;font-size:13px;border-width:2px}.app.mission .ml{width:3px;height:4px}.app.mission .mc i{display:none}.app.mission .mc.ok{background:#7bd35a}}
+#reward,#stk{position:fixed;inset:0;z-index:25;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.5vh;padding:max(12px,env(safe-area-inset-top,0px)) 16px max(12px,env(safe-area-inset-bottom,0px));background:var(--plank);background-size:64px;color:#fff;text-shadow:2px 2px 0 #000;font-family:"DotGothic16",var(--font);text-align:center}
+#stk{z-index:26}
+#reward[hidden],#stk[hidden]{display:none}
+#reward h2,#stk h2{margin:0;font-size:clamp(22px,5vmin,40px)}
+.rrow{display:flex;gap:clamp(12px,3vw,28px);align-items:center;justify-content:center;flex-wrap:wrap}
+#rstamp{width:clamp(80px,18vmin,140px);aspect-ratio:1;display:grid;place-items:center;align-content:center;background:#fff;color:#c0392b;border:5px solid #c0392b;text-shadow:none;transform:rotate(-8deg);animation:stampin .55s steps(5) both}
+#rstamp span{font:700 clamp(40px,10vmin,76px)/1 var(--font)}#rstamp small{font-size:clamp(14px,3vmin,24px)}
+@keyframes stampin{0%{transform:rotate(-8deg) scale(3);opacity:0}100%{transform:rotate(-8deg) scale(1);opacity:1}}
+#rsw{position:relative}
+#rstk{width:clamp(100px,24vmin,190px);height:auto;background:#fff;border:5px solid #fff;outline:3px solid var(--ink);image-rendering:pixelated;animation:rpop .7s .5s steps(6) both}
+@keyframes rpop{0%{transform:scale(0) rotate(-20deg)}70%{transform:scale(1.18) rotate(6deg)}100%{transform:scale(1) rotate(0)}}
+#rnew{position:absolute;top:-12px;right:-16px;background:#e8502f;color:#fff;border:3px solid var(--ink);padding:2px 8px;font-size:clamp(14px,3vmin,22px);transform:rotate(10deg);text-shadow:none}
+#rinfo{display:grid;gap:8px;font-size:clamp(20px,4.4vmin,34px)}
+#rhome,#rbook,#stkclose{min-height:60px;padding:4px 22px;font-size:clamp(18px,3.6vmin,28px)}
+#stkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(84px,20vw,14vh),1fr));gap:8px;width:min(94vw,720px);max-height:60vh;overflow:auto;padding:6px}
+.sk{position:relative;aspect-ratio:1;background:#fff;border:3px solid var(--ink);display:grid;place-items:center}
+.sk canvas{width:86%;height:auto;image-rendering:pixelated}
+.sk.no{background:#59606a}.sk.no canvas{filter:brightness(0);opacity:.35}
+.sk.no::after{content:"?";position:absolute;color:#fff;font-size:28px;text-shadow:none}
+.sk em{position:absolute;right:2px;bottom:0;font-style:normal;font-size:14px;color:var(--ink);text-shadow:none}
+#stk .back{align-self:flex-start}
+@media (prefers-reduced-motion:reduce){.mc.cur,#mgo,#rstamp,#rstk{animation:none}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700&family=DotGothic16&display=swap">
 </head><body><div id="forge" role="dialog" aria-modal="true" aria-labelledby="forgetext" hidden>
@@ -415,11 +463,15 @@ button.back{background:linear-gradient(#e8664f,#b83a2b);color:#fff;text-shadow:2
  <h3>まちがえやすい文字</h3><div class="row" id="pmiss"></div>
  <h3>よく書いた文字</h3><div class="row" id="pok"></div>
  <div class="row end"><button id="allreset"></button><button id="preset"></button><button id="pclose" class="back">◀ もどる</button></div></div></div>
+<div id="reward" role="dialog" aria-modal="true" hidden><h2 id="rtitle">🎉 ミッション クリア！</h2>
+ <div class="rrow"><div id="rstamp"></div><div id="rsw"><canvas id="rstk" width="112" height="112" aria-hidden="true"></canvas><b id="rnew" hidden>NEW!</b></div><div id="rinfo"><div id="rfire"></div><div id="rtreat"></div></div></div>
+ <div class="rrow"><button id="rhome" class="back">🏠 ホームへ</button><button id="rbook">📒 シール</button></div></div>
+<div id="stk" role="dialog" aria-modal="true" hidden><button id="stkclose" class="back">◀ もどる</button><h2>📒 シールちょう</h2><div id="stkgrid"></div><p id="stkcount"></p></div>
 <section id="menu" data-mode="start"><canvas id="bd2" class="bdy bdfix" width="168" height="168" aria-hidden="true"></canvas>
  <button id="tostart" class="back">◀ もどる</button>
  <h1>お勉強</h1>
  <p id="ask">どっちを する？</p>
- <div id="start"><button id="go-study"><b>あ</b>お勉強</button><button id="go-game"><canvas id="ctrl" width="64" height="44" aria-hidden="true"></canvas>ゲーム</button></div>
+ <div id="start"><button id="go-mission" aria-label="きょうの ミッション"><small>きょうの ミッション</small><span id="mpath"></span><span id="mgo">▶ スタート！</span><small id="mstreak" hidden></small></button><button id="go-study"><b>あ</b>お勉強</button><button id="go-game"><canvas id="ctrl" width="64" height="44" aria-hidden="true"></canvas>ゲーム</button><button id="go-stk"><b>📒</b>シール</button></div>
  <div id="profiles" class="btns"></div>
  <label class="name">なまえ<input id="name" maxlength="10" autocomplete="off" enterkeyhint="done" placeholder="ここに かいてね"></label>
  <div id="have"></div>
@@ -439,7 +491,7 @@ button.back{background:linear-gradient(#e8664f,#b83a2b);color:#fff;text-shadow:2
 <div class="app" hidden><canvas id="bd1" class="bdy bdfix" width="168" height="168" aria-hidden="true"></canvas>
  <main class="write">
   <div class="msg" id="msg" aria-live="polite"></div>
-  <div id="meter" role="img"><div class="cells"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b id="total"></b></div>
+  <div id="meter" role="img"><div class="cells"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b id="total"></b></div><div id="mbar" hidden aria-hidden="true"></div>
   <div id="slots" hidden></div><div id="blocks" aria-hidden="true"></div>
   <div class="stage"><div id="smw"><span>みほん</span><canvas id="sample" width="480" height="480" aria-label="おてほん"></canvas></div><button id="word" hidden><canvas id="wordpic" width="480" height="480" aria-hidden="true"></canvas><span id="wordtext"></span></button><div id="wipe" hidden aria-hidden="true"></div><canvas id="pad" aria-label="なぞり書きのます"></canvas></div>
   <div class="btns">
@@ -748,8 +800,8 @@ if(location.protocol.startsWith("http"))(async()=>{try{if("serviceWorker" in nav
  const r=await fetch("voice/list.json",{cache:"no-cache"});if(!r.ok)return;voiceList=new Set(await r.json());let cr="VOICEVOX:春日部つむぎ";try{const ir=await fetch("voice/info.json",{cache:"no-cache"});if(ir.ok)cr=(await ir.json()).credit||cr}catch(e){}$("voice-state").textContent="声："+cr;
  for(const id of voiceList)await fetch(`voice/${id}.mp3`)}catch(e){}})();
 function load(c){hideWord();ch=c;pts=S[c].map(sample);reset();mark();sampleDraw();
- const bl=$("blocks");bl.innerHTML="";bl.style.display=set==="num"?"flex":"none";bl.classList.toggle("count",set==="num");counted=0;
- if(set==="num")for(let k=0;k<+c;k++){const i=document.createElement("i");i.onclick=()=>{if(i.dataset.n)return;i.dataset.n=++counted;i.textContent=counted;dig();chime([440+counted*70]);say(charClip(String(counted)));
+ const bl=$("blocks");bl.innerHTML="";bl.style.display=isNum()?"flex":"none";bl.classList.toggle("count",isNum());counted=0;
+ if(isNum())for(let k=0;k<+c;k++){const i=document.createElement("i");i.onclick=()=>{if(i.dataset.n)return;i.dataset.n=++counted;i.textContent=counted;dig();chime([440+counted*70]);say(charClip(String(counted)));
   if(counted===+c){$("msg").textContent=`ぜんぶで ${c}こ！`;setTimeout(()=>chime([784,988,1319]),250)}};bl.appendChild(i)}}
 function reset(){hideWord();base=0;fade=null;boom=0;cv.classList.remove("shake");si=prog=0;trail=[];inks=[];active=null;demoT=finishT=0;$("msg").textContent=`「${ch}」　あかい しかくから なぞってね`;draw()}
 function mark(){document.querySelectorAll(".slot").forEach((d,i)=>d.classList.toggle("cur",i===idx&&!!ch));document.querySelectorAll("#table button").forEach(b=>{b.classList.toggle("done",done.has(b.textContent));b.setAttribute("aria-current",b.textContent===ch)});
@@ -795,13 +847,13 @@ cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
 
 const HIRA=ROWS.join("").replace(/ /g,""),ABC=["ABCDEFGHIJKLMNOPQRSTUVWXYZ","abcdefghijklmnopqrstuvwxyz"];
 let wordText="";const seq=()=>set==="name"||set==="word",seqChars=()=>[...(set==="name"?name:wordText)].filter(c=>S[c]&&!/[0-9a-zA-Z]/.test(c)),KATA=KROWS.join("").replace(/ /g,"");
-const list=()=>set==="review"?reviewList:seq()?seqChars():[...(set==="hira"?[HIRA,VOICED,SMALL][lower]:set==="kata"?[KATA,KVOICED+"ー",KSMALL][lower]:set==="num"?"0123456789":ABC[lower])];
+const list=()=>set==="mission"?mis.list:set==="review"?reviewList:seq()?seqChars():[...(set==="hira"?[HIRA,VOICED,SMALL][lower]:set==="kata"?[KATA,KVOICED+"ー",KSMALL][lower]:set==="num"?"0123456789":ABC[lower])];
 function build(){const t=$("table"),grid=(set==="hira"||set==="kata")&&lower===0;t.innerHTML="";t.className="table"+(grid?"":" small "+(set==="abc"?"abc":"num"));
  const names=set==="hira"||set==="kata"?["きほん","てんてん","ちいさい"]:set==="abc"?["おおもじ","こもじ"]:[];$("tabs").hidden=!names.length;
  document.querySelectorAll("[data-case]").forEach(b=>{const i=+b.dataset.case;b.hidden=i>=names.length;b.textContent=names[i]||"";b.setAttribute("aria-pressed",i===lower)});
  idx=set==="num"?1:0;nameDone=new Set();nameInks=[];
  (grid?[...(set==="kata"?KROWS:ROWS).join("")]:list()).forEach((c,i)=>{const el=document.createElement(c===" "?"span":"button");if(c!==" "){el.textContent=c;el.onclick=()=>{idx=seq()?i:list().indexOf(c);swap(c);openList(false)}}t.appendChild(el)});
- buildSlots();if(seq()){idx=0;told=false;load(list()[0]);guide();return}pts=[];ch="";inks=[];trail=[];si=prog=0;told=false;sampleDraw();finishT=0;active=null;$("blocks").style.display="none";$("msg").textContent="はじめる もじを えらんでね";mark();draw();openList(true)}
+ buildSlots();if(set==="mission")return missionEnter();if(seq()){idx=0;told=false;load(list()[0]);guide();return}pts=[];ch="";inks=[];trail=[];si=prog=0;told=false;sampleDraw();finishT=0;active=null;$("blocks").style.display="none";$("msg").textContent="はじめる もじを えらんでね";mark();draw();openList(true)}
 const app=document.querySelector(".app");
 document.querySelectorAll("[data-set]").forEach(b=>b.onclick=()=>{const k=b.dataset.set;if(k==="name"&&!nameChars().length){$("have").textContent="さきに なまえを ひらがな・カタカナで いれてね";$("name").focus();return}if(k==="word"){openWords();return}
  if(k==="review"){reviewList=Object.entries(stats).filter(([c,v])=>v.miss>0&&S[c]).sort((a,b)=>b[1].miss-a[1].miss).slice(0,10).map(e=>e[0]);if(!reviewList.length){$("have").textContent="まちがえやすい もじは まだ ないよ！";return}}
@@ -826,7 +878,7 @@ $("wclose").onclick=()=>$("wordsel").hidden=true;
 function buildSlots(){const b=$("slots");b.innerHTML="";b.hidden=!seq();if(!seq())return;
  list().forEach((c,i)=>{const d=document.createElement("div");d.className="slot";const sp=document.createElement("span");sp.textContent=c;const cn=document.createElement("canvas");cn.width=cn.height=96;d.append(sp,cn);d.onclick=()=>{idx=i;swap(c)};b.appendChild(d)})}
 document.querySelectorAll("[data-case]").forEach(b=>b.onclick=()=>{lower=+b.dataset.case;build()});
-$("home").onclick=()=>trans(()=>{reset();app.hidden=true;$("menu").hidden=false});
+$("home").onclick=()=>trans(()=>{reset();app.hidden=true;app.classList.remove("mission");missionOn=false;clearTimeout(misT);$("menu").hidden=false;renderStart()});
 const openList=o=>{const a=document.querySelector("aside");if(o&&!a.classList.contains("open"))app.style.setProperty("--ah",a.offsetHeight+"px");app.classList.toggle("listing",o&&getComputedStyle(a).position!=="absolute");a.classList.toggle("open",o);$("pick").textContent=o?"とじる":"もじをえらぶ"};
 const ghostLabel=()=>$("ghost").textContent="おてほん："+["ふつう","うすい","なし"][ghost];
 $("ghost").onclick=()=>{ghost=(ghost+1)%3;write(K("hira-ghost"),ghost);ghostLabel();draw()};
@@ -939,10 +991,10 @@ function complete(){
   if(sl){const cx=sl.querySelector("canvas").getContext("2d");cx.setTransform(.96,0,0,.96,0,0);cx.clearRect(0,0,100,100);cx.strokeStyle="#2f6fd6";cx.lineWidth=7;cx.lineCap=cx.lineJoin="round";
    for(const a of inks){if(!a.length)continue;cx.beginPath();cx.moveTo(...a[0]);for(const p of a)cx.lineTo(...p);if(a.length<2)cx.lineTo(a[0][0]+.01,a[0][1]);cx.stroke()}sl.classList.add("done")}
   if(nameDone.size===list().length){whole=true;saveName(set==='name'?name:wordText);text=set==="name"?`${name}、なまえが かけた！`:`「${wordText}」が かけた！`;goalText=set==="name"?`${name}の なまえが\nかけたよ！`:`「${wordText}」が\nかけたよ！`;if(set==="word")goalPic=picFor(wordText);goalWait=true}}
- if(set==="num"&&+c>0)setTimeout(()=>{if(ch===c&&!counted)$("msg").textContent="ブロックを タッチして かぞえよう！"},2300);
+ if(isNum()&&+c>0)setTimeout(()=>{if(ch===c&&!counted)$("msg").textContent="ブロックを タッチして かぞえよう！"},2300);
  $("msg").textContent=text;say(charClip(c),whole&&set==="name"?"named":crossed?"ten":first?"first":"get");mark();
  if(!seq())wordTimer=setTimeout(()=>showWord(c),2300);
- if(goalWait)setTimeout(showGoal,3200)}
+ if(set==="mission")missionAfter();else if(goalWait)setTimeout(showGoal,3200)}
 
 // ---- じぶんの なまえ ----
 let idx=0,nameDone=new Set(),nameInks=[];
@@ -1121,6 +1173,57 @@ $("gclose").onclick=()=>{$("games").hidden=true;petRender()};
  R=["................","..KKKKK....KKKKK.","..KWWWWKKKKWWWWK.","KKGGGGGGGGGGGGGKK","KGGGGDGGGGGYGGGGK","KGGGDDDGGGBGRGGGK","KGGGGDGGGGGEGGGGK","KGGGGGGGGGGGGGGGK","KGGGGGKKKKKGGGGGK","KGGKKKK...KKKKGGK",".KK..........KK."];
  const c=$("ctrl"),x=c.getContext("2d"),u=4;c.width=16*u;c.height=R.length*u;
  R.forEach((r,j)=>[...r].forEach((k,i)=>{if(P[k]){x.fillStyle=P[k];x.fillRect(i*u,j*u,u,u)}}))})();
+
+// ---- きょうの ミッション ----
+let mis={step:0,list:[],kind:"kazu",done:false},missionOn=false,misT=0;
+const isNum=()=>set==="num"||(set==="mission"&&/[0-9]/.test(ch));
+const MK=()=>K("hira-mission"),SK=()=>K("hira-stk"),MSK=()=>K("hira-mstreak"),dayNo=()=>Math.floor((Date.now()+324e5)/864e5);
+const GKINDS=["kazu","hurdle","dig"];
+function missionChars(){const dn=[...HIRA].filter(c=>S[c]),nd=t=>[...t].filter(c=>S[c]&&!done.has(c));
+ const out=[...nd(HIRA),...nd(VOICED),...nd(KATA)].slice(0,2);
+ while(out.length<2){const c=dn[rnd(dn.length)];if(!out.includes(c))out.push(c)}
+ let t=nd("123456789")[0];
+ if(!t){const m=Object.entries(stats).filter(([c,v])=>v.miss>0&&S[c]&&!out.includes(c)).sort((x,y)=>y[1].miss-x[1].miss)[0];t=m&&m[0]}
+ while(!t||out.includes(t))t=dn[rnd(dn.length)];
+ return [...out,t]}
+function newMission(bonus){const m={d:today(),step:0,list:missionChars(),kind:GKINDS[(dayNo()+(bonus?1+rnd(2):0))%3],done:false,bonus:!!bonus};write(MK(),m);return m}
+function missionGet(){const m=read(MK(),null);return m&&m.d===today()&&Array.isArray(m.list)&&m.list.length===3?m:newMission(false)}
+function mstreak(){const s=read(MSK(),{n:0,last:""}),y=new Date(Date.now()-864e5).toLocaleDateString("sv");return s.last===today()||s.last===y?s.n:0}
+function pathFill(el){el.innerHTML="";for(let i=0;i<5;i++){const ok=mis.done||i<mis.step,c=mk("span","mc"+(ok?" ok":i===mis.step?" cur":""),i<3?mis.list[i]:i===3?"🎮":"🎁");if(ok)c.appendChild(mk("i","","✔"));el.append(c);if(i<4)el.append(mk("span","ml"))}}
+function renderStart(){mis=missionGet();pathFill($("mpath"));$("mgo").textContent=mis.done?"🎉 もういっかい！":mis.step>0?"▶ つづき！":"▶ スタート！";
+ const n=mstreak();$("mstreak").textContent=n>0?`🔥 ${n}にち れんぞく`:"";$("mstreak").hidden=!n}
+function renderMbar(){pathFill($("mbar"));$("mbar").hidden=false}
+$("go-mission").onclick=()=>{mis=missionGet();if(mis.done)mis=newMission(true);missionStart()};
+function missionStart(){trans(()=>{set="mission";lower=0;missionOn=true;$("menu").hidden=true;app.hidden=false;app.classList.add("mission");openList(false);build()})}
+function missionEnter(){mis=missionGet();renderMbar();if(mis.step>=4)return missionReward();if(mis.step>=3)return missionPlay();idx=mis.step;told=false;load(mis.list[idx]);guide()}
+function missionAfter(){goalWait=false;mis.step=Math.max(mis.step,idx+1);write(MK(),mis);renderMbar();clearTimeout(misT);misT=setTimeout(()=>{if(missionOn&&set==="mission"&&!app.hidden&&$("play").hidden)missionGoto(mis.step)},4800)}
+function missionGoto(i){clearTimeout(misT);mis.step=i;write(MK(),mis);renderMbar();
+ if(i<3){idx=i;told=false;swap(mis.list[i]);return}
+ if(i===3)return trans(missionPlay);
+ missionReward()}
+function missionPlay(){mis.step=Math.max(mis.step,3);write(MK(),mis);renderMbar();hideWord();startGame(mis.kind)}
+const _nx=$("next").onclick;$("next").onclick=function(e){if(missionOn&&set==="mission"){missionGoto(Math.max(mis.step,idx+1));return}return _nx&&_nx.call(this,e)};
+const _result=result;result=function(text,earn,kind){_result(text,earn,kind);if(!(missionOn&&set==="mission"))return;
+ const r=$("pbody").querySelector(".row");if(!r)return;r.innerHTML="";const b=mk("button","","🎁 ごほうび！");b.id="mreward";b.onclick=()=>{mis.step=4;write(MK(),mis);missionReward()};r.appendChild(b)};
+const _go=gamesOpen;gamesOpen=function(){if(missionOn&&!app.hidden){playEnd();missionExit();return}_go()};
+function missionExit(){clearTimeout(misT);trans(()=>{playEnd();$("reward").hidden=true;$("stk").hidden=true;reset();app.hidden=true;app.classList.remove("mission");missionOn=false;$("menu").hidden=false;menuMode("start");renderStart();petBadge()})}
+const STK=[1,2,3,4,5,6,7,8,9,10].map(id=>({t:"tile",id})).concat([0,1,2].map(k=>({t:"face",k})));
+function stkDraw(cv,i){const x=cv.getContext("2d"),p=STK[i];x.imageSmoothingEnabled=false;x.clearRect(0,0,cv.width,cv.height);if(p.t==="tile")hsTile(x,p.id,0,0,7);else face(x,p.k,7,14,7)}
+function giveSticker(){const own=read(SK(),{}),un=STK.map((_,i)=>i).filter(i=>!own[i]),i=un.length?un[rnd(un.length)]:rnd(STK.length);own[i]=(own[i]||0)+1;write(SK(),own);return{i,isNew:un.length>0}}
+function missionReward(){clearTimeout(misT);playEnd();let stk=null,given=0;
+ if(!mis.done){mis.done=true;mis.step=5;write(MK(),mis);given=mis.bonus?1:3;treats+=given;write(K("hira-treats"),treats);
+  if(pet&&pet.stage>=1){pet.mood=Math.min(100,pet.mood+15);PS()}
+  if(!mis.bonus){const s=read(MSK(),{n:0,last:""});if(s.last!==today()){const y=new Date(Date.now()-864e5).toLocaleDateString("sv");s.n=s.last===y?s.n+1:1;s.last=today();write(MSK(),s)}stk=giveSticker()}}
+ const d=new Date();$("rstamp").innerHTML=`<span>✔</span><small>${d.getMonth()+1}/${d.getDate()}</small>`;$("rstamp").hidden=!!mis.bonus;
+ $("rsw").hidden=!stk;if(stk){stkDraw($("rstk"),stk.i);$("rnew").hidden=!stk.isNew}
+ const n=mstreak();$("rfire").textContent=n>0&&!mis.bonus?`🔥 ${n}にち れんぞく！`:"";$("rtreat").textContent=given?`🍎 +${given}`:"";
+ $("reward").hidden=false;chime([523,659,784,1047,1319]);say(mis.bonus?"game_end":"goal");renderMbar()}
+$("rhome").onclick=missionExit;$("rbook").onclick=stkOpen;
+function stkOpen(){const own=read(SK(),{}),g=$("stkgrid");g.innerHTML="";let n=0;
+ STK.forEach((_,i)=>{const d=mk("div","sk"+(own[i]?"":" no")),c=mk("canvas");c.width=c.height=112;stkDraw(c,i);d.appendChild(c);if(own[i]>1)d.appendChild(mk("em","","×"+own[i]));if(own[i])n++;g.appendChild(d)});
+ $("stkcount").textContent=`${n} / ${STK.length}　あつめた！`;$("stk").hidden=false}
+$("go-stk").onclick=stkOpen;$("stkclose").onclick=()=>{$("stk").hidden=true};
+renderStart();
 // ---- おてほん（左の みほん） ----
 const sm=$("sample"),sg=sm.getContext("2d");
 function sampleDraw(){const k=sm.width/100;sg.setTransform(k,0,0,k,0,0);sg.clearRect(0,0,100,100);if(!ch||!pts.length)return;
