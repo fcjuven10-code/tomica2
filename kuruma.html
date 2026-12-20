@@ -7,8 +7,9 @@
 <meta name="apple-mobile-web-app-title" content="くるま">
 <link rel="apple-touch-icon" href="kuruma-icon.png">
 <link rel="icon" type="image/png" sizes="512x512" href="kuruma-icon.png">
+<meta name="theme-color" content="#8fd3f4">
 <meta name="robots" content="noindex">
-<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}body{margin:0;font-size:14px}[hidden]{display:none!important}</style>
+<style>:root{--top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}body{margin:0;font-size:14px}[hidden]{display:none!important}</style>
 <title>くるまであそぼう</title>
 <meta name="claude:search" content="2歳くらいの子ども向けの知育アプリ。自由に遊ぶモードのほか、さがそう・おとあて・かげさがしの3つのミッションがあり、正解するとシールがもらえてシール帳に集まる。車、乗り物、動物が出てくる。声で出題し、文字が読めなくても遊べる。">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -21,7 +22,7 @@ body{background:var(--tray);color:var(--ink);font-family:"Hiragino Maru Gothic P
 button{font:inherit;color:inherit;border:0;padding:0;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:5px solid var(--ink);outline-offset:2px}
 #stage{position:relative;flex:1;min-height:0;overflow:hidden;background:var(--sky)}
-#sun{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:12px;width:clamp(64px,13vmin,120px);aspect-ratio:1;background:none}
+#sun{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:calc(var(--top,0px) + 12px);width:clamp(64px,13vmin,120px);height:clamp(64px,13vmin,120px);background:none}
 .cloud{position:absolute;width:22vmin;height:7vmin;border-radius:9vmin;background:#fff;animation:drift 40s linear infinite}
 .cloud::before{content:"";position:absolute;width:10vmin;height:10vmin;border-radius:50%;background:#fff;left:5vmin;bottom:1vmin}
 @keyframes drift{from{transform:translateX(-35vmin)}to{transform:translateX(110vw)}}
@@ -49,11 +50,11 @@ button:focus-visible{outline:5px solid var(--ink);outline-offset:2px}
 #arm{transform-origin:118px 62px}
 .hop #arm{animation:dig 1.4s ease-in-out}
 @keyframes dig{35%{transform:rotate(-28deg)}70%{transform:rotate(14deg)}}
-#signal{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:12px;width:clamp(130px,30vmin,240px);height:clamp(72px,15vmin,120px);background:var(--ink);border-radius:999px;display:flex;align-items:center;justify-content:space-around;padding:0 8px}
+#signal{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:calc(var(--top,0px) + 12px);width:clamp(130px,30vmin,240px);height:clamp(72px,15vmin,120px);background:var(--ink);border-radius:999px;display:flex;align-items:center;justify-content:space-around;padding:0 8px}
 #signal i{width:38%;aspect-ratio:1;border-radius:50%;opacity:.25}
 #go{background:#27d3a2}#stop{background:#ff4d4d}
 #signal i.lit{opacity:1;box-shadow:0 0 18px 6px rgba(255,255,255,.55)}
-#name{position:absolute;left:0;right:0;top:clamp(96px,20vmin,150px);text-align:center;font-weight:800;font-size:clamp(28px,7vmin,60px);color:#fff;-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;pointer-events:none}
+#name{position:absolute;left:0;right:0;top:calc(var(--top,0px) + clamp(96px,20vmin,150px));text-align:center;font-weight:800;font-size:clamp(28px,7vmin,60px);color:#fff;-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;pointer-events:none}
 .pop{position:absolute;pointer-events:none;width:44px;height:44px;margin:-22px;animation:pop .8s ease-out forwards}
 @keyframes pop{from{transform:scale(.3)}to{transform:translateY(-70px) scale(1.5) rotate(60deg);opacity:0}}
 #tray{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -64,7 +65,7 @@ button:focus-visible{outline:5px solid var(--ink);outline-offset:2px}
 #start{position:fixed;inset:0;z-index:5;background:var(--sky);display:flex;align-items:center;justify-content:center}
 #start span{display:block;width:44vmin;height:44vmin;border-radius:50%;background:var(--on);box-shadow:0 1.6vmin 0 #b53030;position:relative}
 #start span::after{content:"";position:absolute;left:36%;top:27%;border-style:solid;border-width:10vmin 0 10vmin 17vmin;border-color:transparent transparent transparent #fff}
-#modes{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;gap:8px}
+#modes{position:absolute;top:calc(var(--top,0px) + 12px);left:50%;transform:translateX(-50%);display:flex;gap:8px}
 #modes button{width:clamp(62px,13vmin,110px);height:clamp(62px,13vmin,110px);border-radius:20px;background:var(--tile);border:5px solid transparent;opacity:.75}
 #modes button[aria-pressed="true"]{border-color:var(--on);opacity:1}
 #modes svg{display:block;width:100%;height:100%}
@@ -87,7 +88,7 @@ button:focus-visible{outline:5px solid var(--ink);outline-offset:2px}
 @keyframes drum{to{transform:translateX(24px)}}
 @media (prefers-reduced-motion:reduce){.cloud,.driving #scenery,.fly svg{animation:none}}
 
-#sun{background:#fff;border:5px solid var(--ink);border-radius:50%;padding:10px;box-shadow:0 5px 0 rgba(43,45,66,.35)}
+#sun{background:#fff;border:5px solid var(--ink);border-radius:50%;padding:8px;box-shadow:0 5px 0 rgba(43,45,66,.35)}
 #sun svg{display:block;width:100%;height:100%}
 /* ミッション画面 */
 .screen{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;gap:10px;padding-top:calc(env(safe-area-inset-top,0px) + 10px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 10px);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));background:var(--sky)}
@@ -169,6 +170,7 @@ button:focus-visible{outline:5px solid var(--ink);outline-offset:2px}
 
 </head>
 <body>
+<svg id="gdefs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs></defs></svg>
 <div id="app">
   <div id="stage">
     <div class="cloud" style="top:9%"></div><div class="cloud" style="top:30%;animation-delay:-22s"></div>
@@ -204,24 +206,25 @@ button:focus-visible{outline:5px solid var(--ink);outline-offset:2px}
 
 <script>
 const $=id=>document.getElementById(id);
-const wheel=(x,r=17)=>`<circle cx="${x}" cy="108" r="${r}" fill="#2b2d42"/><g class="spoke"><circle cx="${x}" cy="108" r="${r*.5}" fill="#dfe3ec"/><path d="M${x-r*.5} 108h${r}M${x} ${108-r*.5}v${r}" stroke="#7b8296" stroke-width="3"/></g>`;
-const S='stroke="#2b2d42" stroke-width="4" stroke-linejoin="round"';
+const wheel0=(x,r=17)=>`<circle cx="${x}" cy="108" r="${r}" fill="#2b2d42"/><g class="spoke"><circle cx="${x}" cy="108" r="${r*.5}" fill="#dfe3ec"/><path d="M${x-r*.5} 108h${r}M${x} ${108-r*.5}v${r}" stroke="#7b8296" stroke-width="3"/></g>`;
+const wheel=(x,r=17)=>`<circle cx="${x}" cy="108" r="${r}" fill="#23262f"/><circle cx="${x}" cy="108" r="${r*.64}" fill="#cfd5e2"/><g class="spoke">${[0,72,144,216,288].map(a=>`<path d="M${x} 108L${(x+r*.52*Math.cos(a*Math.PI/180)).toFixed(1)} ${(108+r*.52*Math.sin(a*Math.PI/180)).toFixed(1)}" stroke="#7b8296" stroke-width="2.4" stroke-linecap="round"/>`).join('')}<circle cx="${x}" cy="108" r="${r*.2}" fill="#8d95a8"/></g>`;
+const S='stroke="#343850" stroke-width="3" stroke-linejoin="round"';
 const win=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#bfe8ff" ${S}/>`;
 const lamp=(x,y,c='')=>`<rect class="lamp ${c}" x="${x}" y="${y}" width="17" height="13" rx="5" fill="#ff3b3b" ${S}/>`;
 const sedanTop='M48 66L68 34h60l28 32z', sedanLow='M14 66h166q10 2 10 14v24H10V80q0-12 4-14z';
 const V=[
- {id:'police',name:'パトカー',art:`<path d="${sedanTop}" fill="#fff" ${S}/><path d="${sedanLow}" fill="#fff" ${S}/><path d="M10 86h180v18H10z" fill="#333848" ${S}/>${win(70,42,27,23)}${win(103,42,30,23)}${lamp(80,19)}${lamp(101,19,'b')}`,w:[48,152]},
+ {id:'police',sed:1,name:'パトカー',art:`<path d="${sedanTop}" fill="#fff" ${S}/><path d="${sedanLow}" fill="#fff" ${S}/><path d="M10 86h180v18H10z" fill="#333848" ${S}/>${win(70,42,27,23)}${win(103,42,30,23)}${lamp(80,19)}${lamp(101,19,'b')}`,w:[48,152]},
  {id:'fire',name:'しょうぼうしゃ',art:`<path d="M10 56h122v48H10zM132 42h42q16 4 16 30v32h-58z" fill="#e9362f" ${S}/>${win(142,51,34,27)}<path d="M14 34h122M14 50h122M28 34v16M48 34v16M68 34v16M88 34v16M108 34v16M128 34v16" stroke="#8d95a8" stroke-width="5"/><path d="M22 70h40v24H22zM72 70h40v24H72z" fill="#c9ced9" ${S}/>${lamp(147,29)}`,w:[44,82,160]},
  {id:'ambulance',name:'きゅうきゅうしゃ',art:`<path d="M10 34h118l30 8 28 34q4 4 4 12v16H10z" fill="#fff" ${S}/><path d="M12 78h174v10H12z" fill="#e9362f"/>${win(24,46,30,24)}${win(64,46,30,24)}<path d="M134 48h18l22 26h-40z" fill="#bfe8ff" ${S}/>${lamp(62,21)}${lamp(100,21,'b')}`,w:[48,152]},
  {id:'bus',name:'バス',art:`<rect x="8" y="28" width="184" height="76" rx="16" fill="#35b36b" ${S}/><path d="M10 80h180v10H10z" fill="#fff7d6"/>${win(20,40,30,30)}${win(57,40,30,30)}${win(94,40,30,30)}${win(131,40,22,48)}${win(162,40,22,30)}`,w:[46,154]},
  {id:'shovel',name:'ショベルカー',art:`<path d="M28 44h60v42H28z" fill="#ffb200" ${S}/>${win(52,50,30,28)}<path d="M16 68h110v22H16z" fill="#ffc933" ${S}/><g id="arm"><path d="M108 66l32-48 38 34-9 10-27-23-22 36z" fill="#ffc933" ${S}/><path d="M166 50l26 6-4 28q-22 2-30-16z" fill="#8d95a8" ${S}/></g><rect x="10" y="90" width="132" height="34" rx="17" fill="#555c6e" ${S}/>`,w:[30,59,93,122],r:11},
  {id:'garbage',name:'ごみしゅうしゅうしゃ',art:`<path d="M12 40q0-10 10-10h104v74H12z" fill="#3fa7d6" ${S}/><path d="M12 62h24v42H12z" fill="#2b7fa8" ${S}/><path d="M134 46h36q20 4 20 30v28h-56z" fill="#fff" ${S}/>${win(142,55,32,24)}<path d="M52 54l14 24h-28z" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><path d="M82 50h30M82 66h30M82 82h30" stroke="#fff" stroke-width="5"/>`,w:[46,156]},
- {id:'taxi',name:'タクシー',art:`<path d="${sedanTop}" fill="#ffd60a" ${S}/><path d="${sedanLow}" fill="#ffd60a" ${S}/>${win(70,42,27,23)}${win(103,42,30,23)}<rect x="80" y="17" width="38" height="17" rx="6" fill="#35b36b" ${S}/><path d="M14 80h172" stroke="#2b2d42" stroke-width="9" stroke-dasharray="12 12"/>`,w:[48,152]},
+ {id:'taxi',sed:1,name:'タクシー',art:`<path d="${sedanTop}" fill="#ffd60a" ${S}/><path d="${sedanLow}" fill="#ffd60a" ${S}/>${win(70,42,27,23)}${win(103,42,30,23)}<rect x="80" y="17" width="38" height="17" rx="6" fill="#35b36b" ${S}/><path d="M14 80h172" stroke="#2b2d42" stroke-width="9" stroke-dasharray="12 12"/>`,w:[48,152]},
  {id:'mixer',name:'ミキサーしゃ',art:`<path d="M10 86h180v18H10z" fill="#555c6e" ${S}/><path d="M134 40h36q20 4 20 30v20h-56z" fill="#f08c2e" ${S}/>${win(142,49,32,24)}<clipPath id="dc"><path d="M14 46L46 24h50l30 30-22 32H40z"/></clipPath><path d="M14 46L46 24h50l30 30-22 32H40z" fill="#fff"/><g clip-path="url(#dc)"><g class="drum"><path d="M-30 90l30-70M-6 90l30-70M18 90l30-70M42 90l30-70M66 90l30-70M90 90l30-70M114 90l30-70" stroke="#e9574f" stroke-width="10"/></g></g><path d="M14 46L46 24h50l30 30-22 32H40z" fill="none" ${S}/>`,w:[38,74,160]},
  {id:'plane',name:'ひこうき',fly:1,art:`<path d="M20 60L12 22h24l30 40z" fill="#e9362f" ${S}/><path d="M22 62h132q38 6 38 22t-38 18H54q-30-6-32-40z" fill="#fff" ${S}/>${win(70,70,16,15)}${win(96,70,16,15)}${win(122,70,16,15)}${win(152,69,24,16)}<path d="M82 92h42l-36 36H66z" fill="#3a86ff" ${S}/><path d="M16 66h34" stroke="#2b2d42" stroke-width="10" stroke-linecap="round"/>`,w:[]},
  {id:'heli',name:'ヘリコプター',fly:1,art:`<path d="M90 62H20l-4-26h16l12 16h50z" fill="#ff8c42" ${S}/><circle class="prop" cx="18" cy="48" r="15" fill="none" stroke="#2b2d42" stroke-width="4" stroke-dasharray="24 23"/><path d="M72 76q4-32 50-32 56 4 58 40-4 26-40 26h-36q-30-4-32-34z" fill="#ff8c42" ${S}/><path d="M132 52q34 4 40 30h-40z" fill="#bfe8ff" ${S}/>${win(96,60,24,22)}<path d="M122 44V26" stroke="#2b2d42" stroke-width="7"/><g class="rotor"><rect x="42" y="19" width="160" height="10" rx="5" fill="#555c6e" ${S}/></g><path d="M96 108v14M150 108v14M72 124h104" stroke="#2b2d42" stroke-width="7" stroke-linecap="round" fill="none"/>`,w:[]}
 ];
-const eyes=(y=62,dx=20,r=6)=>`<circle cx="${100-dx}" cy="${y}" r="${r}" fill="#2b2d42"/><circle cx="${100+dx}" cy="${y}" r="${r}" fill="#2b2d42"/>`;
+const eyes=(y=62,dx=20,r=6)=>[100-dx,100+dx].map(x=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#2b2d42"/><circle cx="${x+r*.35}" cy="${y-r*.38}" r="${r*.38}" fill="#fff"/>`).join('');
 const C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${S}/>`;
 const E=(x,y,rx,ry,f,a=0)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" transform="rotate(${a} ${x} ${y})" ${S}/>`;
 const P=(d,f='none')=>`<path d="${d}" fill="${f}" ${S} stroke-linecap="round"/>`;
@@ -237,7 +240,20 @@ const A=[
  {id:'monkey',name:'さる',cry:'ウッキー',art:C(44,66,22,'#f6c9a0')+C(156,66,22,'#f6c9a0')+C(100,68,52,'#9a6440')+`<path d="M100 46q14-20 32-4 10 14-2 28 20 40-30 44-50-4-30-44-12-14-2-28 18-16 32 4z" fill="#f6c9a0"/>`+eyes(62,18)+P('M80 92q20 18 40 0')+`<circle cx="95" cy="79" r="3" fill="#2b2d42"/><circle cx="105" cy="79" r="3" fill="#2b2d42"/>`},
  {id:'panda',name:'パンダ',cry:'むしゃむしゃ',art:C(58,30,21,'#2b2d42')+C(142,30,21,'#2b2d42')+C(100,70,54,'#fff')+E(77,66,14,19,'#2b2d42',35)+E(123,66,14,19,'#2b2d42',-35)+`<circle cx="79" cy="63" r="6" fill="#fff"/><circle cx="121" cy="63" r="6" fill="#fff"/><circle cx="80" cy="64" r="3" fill="#2b2d42"/><circle cx="120" cy="64" r="3" fill="#2b2d42"/>`+E(100,88,10,7,'#2b2d42')+P('M100 95q-7 11-17 4M100 95q7 11 17 4')}
 ];
-const svg=v=>`<svg viewBox="0 0 200 130" aria-hidden="true"><g id="body">${v.art}</g>${(v.w||[]).map(x=>wheel(x,v.r||17)).join('')}</svg>`;
+/* 質感: 色ごとに明るい→暗いグラデーションを作って塗る */
+const mixc=(h,t,a)=>{h=h.replace('#','');if(h.length===3)h=[...h].map(c=>c+c).join('');const n=[0,2,4].map(i=>parseInt(h.substr(i,2),16));return '#'+n.map(v=>Math.round(v+(t-v)*a).toString(16).padStart(2,'0')).join('')};
+const FLAT=['#2b2d42','#23262f'];
+const gid=(k,h)=>{const id='g'+k+h.replace('#','');
+  if(!document.getElementById(id)){
+    const st=(o,c)=>`<stop offset="${o}" stop-color="${c}"/>`;
+    $('gdefs').firstChild.insertAdjacentHTML('beforeend',k==='r'
+      ?`<radialGradient id="${id}" cx=".38" cy=".3" r=".85">${st(0,mixc(h,255,.45))}${st(.5,h)}${st(1,mixc(h,0,.3))}</radialGradient>`
+      :`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${st(0,mixc(h,255,.38))}${st(.5,h)}${st(1,mixc(h,0,.28))}</linearGradient>`);}
+  return `url(#${id})`};
+const shade=a=>a.replace(/<(circle|ellipse)\b([^>]*?)fill="(#[0-9a-fA-F]{3,6})"/g,(m,t,r,c)=>FLAT.includes(c)?m:`<${t}${r}fill="${gid('r',c)}"`)
+  .replace(/fill="(#[0-9a-fA-F]{3,6})"/g,(m,c)=>FLAT.includes(c)?m:`fill="${gid('l',c)}"`);
+const lights=`<rect x="181" y="74" width="9" height="12" rx="4" fill="#fff3b0" ${S}/><rect x="10" y="74" width="7" height="12" rx="3" fill="#ff5a4d" ${S}/><path d="M100 66v38" stroke="#8d95a8" stroke-width="2"/><rect x="108" y="76" width="12" height="4" rx="2" fill="#8d95a8"/>`;
+const svg=v=>`<svg viewBox="0 0 200 130" aria-hidden="true">${v.w&&v.w.length?'<ellipse cx="100" cy="124" rx="88" ry="6" fill="rgba(0,0,0,.2)"/>':''}<g id="body">${shade(v.art+(v.sed?lights:''))}</g>${shade((v.w||[]).map(x=>wheel(x,v.r||17)).join(''))}</svg>`;
 
 /* まちの景色(2枚並べてループ) */
 const tree=x=>`<path d="M${x} 90h8v30h-8z" fill="#8a5a3b"/><circle cx="${x+4}" cy="80" r="22" fill="#3f9d55"/>`;
