@@ -686,7 +686,7 @@ const VOICED="がぎぐげござじずぜぞだぢづでどばびぶべぼぱぴ
 Object.assign(S,{
 "ア":["M18 24 L80 24 C78 44 58 62 30 76","M52 46 C50 62 44 76 34 88"],
 "イ":["M64 14 C52 34 36 52 16 66","M54 42 L54 90"],
-"ウ":["M48 12 L48 28","M20 32 L80 32 L78 48 C74 68 58 82 30 90"],
+"ウ":["M48 12 L48 26","M22 34 L22 48","M22 34 L80 34 L78 48 C74 68 58 82 30 90"],
 "エ":["M30 28 L70 28","M50 28 L50 76","M16 78 L84 78"],
 "オ":["M14 38 L86 38","M54 12 L54 80 C54 88 46 90 38 86","M52 42 C44 60 32 72 16 82"],
 "カ":["M16 36 L76 36 C76 58 74 76 64 86","M44 14 C42 44 32 70 14 88"],
@@ -854,7 +854,7 @@ function up(e){
  if(e.pointerId!==active)return;active=null;
  // 最後の少し手前で離しても合格にする
  if(prog>=pts[si].length-2)endStroke();
- else{if(prog>1)inks.push(trail);trail=[];$("msg").textContent="つづきの あかい しかくから かこう";say("cont")}
+ else{if(prog>1){fade={l:[trail],t:performance.now()};$("msg").textContent="あかい しかくから もういちど";say("again")}trail=[];prog=0;inks.length=base}
  draw()}
 cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
 // Apple Pencilの手書き入力やスクロールが割り込まないようにする
