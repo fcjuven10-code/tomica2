@@ -456,6 +456,9 @@ button.back{background:linear-gradient(#e8664f,#b83a2b);color:#fff;text-shadow:2
 .clk{width:min(40vw,30vh,220px);aspect-ratio:1;background:#fff;border:4px solid #000;border-radius:50%}
 .pv .eq{display:flex;gap:10px;align-items:center;font:700 32px var(--font);color:#fff;text-shadow:2px 2px 0 #000;flex-wrap:wrap;justify-content:center}.pv .eq span{display:flex;flex-wrap:wrap;gap:3px;max-width:140px;justify-content:center}.pv i.x{opacity:.35;filter:grayscale(1)}
 .wopt{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 8px!important;height:auto!important}.wopt canvas{width:min(24vw,16vh,110px);aspect-ratio:1;background:#fff;border-radius:8px}.wopt b{font-size:16px}
+#lesson{position:fixed;inset:0;z-index:58;background:#2b4a7a;display:flex;flex-direction:column;align-items:center;gap:8px;padding:max(10px,env(safe-area-inset-top,0px)) 14px 14px;color:#fff;overflow:auto}#lesson[hidden]{display:none}#lesson h2{margin:0;font-size:24px}
+#lcv{width:min(86vw,44vh,360px);aspect-ratio:1;background:#fff;border:5px solid #000;border-radius:50%;flex:none}#ltxt{font:700 clamp(20px,5vw,30px)/1.5 var(--font);text-align:center;text-shadow:2px 2px 0 #000;max-width:640px;margin:0;min-height:3em}#ltxt .bl{color:#7ec8ff}#ltxt .rd{color:#ff8a80}
+#lbtn{display:flex;gap:14px}#lbtn button{min-height:60px;min-width:130px;font-size:22px}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700&family=DotGothic16&display=swap">
 </head><body><div id="forge" role="dialog" aria-modal="true" aria-labelledby="forgetext" hidden>
@@ -481,6 +484,7 @@ button.back{background:linear-gradient(#e8664f,#b83a2b);color:#fff;text-shadow:2
  <div class="row end"><button id="allreset"></button><button id="preset"></button><button id="pclose" class="back">◀ もどる</button></div></div></div>
 <div id="hana" hidden><svg viewBox="0 0 100 100"><path d="M52 50 C56 44 62 48 60 54 C57 62 44 62 40 52 C35 40 45 28 58 28 C74 28 82 44 76 58 C70 74 48 80 34 70 C18 58 20 36 34 24 C48 12 72 14 84 28" fill="none" stroke="#e8302a" stroke-width="7" stroke-linecap="round"/></svg><div id="hstar"></div><div id="hmsg"></div></div>
 <div id="paint" role="dialog" aria-modal="true" hidden><button id="paintclose" class="back">◀ もどる</button><canvas id="pcv" width="900" height="600"></canvas><div id="ptools"></div></div>
+<div id="lesson" role="dialog" aria-modal="true" aria-label="とけいの よみかた" hidden><button id="lclose" class="back">◀ もどる</button><h2>🕐 とけいの よみかた</h2><canvas id="lcv" width="360" height="360"></canvas><p id="ltxt"></p><div id="lbtn"><button id="lprev">◀ まえ</button><button id="lnext">つぎ ▶</button></div></div>
 <div id="shop" role="dialog" aria-modal="true" hidden><button id="shopclose" class="back">◀ もどる</button><h2>🛍 おみせ</h2><p id="shopcoin"></p><div id="shopgrid"></div></div>
 <div id="reward" role="dialog" aria-modal="true" hidden><h2 id="rtitle">🎉 ミッション クリア！</h2>
  <div class="rrow"><div id="rstamp"></div><div id="rsw"><canvas id="rstk" width="112" height="112" aria-hidden="true"></canvas><b id="rnew" hidden>NEW!</b></div><div id="rinfo"><div id="rfire"></div><div id="rtreat"></div></div></div>
@@ -498,11 +502,12 @@ button.back{background:linear-gradient(#e8664f,#b83a2b);color:#fff;text-shadow:2
   <button data-set="hira"><b>あ</b>ひらがな</button>
   <button data-set="kata"><b>カ</b>カタカナ</button>
   <button data-set="num"><b>1</b>すうじ</button>
-  <button data-set="pen"><b>〜</b>うんぴつ</button>
   <button data-set="abc"><b>A</b>ローマじ</button>
-  <button data-set="name"><b>★</b>なまえ</button>
-  <button data-set="word"><b>✎</b>ことば</button>
-  <button data-set="review"><b>↻</b>ふくしゅう</button>
+  <button data-set="name"><b>⭐</b>なまえ</button>
+  <button data-set="word"><b>📖</b>ことば</button>
+  <button id="st-tashi"><b>➕</b>たしざん</button>
+  <button id="st-tokei"><b>🕐</b>とけい</button>
+  <button data-set="review"><b>🔄</b>ふくしゅう</button>
  </div>
  <div id="friends" aria-hidden="true"></div>
  <div class="btns" id="tools"><button id="book">けん ずかん</button><button id="cal">カレンダー</button><button id="hist-btn">かいたもの</button><button id="open-parent">おうちのひと（ながおし）</button></div>
@@ -1070,17 +1075,18 @@ function shiriQ(){const hp=new Set([...HIRA]),all=wordPool(),b=$("pbody");b.inne
 function blocks(n,x){const s=mk("span");for(let k=0;k<n;k++)s.appendChild(mk("i",k>=n-(x||0)?"x":""));return s}
 function tashiQ(){const sub=Math.random()<.35,b=$("pbody");b.innerHTML="";let a,c,ans;
  if(sub){a=2+rnd(7);c=1+rnd(a-1);ans=a-c}else{a=1+rnd(5);c=1+rnd(Math.min(5,9-a));ans=a+c}
- const vis=mk("div","pv"),eq=mk("div","eq");if(sub){eq.append(blocks(a,c),mk("b","","から"),mk("b","",`${c}こ とると？`))}else eq.append(blocks(a),mk("b","","＋"),blocks(c),mk("b","","＝？"));
- vis.appendChild(eq);const pool="0123456789".split("").filter(x=>+x!==ans&&Math.abs(x-ans)<=3),opts=shuf([String(ans),...shuf(pool).slice(0,3)]),row=mk("div","popts");
+ const vis=mk("div","pv"),eq=mk("div","eq");if(sub){eq.append(blocks(a,c))}else eq.append(blocks(a),mk("b","","＋"),blocks(c));
+ const nm=mk("div","eq");nm.style.fontSize="52px";nm.textContent=sub?`${a} − ${c} ＝ ？`:`${a} ＋ ${c} ＝ ？`;vis.append(nm,eq);const pool="0123456789".split("").filter(x=>+x!==ans&&Math.abs(x-ans)<=3),opts=shuf([String(ans),...shuf(pool).slice(0,3)]),row=mk("div","popts");
  opts.forEach(o=>{const e=mk("button","",o);e.onclick=()=>choose(e,+o===ans);row.appendChild(e)});
  b.append(mk("p","pr",sub?"ブロックを とると いくつ のこる？（うすいのが とるぶん）":"ぜんぶで いくつ？"),vis,row)}
-function tokeiQ(){const h=1+rnd(12),b=$("pbody");b.innerHTML="";const cv=mk("canvas","clk");cv.width=cv.height=240;const x=cv.getContext("2d");x.translate(120,120);x.font='700 24px sans-serif';x.textAlign="center";x.textBaseline="middle";x.fillStyle="#000";
+function tokeiQ(){const h=1+rnd(12),half=G&&G.q>3&&Math.random()<.4,b=$("pbody");b.innerHTML="";const cv=mk("canvas","clk");cv.width=cv.height=240;const x=cv.getContext("2d");x.translate(120,120);x.font='700 24px sans-serif';x.textAlign="center";x.textBaseline="middle";x.fillStyle="#000";
  for(let i=1;i<=12;i++){const a=i/12*Math.PI*2;x.fillText(i,Math.sin(a)*92,-Math.cos(a)*92)}
  const hand=(len,w,col,a)=>{x.strokeStyle=col;x.lineWidth=w;x.lineCap="round";x.beginPath();x.moveTo(0,0);x.lineTo(Math.sin(a)*len,-Math.cos(a)*len);x.stroke()};
- hand(58,10,"#2f6fd6",h/12*Math.PI*2);hand(84,5,"#d8342a",0);x.fillStyle="#000";x.beginPath();x.arc(0,0,7,0,7);x.fill();
+ hand(58,10,"#2f6fd6",(h+(half?.5:0))/12*Math.PI*2);hand(84,5,"#d8342a",half?Math.PI:0);x.fillStyle="#000";x.beginPath();x.arc(0,0,7,0,7);x.fill();
  const pool=[...Array(12)].map((_,i)=>i+1).filter(n=>n!==h),opts=shuf([h,...shuf(pool).slice(0,3)]),row=mk("div","popts");
- opts.forEach(o=>{const e=mk("button","",o+"じ");e.onclick=()=>choose(e,o===h);row.appendChild(e)});
- b.append(mk("p","pr","いま なんじ？（みじかい はりを みよう）"),cv,row)}
+ opts.forEach(o=>{const e=mk("button","",o+(half?"じはん":"じ"));e.onclick=()=>choose(e,o===h);row.appendChild(e)});
+ const hb=mk("button","","👀 よみかた");hb.onclick=()=>lessonOpen("quiz");
+ b.append(mk("p","pr",half?"いま なんじ？（ながい はりが 6 だよ）":"いま なんじ？（みじかい はりを みよう）"),cv,row,hb)}
 setTimeout(function(){const cv=$("pcv"),x=cv.getContext("2d"),T=$("ptools"),PK=()=>K("hira-paint");let col="#d8342a",sz=10,er=false,dn=false,lx=0,ly=0;
  const COL=["#d8342a","#f4a021","#ffd23f","#59a83c","#2f6fd6","#8a3fb0","#8a5a2b","#111111"];
  const sv=()=>{try{write(PK(),cv.toDataURL("image/jpeg",.6))}catch(e){}},ld=()=>{x.fillStyle="#fff";x.fillRect(0,0,900,600);const d=read(PK(),null);if(d){const im=new Image;im.onload=()=>x.drawImage(im,0,0);im.src=d}};
@@ -1093,6 +1099,35 @@ setTimeout(function(){const cv=$("pcv"),x=cv.getContext("2d"),T=$("ptools"),PK=(
  cv.onpointermove=ev=>{if(!dn)return;const[X,Y]=pos(ev);x.strokeStyle=er?"#fff":col;x.lineWidth=er?sz*2:sz;x.lineCap=x.lineJoin="round";x.beginPath();x.moveTo(lx,ly);x.lineTo(X,Y);x.stroke();lx=X;ly=Y};
  cv.onpointerup=cv.onpointercancel=()=>{if(dn){dn=false;sv()}};
  $("paintb").onclick=()=>{$("games").hidden=true;ld();sel();$("paint").hidden=false};$("paintclose").onclick=()=>{$("paint").hidden=true;$("games").hidden=false}},0);
+
+// ---- とけいの よみかた（アニメのレッスン） ----
+const LS=[
+ {t:'これは <b>とけい</b>。<br>1から 12までの すうじが ならんでいるよ',h:0,m:0,mode:"num"},
+ {t:'はりは 2ほん。<br><span class="bl">あおい みじかい はり</span>は<br>「なんじ」を おしえてくれるよ',h:4,m:0,mode:"hh"},
+ {t:'<span class="rd">あかい ながい はり</span>が 12に いたら<br>「ちょうど」だよ',h:4,m:0,mode:"mm"},
+ {t:'<span class="rd">ながい はり</span>が 12の とき、<br><span class="bl">みじかい はり</span>の すうじが「なんじ」！',h:1,m:0,mode:"sweep"},
+ {t:'<span class="rd">ながい はり</span>が 6に いたら「<b>はん</b>」。<br>これは 3じ はん だよ',h:3.5,m:6,mode:"half"},
+ {t:'おぼえたかな？<br>れんしゅう してみよう！',h:9,m:0,mode:"end"}];
+let lstep=0,lraf=0,lfrom="card";
+function clockDraw(x,hA,mA,hl,label){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,360,360);x.translate(180,180);x.fillStyle="#fff";x.fillRect(-180,-180,360,360);x.font='700 34px sans-serif';x.textAlign="center";x.textBaseline="middle";
+ for(let i=1;i<=12;i++){const a=i/12*Math.PI*2;x.fillStyle=hl&&hl.num===i?"#d8342a":"#000";if(hl&&hl.num===i){x.font='700 46px sans-serif'}else x.font='700 34px sans-serif';x.fillText(i,Math.sin(a)*138,-Math.cos(a)*138)}
+ const hand=(len,w,col,a,glow)=>{x.save();if(glow){x.shadowColor=col;x.shadowBlur=24}x.strokeStyle=col;x.lineWidth=w;x.lineCap="round";x.beginPath();x.moveTo(0,0);x.lineTo(Math.sin(a)*len,-Math.cos(a)*len);x.stroke();x.restore()};
+ hand(80,16,"#2f6fd6",hA,hl&&hl.h);hand(122,9,"#d8342a",mA,hl&&hl.m);x.fillStyle="#000";x.beginPath();x.arc(0,0,10,0,7);x.fill();
+ if(label){x.fillStyle="#000";x.font='700 40px sans-serif';x.fillText(label,0,label.includes("はん")?-60:62)}}
+function lessonRun(){cancelAnimationFrame(lraf);const st=LS[lstep],x=$("lcv").getContext("2d"),t0=performance.now();$("ltxt").innerHTML=st.t;$("lprev").style.visibility=lstep?"visible":"hidden";$("lnext").textContent=lstep===LS.length-1?"🕐 れんしゅう！":"つぎ ▶";
+ const A=h=>h/12*Math.PI*2;
+ const f=now=>{const t=(now-t0)/1000,pulse=Math.sin(t*6)>0;
+  if(st.mode==="num")clockDraw(x,A(12),0,{num:1+Math.floor(t*1.5)%14>12?0:1+Math.floor(t*1.5)%14});
+  else if(st.mode==="hh")clockDraw(x,A(st.h),0,{h:pulse},"");
+  else if(st.mode==="mm")clockDraw(x,A(st.h),0,{m:pulse},"4 じ ちょうど");
+  else if(st.mode==="sweep"){const n=1+Math.floor(t/1.4)%12;clockDraw(x,A(n),0,{num:n},n+" じ")}
+  else if(st.mode==="half")clockDraw(x,A(3.5),A(6),{m:pulse},"3 じ はん");
+  else clockDraw(x,A(9),0,{},"9 じ");
+  lraf=requestAnimationFrame(f)};lraf=requestAnimationFrame(f)}
+function lessonOpen(from){lfrom=from||"card";lstep=0;$("lesson").hidden=false;lessonRun()}
+function lessonClose(){cancelAnimationFrame(lraf);$("lesson").hidden=true}
+setTimeout(()=>{$("lclose").onclick=lessonClose;$("lprev").onclick=()=>{if(lstep>0){lstep--;lessonRun();chime([523])}};
+ $("lnext").onclick=()=>{if(lstep<LS.length-1){lstep++;lessonRun();chime([659])}else{lessonClose();if(lfrom==="card"){studyG=true;studyBack=false;startGame("tokei")}}}},0);
 
 // ---- じぶんの なまえ ----
 let idx=0,nameDone=new Set(),nameInks=[];
@@ -1506,5 +1541,11 @@ function decor(b){if(b.querySelector(":scope>.e"))return;const t=b.textContent.t
  if(!e&&t.startsWith("おてほん："))e="👁️";if(!e)return;const i=document.createElement("i");i.className="e";i.textContent=e;b.prepend(i)}
 let decQ=0;const decAll=()=>{decQ=0;document.querySelectorAll("button").forEach(decor);emojify()};
 new MutationObserver(()=>{if(!decQ)decQ=requestAnimationFrame(decAll)}).observe(document.body,{childList:true,subtree:true,characterData:true});decAll();
+
+let studyG=false,studyBack=false;
+setTimeout(()=>{const pe=playEnd;playEnd=function(){studyBack=studyG;return pe()};
+ const ge=gamesOpen;gamesOpen=function(){if(studyBack){studyBack=false;return}return ge.apply(this,arguments)};
+ $("games").addEventListener("click",e=>{if(e.target.closest("[data-g]"))studyG=false},true);
+ $("st-tashi").onclick=()=>{studyG=true;studyBack=false;startGame("tashi")};$("st-tokei").onclick=()=>lessonOpen("card")},0);
 </script>
 <script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("benkyo-sw.js").catch(()=>{}))</script></body></html>
