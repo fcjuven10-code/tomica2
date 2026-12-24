@@ -460,6 +460,10 @@ button.back{background:linear-gradient(#e8664f,#b83a2b);color:#fff;text-shadow:2
 #lcv{width:min(86vw,44vh,360px);aspect-ratio:1;background:#fff;border:5px solid #000;border-radius:50%;flex:none}#lesson.sq #lcv{border-radius:16px}#lrow{display:flex;align-items:center;gap:8px;width:min(100%,640px)}#bdl{width:clamp(84px,24vw,128px);height:auto;aspect-ratio:1;flex:none}#bdl[hidden]{display:none}#ltxt{position:relative;flex:1;font:700 clamp(17px,4.4vw,26px)/1.5 var(--font);text-align:center;color:#111;background:#fff;border:4px solid #000;border-radius:14px;padding:8px 10px;margin:0;min-height:4.2em;display:block}#ltxt:before{content:"";position:absolute;left:-14px;top:50%;margin-top:-9px;border:9px solid transparent;border-right:14px solid #000;border-left:0}#bdl[hidden]+#ltxt:before{display:none}#ltxt .bl{color:#2f6fd6}#ltxt .rd{color:#d8342a}
 #lbtn{display:flex;gap:14px}#lbtn button{min-height:60px;min-width:130px;font-size:22px}
 @media (orientation:portrait){.app{padding-top:max(10px,env(safe-area-inset-top,0px))}.write .stage{margin-block:auto}}
+#seas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+#evt{position:fixed;inset:0;z-index:70;background:#14264bdd;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;color:#fff;text-align:center}#evt[hidden]{display:none}
+#evi{font-size:min(22vmin,120px);animation:hpop .6s cubic-bezier(.2,1.6,.4,1)}#evh{margin:0;font:700 min(9vmin,44px) var(--font);text-shadow:3px 3px 0 #000;color:#ffd23f}#evm{margin:0;font:700 min(5.2vmin,26px)/1.6 var(--font);text-shadow:2px 2px 0 #000;max-width:560px}
+#evgift{outline:0;width:min(40vmin,200px);height:min(40vmin,200px);background:none;border:0;cursor:pointer;animation:wob 1s infinite}#evgift svg{width:100%;height:100%}@keyframes wob{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}#evok{min-height:60px;font-size:24px;padding:0 28px}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700&family=DotGothic16&display=swap">
 </head><body><div id="forge" role="dialog" aria-modal="true" aria-labelledby="forgetext" hidden>
@@ -486,6 +490,8 @@ button.back{background:linear-gradient(#e8664f,#b83a2b);color:#fff;text-shadow:2
 <div id="hana" hidden><svg viewBox="0 0 100 100"><path d="M52 50 C56 44 62 48 60 54 C57 62 44 62 40 52 C35 40 45 28 58 28 C74 28 82 44 76 58 C70 74 48 80 34 70 C18 58 20 36 34 24 C48 12 72 14 84 28" fill="none" stroke="#e8302a" stroke-width="7" stroke-linecap="round"/></svg><div id="hstar"></div><div id="hmsg"></div></div>
 <div id="paint" role="dialog" aria-modal="true" hidden><button id="paintclose" class="back">◀ もどる</button><canvas id="pcv" width="900" height="600"></canvas><div id="ptools"></div></div>
 <div id="lesson" role="dialog" aria-modal="true" aria-label="とけいの よみかた" hidden><button id="lclose" class="back">◀ もどる</button><h2>🕐 とけいの よみかた</h2><canvas id="lcv" width="360" height="360"></canvas><div id="lrow"><canvas id="bdl" class="bdy" width="168" height="168" aria-hidden="true"></canvas><p id="ltxt"></p></div><div id="lbtn"><button id="lprev">◀ まえ</button><button id="lnext">つぎ ▶</button></div></div>
+<canvas id="seas" aria-hidden="true"></canvas>
+<div id="evt" role="dialog" aria-modal="true" hidden><div id="evi"></div><h2 id="evh"></h2><button id="evgift" aria-label="プレゼントを あける"></button><p id="evm"></p><button id="evok">やったー！</button></div>
 <div id="shop" role="dialog" aria-modal="true" hidden><button id="shopclose" class="back">◀ もどる</button><h2>🛍 おみせ</h2><p id="shopcoin"></p><div id="shopgrid"></div></div>
 <div id="reward" role="dialog" aria-modal="true" hidden><h2 id="rtitle">🎉 ミッション クリア！</h2>
  <div class="rrow"><div id="rstamp"></div><div id="rsw"><canvas id="rstk" width="112" height="112" aria-hidden="true"></canvas><b id="rnew" hidden>NEW!</b></div><div id="rinfo"><div id="rfire"></div><div id="rtreat"></div></div></div>
@@ -775,6 +781,11 @@ Object.assign(ILLU,{"🔗":`<g stroke="#2b2118" stroke-width="3.5" stroke-linejo
 "➕":`<g stroke="#2b2118" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><rect x="10" y="10" width="80" height="80" rx="14" fill="#8fd66b"/><path d="M50 26 V74 M26 50 H74" stroke="#fff" stroke-width="10"/></g>`,
 "🕐":`<g stroke="#2b2118" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><circle cx="50" cy="50" r="40" fill="#fff"/><path d="M50 22 V50 L68 62" fill="none"/></g>`,
 "🎨":`<g stroke="#2b2118" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><path d="M50 12 C24 12 8 32 10 54 C12 76 34 88 50 86 C60 85 54 72 64 70 C84 68 94 56 90 40 C86 22 70 12 50 12 Z" fill="#fff"/><circle cx="30" cy="40" r="6" fill="#e8302a"/><circle cx="48" cy="28" r="6" fill="#f4b942"/><circle cx="68" cy="34" r="6" fill="#59a83c"/><circle cx="28" cy="62" r="6" fill="#2f6fd6"/></g>`});
+Object.assign(ILLU,{"🎅":`<g stroke="#2b2118" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><path d="M18 46 C18 14 82 14 82 46 Z" fill="#d8342a"/><circle cx="50" cy="10" r="8" fill="#fff"/><rect x="14" y="42" width="72" height="14" rx="7" fill="#fff"/><circle cx="50" cy="62" r="24" fill="#f6d2b0"/><path d="M26 66 C30 92 70 92 74 66 C62 76 38 76 26 66 Z" fill="#fff"/><circle cx="42" cy="58" r="3" fill="#2b2118"/><circle cx="58" cy="58" r="3" fill="#2b2118"/></g>`,
+"🎃":`<g stroke="#2b2118" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><path d="M50 30 C20 20 6 44 12 66 C18 88 40 90 50 84 C60 90 82 88 88 66 C94 44 80 20 50 30 Z" fill="#f4a021"/><path d="M50 30 V18 L58 12" fill="none"/><path d="M32 52 L42 52 L37 44 Z M58 52 L68 52 L63 44 Z M32 66 Q50 82 68 66" fill="#2b2118"/></g>`,
+"🎏":`<g stroke="#2b2118" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><path d="M10 50 C30 20 62 24 86 46 C62 72 30 78 10 50 Z" fill="#2f6fd6"/><path d="M86 46 L96 32 V62 Z" fill="#e8302a"/><circle cx="28" cy="46" r="4" fill="#fff"/><path d="M46 34 C52 46 52 56 46 66 M60 38 C66 46 66 54 60 62" fill="none" stroke="#fff"/></g>`,
+"🎋":`<g stroke="#2b2118" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><path d="M30 94 V8 M62 94 V16" fill="none" stroke-width="6" stroke="#59a83c"/><rect x="34" y="22" width="14" height="26" fill="#ffd23f"/><rect x="66" y="34" width="14" height="26" fill="#e8708a"/><rect x="34" y="60" width="14" height="22" fill="#7ec8ff"/></g>`,
+"🎍":`<g stroke="#2b2118" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><path d="M34 90 V26 L44 14 L54 26 V90 Z" fill="#59a83c"/><path d="M58 90 V40 L68 28 L78 40 V90 Z" fill="#8fd66b"/><path d="M26 90 H86" fill="none"/><path d="M20 92 C40 80 66 80 86 92" fill="#e9d8a6"/></g>`});
 function illImg(e,cb){e=NF(e);let m=ILI[e];if(!m){const sv=ILLW[e]||ILLU[e];if(!sv){cb(null);return}const im=new Image();m=ILI[e]={im,ok:false,q:[cb]};im.onload=()=>{m.ok=true;const q=m.q;m.q=[];q.forEach(f=>f(im))};im.onerror=()=>{const q=m.q;m.q=[];q.forEach(f=>f(null))};im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="480" height="480">${sv}</svg>`);return}
  if(m.ok)cb(m.im);else m.q.push(cb)}
 const EMK=Object.keys(Object.assign({},ILLW,ILLU)).sort((a,b)=>b.length-a.length),EMS="(?:"+EMK.join("|")+")\\ufe0f?",EMT=new RegExp(EMS),EMG=new RegExp("("+EMS+")","g");
@@ -1053,10 +1064,11 @@ const ACC=[["ぼうし",5,(x,px,py,u)=>{x.fillStyle="#d8342a";x.fillRect(px+3*u,
 ["めがね",10,(x,px,py,u)=>{x.strokeStyle="#222";x.lineWidth=u*.6;x.strokeRect(px+2*u,py+3.5*u,4*u,3*u);x.strokeRect(px+8*u,py+3.5*u,4*u,3*u);x.beginPath();x.moveTo(px+6*u,py+5*u);x.lineTo(px+8*u,py+5*u);x.stroke()}],
 ["サングラス",10,(x,px,py,u)=>{x.fillStyle="#111";x.fillRect(px+2*u,py+3.5*u,4.5*u,3*u);x.fillRect(px+7.5*u,py+3.5*u,4.5*u,3*u);x.fillRect(px+6*u,py+4*u,2*u,u*.8)}],
 ["シルクハット",15,(x,px,py,u)=>{x.fillStyle="#222";x.fillRect(px+2*u,py-.3*u,10*u,u);x.fillRect(px+4*u,py-4*u,6*u,3.8*u);x.fillStyle="#d8342a";x.fillRect(px+4*u,py-1.6*u,6*u,u)}],
-["おうかん",20,(x,px,py,u)=>{x.fillStyle="#ffd83d";x.fillRect(px+3*u,py-u,8*u,1.4*u);[3,6.2,9.4].forEach(a=>x.fillRect(px+a*u,py-2.6*u,1.6*u,1.8*u));x.fillStyle="#d8342a";x.fillRect(px+6.6*u,py-.8*u,u,u)}]];
+["おうかん",20,(x,px,py,u)=>{x.fillStyle="#ffd83d";x.fillRect(px+3*u,py-u,8*u,1.4*u);[3,6.2,9.4].forEach(a=>x.fillRect(px+a*u,py-2.6*u,1.6*u,1.8*u));x.fillStyle="#d8342a";x.fillRect(px+6.6*u,py-.8*u,u,u)}],
+["サンタぼうし",9999,(x,px,py,u)=>{x.fillStyle="#d8342a";x.fillRect(px+3*u,py-2.6*u,8*u,2.6*u);x.fillRect(px+8*u,py-4*u,3*u,2*u);x.fillStyle="#fff";x.fillRect(px+2*u,py-.4*u,10*u,1.2*u);x.fillRect(px+10*u,py-5*u,2*u,2*u)}]];
 function accDraw(x,w,px,py,u){const a=ACC[w];if(a)a[2](x,px,py,u)}
 function shopOpen(){const own=read(OWNK(),[]),wear=read(WEARK(),-1),g=$("shopgrid");g.innerHTML="";$("shopcoin").textContent=`コイン　${coins()}まい　（はなまる★・ゲーム・ミッションでもらえるよ）`;
- ACC.forEach((a,i)=>{const d=mk("div"),c=mk("canvas");c.width=c.height=84;const x=c.getContext("2d");x.fillStyle="#e8c27a";x.fillRect(14,30,56,48);x.fillStyle="#000";x.fillRect(26,48,6,6);x.fillRect(52,48,6,6);accDraw(x,i,14,30,4);
+ ACC.forEach((a,i)=>{if(i===6&&!own.includes(6))return;const d=mk("div"),c=mk("canvas");c.width=c.height=84;const x=c.getContext("2d");x.fillStyle="#e8c27a";x.fillRect(14,30,56,48);x.fillStyle="#000";x.fillRect(26,48,6,6);x.fillRect(52,48,6,6);accDraw(x,i,14,30,4);
   const has=own.includes(i),b=mk("button","",has?(wear===i?"はずす":"つける"):`${a[1]}まいで かう`);
   b.disabled=!has&&coins()<a[1];
   b.onclick=()=>{if(!has){if(coins()<a[1])return;addCoin(-a[1]);own.push(i);write(OWNK(),own);write(WEARK(),i);chime([784,988,1319])}else{write(WEARK(),wear===i?-1:i);chime([660])}if(pet&&pet.stage>=1)buddyDraw();shopOpen()};
@@ -1144,6 +1156,31 @@ function lessonOpen(from,kind){buddyDraw();lkind=kind||"tokei";$("lesson").class
 function lessonClose(){cancelAnimationFrame(lraf);$("lesson").hidden=true}
 setTimeout(()=>{$("lclose").onclick=lessonClose;$("lprev").onclick=()=>{if(lstep>0){lstep--;lessonRun();chime([523])}};
  $("lnext").onclick=()=>{if(lstep<(lkind==="tashi"?LS2:LS).length-1){lstep++;lessonRun();chime([659])}else{lessonClose();if(lfrom==="card"){studyG=true;studyBack=false;startGame(lkind==="tashi"?"tashi":"tokei")}}}},0);
+
+// ---- きせつの ぎょうじ ----
+const SEAS=m=>m===12||m<=2?"winter":m<=5?"spring":m<=8?"summer":"autumn";
+const EVENTS=[
+ {id:"xmas",m:12,d1:24,d2:26,icon:"🎄",h:"メリークリスマス！",m1:"サンタさんから プレゼントが とどいたよ！<br>タッチして あけてみよう",m2:"コイン 10まいと サンタの ぼうしを もらったよ！<br>おみせで つけられるよ",coin:10,acc:6,gift:1},
+ {id:"ny",m:1,d1:1,d2:3,icon:"🎍",h:"あけまして おめでとう！",m1:"おとしだまが とどいたよ！<br>タッチして あけてみよう",m2:"コイン 10まい もらったよ！<br>ことしも いっしょに べんきょう しようね",coin:10,gift:1},
+ {id:"setsu",m:2,d1:3,d2:3,icon:"👹",h:"せつぶん！",m1:"おには そと、ふくは うち！<br>タッチして ふくを あけよう",m2:"コイン 5まい もらったよ！<br>おには にげていったよ",coin:5,gift:1},
+ {id:"hina",m:3,d1:3,d2:3,icon:"🌸",h:"ひなまつり",m1:"きれいな はなが さいたよ<br>タッチして あけてみよう",m2:"コイン 5まい もらったよ！",coin:5,gift:1},
+ {id:"koi",m:5,d1:5,d2:5,icon:"🎏",h:"こどもの ひ",m1:"こいのぼりが およいでるよ<br>タッチして あけてみよう",m2:"おおきくなったね！ コイン 5まい！",coin:5,gift:1},
+ {id:"tana",m:7,d1:7,d2:7,icon:"🎋",h:"たなばた",m1:"ねがいごとを しよう<br>タッチして あけてみよう",m2:"ほしに ねがいが とどくよ！ コイン 5まい！",coin:5,gift:1},
+ {id:"hallo",m:10,d1:31,d2:31,icon:"🎃",h:"ハッピー ハロウィン！",m1:"おかしを くれなきゃ いたずらするぞ！<br>タッチして あけてみよう",m2:"おかしを みつけた！ コイン 5まい！",coin:5,gift:1}];
+const GIFTSVG='<svg viewBox="0 0 100 100"><g stroke="#2b2118" stroke-width="4" stroke-linejoin="round"><rect x="12" y="42" width="76" height="46" fill="#d8342a"/><rect x="8" y="30" width="84" height="16" fill="#e8504a"/><rect x="44" y="30" width="12" height="58" fill="#ffd23f"/><path d="M50 30 C34 8 14 22 32 30 Z M50 30 C66 8 86 22 68 30 Z" fill="#ffd23f"/></g></svg>';
+function eventToday(){const d=new Date,m=d.getMonth()+1,dd=d.getDate(),hv=location.hash.match(/ev=(\w+)/);if(hv)return EVENTS.find(e=>e.id===hv[1]);return EVENTS.find(e=>e.m===m&&dd>=e.d1&&dd<=e.d2)}
+function eventShow(){const e=eventToday();if(!e)return;const key=e.id+"-"+new Date().getFullYear(),seen=read(K("hira-ev"),[]);if(seen.includes(key)&&!/ev=/.test(location.hash))return;
+ $("evi").innerHTML=e.icon;$("evh").textContent=e.h;$("evm").innerHTML=e.m1;$("evgift").innerHTML=GIFTSVG;$("evgift").hidden=false;$("evok").hidden=true;$("evt").hidden=false;emojify($("evi"));chime([523,659,784]);
+ $("evgift").onclick=()=>{$("evgift").hidden=true;$("evm").innerHTML=e.m2;$("evok").hidden=false;addCoin(e.coin);if(e.acc!=null){const own=read(OWNK(),[]);if(!own.includes(e.acc)){own.push(e.acc);write(OWNK(),own)}write(WEARK(),e.acc);buddyDraw()}seen.push(key);write(K("hira-ev"),seen);chime([784,988,1319,1568]);say("right");$("evi").innerHTML=e.icon+"🎉";emojify($("evi"))};
+ $("evok").onclick=()=>{$("evt").hidden=true}}
+setTimeout(()=>{eventShow()},900);
+// きせつの ようす（こうえんの まわりに ふるもの）
+setTimeout(()=>{const cv=$("seas");if(!cv||matchMedia("(prefers-reduced-motion:reduce)").matches)return;const x=cv.getContext("2d"),sea=SEAS(new Date().getMonth()+1),COL={winter:["#fff","#e6f2ff"],spring:["#ffb7d0","#ff8fb8"],summer:["#ffe066","#fff3a6"],autumn:["#e8702a","#c0392b","#f4a021"]}[sea],N=34;let W=0,H=0,P=[];
+ const fit=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight};fit();addEventListener("resize",fit);
+ for(let i=0;i<N;i++)P.push({x:Math.random()*W,y:Math.random()*H,s:4+Math.random()*7,v:20+Math.random()*30,w:Math.random()*6,c:COL[i%COL.length]});
+ let last=performance.now();const f=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;x.clearRect(0,0,W,H);
+  for(const p of P){p.y+=(sea==="summer"?-p.v*.4:p.v)*dt;p.w+=dt*2;p.x+=Math.sin(p.w)*18*dt;if(p.y>H+10)p.y=-10;if(p.y<-10)p.y=H+10;x.globalAlpha=sea==="summer"?.5+.5*Math.sin(p.w*2):.9;x.fillStyle=p.c;x.fillRect(Math.round(p.x),Math.round(p.y),p.s,p.s)}
+  x.globalAlpha=1;requestAnimationFrame(f)};requestAnimationFrame(f)},400);
 
 // ---- じぶんの なまえ ----
 let idx=0,nameDone=new Set(),nameInks=[];
