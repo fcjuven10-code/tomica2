@@ -459,6 +459,7 @@ button.back{background:linear-gradient(#e8664f,#b83a2b);color:#fff;text-shadow:2
 #lesson{position:fixed;inset:0;z-index:58;background:#2b4a7a;display:flex;flex-direction:column;align-items:center;gap:8px;padding:max(10px,env(safe-area-inset-top,0px)) 14px 14px;color:#fff;overflow:auto}#lesson[hidden]{display:none}#lesson h2{margin:0;font-size:24px}
 #lcv{width:min(86vw,44vh,360px);aspect-ratio:1;background:#fff;border:5px solid #000;border-radius:50%;flex:none}#lesson.sq #lcv{border-radius:16px}#lrow{display:flex;align-items:center;gap:8px;width:min(100%,640px)}#bdl{width:clamp(84px,24vw,128px);height:auto;aspect-ratio:1;flex:none}#bdl[hidden]{display:none}#ltxt{position:relative;flex:1;font:700 clamp(17px,4.4vw,26px)/1.5 var(--font);text-align:center;color:#111;background:#fff;border:4px solid #000;border-radius:14px;padding:8px 10px;margin:0;min-height:4.2em;display:block}#ltxt:before{content:"";position:absolute;left:-14px;top:50%;margin-top:-9px;border:9px solid transparent;border-right:14px solid #000;border-left:0}#bdl[hidden]+#ltxt:before{display:none}#ltxt .bl{color:#2f6fd6}#ltxt .rd{color:#d8342a}
 #lbtn{display:flex;gap:14px}#lbtn button{min-height:60px;min-width:130px;font-size:22px}
+@media (orientation:portrait){.app{padding-top:max(10px,env(safe-area-inset-top,0px))}.write .stage{margin-block:auto}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700&family=DotGothic16&display=swap">
 </head><body><div id="forge" role="dialog" aria-modal="true" aria-labelledby="forgetext" hidden>
