@@ -187,6 +187,42 @@ button:focus-visible{outline:5px solid var(--ink);outline-offset:2px}
 .numc i span{width:clamp(16px,4.4vmin,34px);aspect-ratio:1;border-radius:50%;background:#ff8c42;border:3px solid var(--ink)}
 .drop{position:absolute;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#6fc3ff 60%,#2f8fe0);pointer-events:none;animation:spray .9s ease-out forwards}
 @keyframes spray{0%{transform:translate(0,0) scale(.6);opacity:1}70%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.1);opacity:0}}
+
+#fx{position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+#fx i{position:absolute;top:-6vh;left:var(--x);width:var(--s);height:var(--s);background:var(--c);animation:fxfall var(--d) linear var(--dl) infinite}
+@keyframes fxfall{to{transform:translate3d(var(--sw),112vh,0) rotate(var(--rot))}}
+@keyframes fxrise{to{transform:translate3d(var(--sw),-112vh,0)}}
+#fx i.snow{border-radius:50%;opacity:.92}
+#fx i.petal,#fx i.leaf{border-radius:100% 0 100% 0}
+#fx i.rain{width:3px;height:calc(var(--s)*3.2);border-radius:3px;opacity:.8}
+#fx i.star{clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);width:calc(var(--s)*1.4);height:calc(var(--s)*1.4)}
+#fx i.bubble{background:rgba(255,255,255,.3);border:2px solid rgba(255,255,255,.9);border-radius:50%;top:auto;bottom:-6vh;animation-name:fxrise}
+@media (prefers-reduced-motion:reduce){#fx{display:none}}
+#evBtn{position:relative;flex:0 0 auto;height:clamp(50px,10vh,100px);border-radius:28px;border:6px solid var(--ink);display:flex;align-items:center;justify-content:center;gap:12px;padding:2px 14px;font-weight:800;font-size:clamp(22px,5.4vmin,40px);box-shadow:0 7px 0 rgba(43,45,66,.4);min-width:0;white-space:nowrap}
+#evBtn:active{transform:scale(.97)}
+#evBtn .ic{display:flex;height:100%;min-width:0}
+#evBtn .ic svg{height:min(100%,clamp(46px,9vmin,84px));width:auto;aspect-ratio:1;margin-inline:2px;align-self:center}
+#evBtn.done .ok{display:block}
+#evBtn .ok{width:clamp(30px,6vmin,46px);right:8px;top:-12px}
+#event{background:linear-gradient(#bfe9ff,#e9f9d6)}
+#eStars{display:flex;gap:6px}
+#eStars i{display:block;width:clamp(30px,7vmin,52px);aspect-ratio:1}
+#eStars svg{display:block;width:100%;height:100%}
+#eStars path{fill:#fff;fill-opacity:.55;stroke:var(--ink);stroke-width:2.5;transition:fill .2s}
+#eStars i.on path{fill:#ffd23f;fill-opacity:1}
+#eStars i.on{animation:pop2 .6s ease-out}
+#eHead{flex:0 0 auto;display:flex;justify-content:center}
+#eArea{flex:1;min-height:0;position:relative;overflow:hidden}
+.eit{position:absolute;top:100%;width:clamp(150px,44vmin,300px);aspect-ratio:1;padding:0;border:0;background:none;animation:erise var(--t,9s) linear forwards}
+.eit svg{display:block;width:100%;height:100%;overflow:visible;animation:esway 1.6s ease-in-out infinite alternate}
+.eit.pop{animation:epop .55s ease-out forwards}
+@keyframes erise{from{top:100%}to{top:-40%}}
+@keyframes esway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@keyframes epop{40%{transform:scale(1.35)}to{transform:scale(1.9);opacity:0}}
+.spark{position:absolute;width:16px;height:16px;margin:-8px;border-radius:50%;background:#ffd23f;pointer-events:none;animation:spray .9s ease-out forwards}
+.sep{grid-column:1/-1;text-align:center;font-weight:800;font-size:clamp(18px,4.4vmin,32px);padding:8px 0 2px}
+#slots{overflow-y:auto;padding-bottom:10px}
+@media (orientation:landscape) and (max-height:500px){#mascot svg{width:58px}#bubble{padding:2px 14px;font-size:20px}#evBtn{height:42px;border-width:5px;font-size:22px}#evBtn .ic svg{height:34px}#home{gap:6px}#home #credit{font-size:8px;line-height:1.2}}
 </style>
 
 </head><body>
@@ -204,8 +240,10 @@ button:focus-visible{outline:5px solid var(--ink);outline-offset:2px}
   </div>
   <div id="tray"></div>
 </div>
+<div id="fx" aria-hidden="true" hidden></div>
 <section id="home" class="screen" hidden>
   <div id="hHead"><div id="mascot"></div><div id="bubble">なにして あそぶ？</div></div>
+  <button id="evBtn"></button>
   <div id="tiles"></div>
   <div id="btm"><button id="bookBtn" aria-label="しーるちょう"></button><button id="muteBtn" class="rnd" aria-label="おと"></button></div>
   <small id="credit">声: VOICEVOX:雨晴はう ／ 音: ESC-50 (CC BY-NC 3.0, 短く切り出して音量を調整) senorstudy (CC0) freesound.org/people/senorstudy/sounds/172649/　daveincamas (CC-BY) freesound.org/people/daveincamas/sounds/43807/　BoilingSand (CC-BY) freesound.org/people/BoilingSand/sounds/50661/　alukahn (CC-BY) freesound.org/people/alukahn/sounds/144137/</small>
@@ -218,6 +256,11 @@ button:focus-visible{outline:5px solid var(--ink);outline-offset:2px}
 <section id="reward" class="screen" hidden>
   <div id="rwBox"><div id="sticker"></div><div id="rwName"></div></div>
   <div id="rwBtns"><button id="rwAgain" class="big" aria-label="もういっかい"></button><button id="rwHome" class="big" aria-label="ほーむ"></button><button id="rwBook" class="big" aria-label="しーるちょう"></button></div>
+</section>
+<section id="event" class="screen" hidden>
+  <div class="bar"><button id="eHome" class="rnd" aria-label="ほーむ"></button><div id="eStars"></div><span class="rnd" style="visibility:hidden"></span></div>
+  <div id="eHead"></div>
+  <div id="eArea"></div>
 </section>
 <section id="book" class="screen" hidden>
   <div id="bkHead"><button id="bkHome" class="rnd" aria-label="ほーむ"></button><div id="bkTitle">しーるちょう</div><div id="bkCount"></div></div>
@@ -270,7 +313,7 @@ const A=[
  {id:'panda',name:'ぱんだ',cry:'むしゃむしゃ',art:ci(56,30,22,'#3a3a42')+ci(144,30,22,'#3a3a42')+ci(100,72,55,'#f3f1ee')+el(77,68,15,20,'#3a3a42',35)+el(123,68,15,20,'#3a3a42',-35)+ci(79,65,5,'#fff')+ci(121,65,5,'#fff')+ci(80,66,2.8,DOT)+ci(120,66,2.8,DOT)+ci(60,94,8,'#f6b3bf')+ci(140,94,8,'#f6b3bf')+el(100,88,10,7,'#3a3a42')+ln('M100 95q-7 9-16 3M100 95q7 9 16 3','#3a3a42')}
 ];
 const shade=a=>a;
-const svg=v=>`<svg viewBox="0 0 200 130" aria-hidden="true">${v.fly||!v.art||A.includes(v)?'':'<ellipse cx="100" cy="123" rx="88" ry="5" fill="rgba(0,0,0,.16)"/>'}<g id="body">${v.art}${(v.w||[]).map(x=>arch(x,v.r||16)).join('')}${(v.w||[]).map(x=>wheel(x,v.r||16,v.hub)).join('')}</g></svg>`;
+const svg=v=>`<svg viewBox="${v.vb||'0 0 200 130'}" aria-hidden="true">${v.fly||!v.art||A.includes(v)?'':'<ellipse cx="100" cy="123" rx="88" ry="5" fill="rgba(0,0,0,.16)"/>'}<g id="body">${v.art}${(v.w||[]).map(x=>arch(x,v.r||16)).join('')}${(v.w||[]).map(x=>wheel(x,v.r||16,v.hub)).join('')}</g></svg>`;
 
 /* まちの景色(2枚並べてるーぷ) */
 const tree=x=>`<path d="M${x} 90h8v30h-8z" fill="#8a5a3b"/><circle cx="${x+4}" cy="80" r="22" fill="#3f9d55"/>`;
@@ -480,7 +523,8 @@ const plain=(v,tag)=>svg(v).replace(/ id="(body|arm)"/g,'').replace('id="dc"',`i
 function goto(name){
   clearLater();clearTimeout(idleT);sayTok++;hush();try{speechSynthesis.cancel()}catch(e){}
   clearTimeout(sayT);clearTimeout(hopT);drive(false);
-  ['home','game','reward','book'].forEach(n=>$(n).hidden=n!==name);
+  ['home','game','reward','book','event'].forEach(n=>$(n).hidden=n!==name);
+  $('fx').hidden=!(name===null||name==='home'||name==='event');
   document.querySelectorAll('.conf').forEach(e=>e.remove());
 }
 const balloon=c=>`<ellipse cx="60" cy="58" rx="42" ry="50" fill="${c}" ${st(3)}/><path d="M52 108l8 10l8-10z" fill="${c}" ${st(3)}/><path d="M60 118q-8 14 2 26" fill="none" stroke="#6b7280" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="44" cy="38" rx="9" ry="14" fill="rgba(255,255,255,.55)" transform="rotate(25 44 38)"/>`;
@@ -517,7 +561,7 @@ function goHome(){
   goto('home');
   const all=['find','sound','shadow','count','color'].every(doneToday);
   TILES.forEach(t=>$('t_'+t.id).classList.toggle('done',t.id!=='play'&&doneToday(t.id)));
-  $('bkN').textContent=save.stickers.length+'/'+ALL.length;
+  $('bkN').textContent=save.stickers.filter(id=>!id.startsWith('ev_')).length+'/'+ALL.length;$('evBtn').classList.toggle('done',doneToday('event'));
   $('bubble').textContent=all?'きょうは ぜんぶ できたね！':'なにして あそぶ？';
   if(ac)Promise.race([voicesP,new Promise(r=>setTimeout(r,1800))]).then(()=>{if(!$('home').hidden)speak([['k_home','なにして あそぶ？']])});
 }
@@ -526,6 +570,149 @@ function goPlay(){
   sayT=setTimeout(honk,say(vkey(cur.id),cur.name));
 }
 press($('sun'),()=>goHome());press($('gHome'),()=>goHome());press($('bkHome'),()=>goHome());press($('rwHome'),()=>goHome());
+/* きせつのイベント */
+const starP=(cx,cy,R,r,f,n=5,rot=-90)=>`<polygon points="${Array.from({length:n*2},(_,i)=>{const a=(rot+i*180/n)*Math.PI/180,q=i%2?r:R;return (cx+q*Math.cos(a)).toFixed(1)+','+(cy+q*Math.sin(a)).toFixed(1)}).join(' ')}" fill="${f}"/>`;
+const RAB=A.find(a=>a.id==='rabbit').art;
+const snowman=`${ci(50,70,24,'#f4f8ff')}${ci(50,34,17,'#f4f8ff')}<rect x="35" y="12" width="30" height="6" rx="3" fill="#454a5a"/><rect x="41" y="0" width="18" height="14" rx="3" fill="#454a5a"/>${ci(43,32,2.8,DOT)}${ci(57,32,2.8,DOT)}${pa('M50 36l15 3-15 3z','#ffa45e')}<rect x="34" y="48" width="32" height="7" rx="3.5" fill="#ee6f62"/><rect x="55" y="52" width="7" height="16" rx="3" fill="#ee6f62"/>${ci(50,66,2.6,DOT)}${ci(50,76,2.6,DOT)}`;
+const oni=c=>`${pa('M32 34l-5-20 14 12z','#fff1dc')}${pa('M68 34l5-20-14 12z','#fff1dc')}${ci(50,58,32,c)}${pa('M20 46Q24 20 50 22Q76 20 80 46Q66 34 50 36Q34 34 20 46Z','#2f323b')}${el(39,56,7,8,'#fff')}${el(61,56,7,8,'#fff')}${ci(40,58,3.4,DOT)}${ci(60,58,3.4,DOT)}${ln('M32 46l12 4M68 46l-12 4','#2f323b',3.4)}${pa('M34 72Q50 86 66 72Z','#7a2a2a')}${pa('M40 72l4 6 4-6zM52 72l4 6 4-6z','#fff')}`;
+const koi=c=>`${pa('M70 50L96 30L90 50L96 70Z',c)}${el(44,50,32,22,c)}${pa('M30 46Q44 30 60 46Q44 56 30 46Z','rgba(255,255,255,.28)')}${ci(24,46,6.5,'#fff')}${ci(23,47,3.2,DOT)}<g fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2.4" stroke-linecap="round"><path d="M46 58q6-6 12 0M56 54q6-6 12 0M40 64q6-6 12 0"/></g>${pa('M40 70Q46 86 58 80Q54 72 52 68Z','rgba(0,0,0,.14)')}`;
+const hana=Array.from({length:12},(_,i)=>{const a=i*30*Math.PI/180,c=['#ee6f62','#ffd96a','#6fa3e8','#f6a9c0'][i%4];return `<path d="M${(50+12*Math.cos(a)).toFixed(1)} ${(50+12*Math.sin(a)).toFixed(1)}L${(50+34*Math.cos(a)).toFixed(1)} ${(50+34*Math.sin(a)).toFixed(1)}" stroke="${c}" stroke-width="5.5" stroke-linecap="round"/>${ci((50+43*Math.cos(a)).toFixed(1),(50+43*Math.sin(a)).toFixed(1),3.4,c)}`}).join('')+ci(50,50,7,'#ffd96a');
+const sakura=Array.from({length:5},(_,i)=>`<path transform="rotate(${i*72} 50 50)" d="M50 52C34 40 36 12 50 16C64 12 66 40 50 52Z" fill="#f9b8cc"/>`).join('')+ci(50,50,6,'#ffe38a')+Array.from({length:5},(_,i)=>{const a=(i*72-90)*Math.PI/180;return ci((50+12*Math.cos(a)).toFixed(1),(50+12*Math.sin(a)).toFixed(1),2,'#ee82a6')}).join('');
+const dollFace=`${ci(50,36,16,'#fff1dc')}${ci(44,38,2.2,DOT)}${ci(56,38,2.2,DOT)}${ci(40,43,3.2,'#f6a9c0')}${ci(60,43,3.2,'#f6a9c0')}`;
+const EVENTS=[
+ {id:'shogatsu',name:'おしょうがつ',r:[[1229,1231],[101,107]],bg:['#ffe3a3','#ffc2c2'],fx:{t:'star',cs:['#ffd96a','#ee6f62','#fff']},tile:'#ffd96a',items:[
+  {id:'daruma',name:'だるま',g:`${el(50,58,34,36,'#e8493e')}${el(50,50,22,19,'#fff1dc')}${ci(42,50,3.4,DOT)}${ci(58,50,3.4,DOT)}${ln('M34 40q8-5 14-1M66 40q-8-5-14-1','#2f323b',3)}${ln('M42 60q8 5 16 0','#d9822b',3)}${pa('M22 76Q50 92 78 76Q76 86 50 92Q24 86 22 76Z','#ffd96a')}`},
+  {id:'kagami',name:'かがみもち',g:`<rect x="22" y="84" width="56" height="7" rx="3" fill="#c8a46e"/>${el(50,74,34,14,'#f1e9e4')}${el(50,70,34,13,'#fffafa')}${el(50,54,24,11,'#f1e9e4')}${el(50,51,24,10.5,'#fffafa')}${ci(50,38,12,'#ffa45e')}${el(58,24,9,4.5,'#59c27f',-25)}`},
+  {id:'tako',name:'たこ',g:`${pa('M50 6L84 40L50 74L16 40Z','#ffd96a')}${ln('M50 6V74M16 40H84','#ee6f62',4)}${ln('M50 74q-10 8 0 14t0 10','#6fa3e8',4)}${pa('M30 24l20 16-20 16z','rgba(255,255,255,.3)')}`},
+ ]},
+ {id:'fuyu',name:'ふゆ',r:[[108,131],[204,224]],bg:['#bcdcf5','#e7f4fb'],fx:{t:'snow',cs:['#fff']},tile:'#bcdcf5',items:[
+  {id:'snowman',name:'ゆきだるま',g:snowman},
+  {id:'snow',name:'ゆき',g:`<g stroke="#7fbff0" stroke-width="5.5" stroke-linecap="round">${[0,60,120].map(a=>`<path transform="rotate(${a} 50 50)" d="M50 8V92M42 18l8 8 8-8M42 82l8-8 8 8"/>`).join('')}</g>${ci(50,50,6,'#7fbff0')}`},
+  {id:'mikan',name:'みかん',g:`${ci(50,56,30,'#ffa45e')}${el(40,46,9,6,'rgba(255,255,255,.35)',-30)}<rect x="48" y="22" width="4" height="9" rx="2" fill="#6b8e3a"/>${el(60,24,11,5.5,'#59c27f',-18)}`},
+ ]},
+ {id:'setsubun',name:'せつぶん',r:[[201,203]],bg:['#ffd9b3','#ffeccc'],fx:{t:'snow',cs:['#c9985a','#f3dcae']},tile:'#ffc27a',items:[
+  {id:'akaoni',name:'あかおに',g:oni('#ee6f62')},
+  {id:'aooni',name:'あおおに',g:oni('#6fa3e8')},
+  {id:'mame',name:'まめ',g:`<rect x="14" y="52" width="72" height="34" rx="5" fill="#c9985a"/><rect x="20" y="56" width="60" height="10" rx="3" fill="#a8763e"/>${[[28,46,-20],[42,40,10],[56,43,-10],[70,46,25],[48,32,0],[34,34,15],[62,34,-15]].map(([x,y,a])=>el(x,y,7,5,'#f3dcae',a)).join('')}`},
+ ]},
+ {id:'hina',name:'ひなまつり',r:[[225,229],[301,303]],bg:['#ffd9e8','#fff0f6'],fx:{t:'petal',cs:['#f9b8cc','#ffd0df']},tile:'#ffc0d9',items:[
+  {id:'odairi',name:'おだいりさま',g:`${pa('M24 94L36 56H64L76 94Z','#454a6a')}${pa('M44 56h12l-6 14z','#ffd96a')}${pa('M32 36q0-22 18-22t18 22q-4-8-18-8t-18 8z','#2f323b')}${pa('M38 18L50 2L62 18Z','#2f323b')}${dollFace}<rect x="60" y="66" width="5" height="22" rx="2" fill="#ffd96a"/>`},
+  {id:'ohina',name:'おひなさま',g:`${pa('M20 94L34 56H66L80 94Z','#ee82a6')}${pa('M34 56H66L62 66H38Z','#ffd96a')}${pa('M30 36q0-22 20-22t20 22q-4-8-20-8t-20 8z','#2f323b')}${pa('M38 18h24l-3 7H41z','#ffd96a')}${dollFace}`},
+  {id:'hishi',name:'ひしもち',g:`${pa('M50 60L78 78L50 96L22 78Z','#8fd98a')}${pa('M50 36L78 54L50 72L22 54Z','#fffafa')}${pa('M50 12L78 30L50 48L22 30Z','#f6a9c0')}`},
+ ]},
+ {id:'sakura',name:'おはなみ',r:[[304,415]],bg:['#ffe3ee','#e8f7d9'],fx:{t:'petal',cs:['#f9b8cc','#ffd0df','#fff']},tile:'#ffc0d9',items:[
+  {id:'sakura',name:'さくら',g:sakura},
+  {id:'dango',name:'おだんご',g:`<rect x="47" y="4" width="6" height="92" rx="3" fill="#c9985a"/>${ci(50,26,16,'#f6a9c0')}${ci(50,52,16,'#fffafa')}${ci(50,78,16,'#8fd98a')}`},
+  {id:'chou',name:'ちょうちょ',g:`${el(32,38,22,18,'#ffb36b',-22)}${el(68,38,22,18,'#ffb36b',22)}${el(37,64,16,14,'#ffd96a',20)}${el(63,64,16,14,'#ffd96a',-20)}${ci(30,36,6,'#fff1dc')}${ci(70,36,6,'#fff1dc')}${el(50,52,4.5,22,'#454a5a')}${ln('M48 32q-6-14-12-16M52 32q6-14 12-16','#454a5a',2.6)}`},
+ ]},
+ {id:'kodomo',name:'こどものひ',r:[[416,505]],bg:['#a9dcff','#e3f6c9'],fx:{t:'leaf',cs:['#7fdc7a','#a8e89a']},tile:'#a9dcff',items:[
+  {id:'akagoi',name:'あかい こいのぼり',g:koi('#ee6f62')},
+  {id:'aogoi',name:'あおい こいのぼり',g:koi('#6fa3e8')},
+  {id:'kabuto',name:'かぶと',g:`${pa('M14 70Q8 90 24 92L32 72Z','#b5392d')}${pa('M86 70Q92 90 76 92L68 72Z','#b5392d')}${pa('M16 62Q18 26 50 22Q82 26 84 62Z','#d9483b')}${pa('M50 24L34 4L42 28Z','#ffd96a')}${pa('M50 24L66 4L58 28Z','#ffd96a')}<rect x="12" y="58" width="76" height="12" rx="5" fill="#454a5a"/>${ci(50,42,7,'#ffd96a')}`},
+ ]},
+ {id:'tsuyu',name:'あめのひ',r:[[506,630]],bg:['#c3d3e6','#a6bfd6'],fx:{t:'rain',cs:['#7fb6e8']},tile:'#a6c8e8',items:[
+  {id:'katatsumuri',name:'かたつむり',g:`<rect x="8" y="66" width="76" height="16" rx="8" fill="#e8d6b8"/>${ci(16,62,10,'#e8d6b8')}${ln('M12 54L9 42M20 54L24 42','#c9b48f',3)}${ci(9,41,3,'#c9b48f')}${ci(24,41,3,'#c9b48f')}${ci(14,60,2.4,DOT)}${ci(60,52,26,'#f4a259')}${ln('M60 52m-3 0a3 3 0 1 1 6 0a8 8 0 1 1-16 0a13 13 0 1 1 26 0','#d9822b',3.4)}`},
+  {id:'ajisai',name:'あじさい',g:`${el(24,84,16,8,'#59c27f',-20)}${el(76,84,16,8,'#59c27f',20)}${[[30,36],[50,30],[70,36],[24,54],[42,50],[60,50],[78,54],[34,68],[52,68],[70,68],[50,82]].map(([x,y],i)=>ci(x,y,10,['#8fb4f0','#a98be8','#79a5ee','#b79df0'][i%4])).join('')}`},
+  {id:'teruteru',name:'てるてるぼうず',g:`${pa('M24 94Q28 54 50 48Q72 54 76 94Q66 88 59 94Q50 86 41 94Q34 88 24 94Z','#f4f6fb')}${ci(50,32,18,'#fbfcff')}<rect x="36" y="46" width="28" height="6" rx="3" fill="#ee6f62"/>${ci(43,32,2.6,DOT)}${ci(57,32,2.6,DOT)}${ln('M44 40q6 5 12 0','#7b8299',2.6)}${ci(38,38,3,'#f6a9c0')}${ci(62,38,3,'#f6a9c0')}`},
+ ]},
+ {id:'tanabata',name:'たなばた',r:[[701,707]],bg:['#25306b','#5b4fa0'],fx:{t:'star',cs:['#ffd96a','#fff','#bfe0ff']},tile:'#b79df0',items:[
+  {id:'sasa',name:'ささ',g:`<rect x="46" y="2" width="8" height="94" rx="4" fill="#6fcf97"/>${ln('M40 30h20M40 62h20','#4fb37a',3)}${el(70,22,18,6,'#59c27f',-25)}${el(30,44,18,6,'#59c27f',25)}${el(72,68,18,6,'#59c27f',-25)}<rect x="62" y="32" width="10" height="26" rx="2" fill="#f6a9c0"/><rect x="24" y="52" width="10" height="26" rx="2" fill="#ffd96a"/>`},
+  {id:'hoshi',name:'ほし',g:`${starP(50,52,44,20,'#ffd96a')}${ci(42,54,2.8,DOT)}${ci(58,54,2.8,DOT)}${ci(36,60,3.4,'#f4a259')}${ci(64,60,3.4,'#f4a259')}${ln('M44 62q6 5 12 0','#b86a1d',2.6)}`},
+  {id:'tanzaku',name:'たんざく',g:`<rect x="12" y="12" width="22" height="76" rx="3" fill="#f6a9c0"/><rect x="39" y="6" width="22" height="82" rx="3" fill="#ffd96a"/><rect x="66" y="12" width="22" height="76" rx="3" fill="#6fa3e8"/>${ln('M23 2v14M50 0v10M77 2v14','#fff',2.6)}${ln('M18 34h10M18 46h10M18 58h10M45 30h10M45 42h10M45 54h10M72 34h10M72 46h10M72 58h10','rgba(255,255,255,.7)',3)}`},
+ ]},
+ {id:'natsu',name:'なつ',r:[[708,831]],bg:['#7fd3ff','#ffe9a8'],fx:{t:'bubble',cs:['#fff']},tile:'#7fd3ff',items:[
+  {id:'hanabi',name:'はなび',g:hana},
+  {id:'suika',name:'すいか',g:`<g transform="translate(0 14)"><path d="M6 30H94A44 44 0 0 1 6 30Z" fill="#4fb37a"/><path d="M11 30H89A39 39 0 0 1 11 30Z" fill="#e8f5df"/><path d="M15 30H85A35 35 0 0 1 15 30Z" fill="#ee6f62"/>${[[34,46,10],[50,54,0],[66,46,-10],[42,38,0],[58,38,0]].map(([x,y,a])=>el(x,y,3,5.2,DOT,a)).join('')}</g>`},
+  {id:'kingyo',name:'きんぎょ',g:`${pa('M62 50Q84 26 94 36Q84 50 94 64Q84 74 62 50Z','#ffb07a')}${el(42,50,28,22,'#ff8a4c')}${pa('M36 28Q44 14 54 30Z','#ffb07a')}${pa('M38 70Q46 84 54 70Z','#ffb07a')}${ci(26,46,6,'#fff')}${ci(25,47,3,DOT)}${ln('M18 56q4 4 8 1','#c95a1f',2.6)}${ci(12,26,4,'rgba(255,255,255,.7)')}${ci(18,14,2.6,'rgba(255,255,255,.7)')}`},
+ ]},
+ {id:'tsuki',name:'おつきみ',r:[[901,1005]],bg:['#2a2f63','#4c5aa5'],fx:{t:'star',cs:['#fff1a8','#fff']},tile:'#fff1a8',items:[
+  {id:'tsuki',name:'おつきさま',g:`${ci(50,50,38,'#fff1a8')}${ci(36,38,8,'#f3de84')}${ci(62,60,10,'#f3de84')}${ci(60,30,5,'#f3de84')}${ci(34,64,4,'#f3de84')}`},
+  {id:'usagi',name:'うさぎ',g:`<g transform="translate(-20 4) scale(.7)">${RAB}</g>`},
+  {id:'dango',name:'おだんご',g:`<rect x="16" y="86" width="68" height="8" rx="3" fill="#c9985a"/>${[[30,74],[50,74],[70,74],[40,54],[60,54],[50,34]].map(([x,y])=>ci(x,y,13.5,'#fffaf0')).join('')}`},
+ ]},
+ {id:'aki',name:'あき',r:[[1006,1019],[1101,1130]],bg:['#ffd9a3','#ffb98a'],fx:{t:'leaf',cs:['#ee6f62','#ffa45e','#ffd96a','#d9822b']},tile:'#ffb98a',items:[
+  {id:'momiji',name:'もみじ',g:`${starP(50,50,44,18,'#ee6f62',5)}${ln('M50 52V94','#b5392d',4)}${ln('M50 52L30 36M50 52L70 36','#d9483b',2.6)}`},
+  {id:'donguri',name:'どんぐり',g:`${el(50,64,22,26,'#c98a52')}${pa('M24 52Q24 28 50 28Q76 28 76 52Z','#8a5a3b')}<rect x="48" y="14" width="4" height="14" rx="2" fill="#6b4529"/>${ci(38,40,2.2,'#6b4529')}${ci(50,36,2.2,'#6b4529')}${ci(62,40,2.2,'#6b4529')}`},
+  {id:'kinoko',name:'きのこ',g:`${pa('M36 52H64L68 92H32Z','#fff1dc')}${pa('M8 56Q8 12 50 12Q92 12 92 56Z','#ee6f62')}${ci(32,36,8,'#fffafa')}${ci(58,28,9,'#fffafa')}${ci(74,46,6.5,'#fffafa')}${ci(46,48,5,'#fffafa')}`},
+ ]},
+ {id:'halloween',name:'はろうぃん',r:[[1020,1031]],bg:['#3b2a63','#7a3d8a'],fx:{t:'star',cs:['#ffa13d','#fff','#c58bff']},tile:'#ffa13d',items:[
+  {id:'kabocha',name:'かぼちゃ',g:`<rect x="46" y="14" width="8" height="16" rx="3" fill="#6fb35a"/>${el(50,58,40,32,'#ffa13d')}${el(30,58,14,30,'#f08b1f')}${el(70,58,14,30,'#f08b1f')}${el(50,58,12,32,'#ffa13d')}${pa('M30 48l12 0-6 12z','#3b2a1a')}${pa('M58 48l12 0-6 12z','#3b2a1a')}${pa('M32 68l9 7 9-7 9 7 9-7v7q-18 14-36 0z','#3b2a1a')}`},
+  {id:'obake',name:'おばけ',g:`${pa('M20 92V46Q20 12 50 12Q80 12 80 46V92L69 83L59 92L50 83L41 92L31 83Z','#f6f8ff')}${el(40,44,4.4,6.5,DOT)}${el(60,44,4.4,6.5,DOT)}${el(50,62,6,8,DOT)}${ci(32,56,4.4,'#f6a9c0')}${ci(68,56,4.4,'#f6a9c0')}`},
+  {id:'koumori',name:'こうもり',g:`${pa('M42 52Q24 22 2 40Q14 44 14 58Q22 54 30 64Q34 58 42 64Z','#6a58a8')}${pa('M58 52Q76 22 98 40Q86 44 86 58Q78 54 70 64Q66 58 58 64Z','#6a58a8')}${pa('M42 36L44 22L50 32L56 22L58 36Z','#5a4a8a')}${el(50,54,11,16,'#5a4a8a')}${ci(45,48,2.8,'#ffd96a')}${ci(55,48,2.8,'#ffd96a')}`},
+ ]},
+ {id:'xmas',name:'くりすます',r:[[1201,1228]],bg:['#1f3b73','#4a74c9'],fx:{t:'snow',cs:['#fff']},tile:'#59c27f',items:[
+  {id:'tree',name:'くりすます つりー',g:`<rect x="43" y="76" width="14" height="16" rx="3" fill="#a8683c"/>${pa('M50 14L72 42H28Z','#59c27f')}${pa('M50 30L78 62H22Z','#45b06d')}${pa('M50 48L84 80H16Z','#389e5e')}${starP(50,12,10,4.5,'#ffd96a')}${ci(44,60,4,'#ee6f62')}${ci(58,46,3.6,'#ffd96a')}${ci(36,76,4,'#6fa3e8')}${ci(62,72,4,'#ee6f62')}${ci(50,66,3.6,'#ffd96a')}`},
+  {id:'present',name:'ぷれぜんと',g:`<rect x="18" y="42" width="64" height="46" rx="4" fill="#ee6f62"/><rect x="13" y="32" width="74" height="16" rx="4" fill="#d95548"/><rect x="44" y="32" width="12" height="56" fill="#ffd96a"/>${el(40,24,12,8,'#ffd96a',-25)}${el(60,24,12,8,'#ffd96a',25)}${ci(50,28,5,'#f2bb3f')}`},
+  {id:'snowman',name:'ゆきだるま',g:snowman},
+ ]},
+];
+
+EVENTS.forEach(e=>{e.say=e.name+'だよ！';e.items.forEach(it=>{it.id='ev_'+e.id+'_'+it.id;it.art=it.g;it.vb='0 0 100 100';it.fly=1;it.cat='e'})});
+const EVITEMS=EVENTS.flatMap(e=>e.items);
+function pickEvent(){
+  try{const q=new URLSearchParams(location.search).get('event');const e=EVENTS.find(x=>x.id===q);if(e)return e}catch(x){}
+  const d=new Date(),n=(d.getMonth()+1)*100+d.getDate();
+  return EVENTS.find(e=>e.r.some(([a,b])=>n>=a&&n<=b))||EVENTS[0];
+}
+const EV=pickEvent();
+$('fx').replaceChildren(...Array.from({length:EV.fx.t==='rain'?26:16},(_,i)=>{
+  const t=EV.fx.t,e=document.createElement('i'),r=Math.random,s=t==='rain'?5+r()*4:t==='bubble'?10+r()*18:8+r()*(t==='snow'?9:14);
+  e.className=t;
+  e.style.cssText=`--x:${(r()*100).toFixed(1)}%;--s:${s.toFixed(1)}px;--d:${(t==='rain'?1.1+r()*.6:7+r()*7).toFixed(1)}s;--dl:-${(r()*12).toFixed(1)}s;--c:${EV.fx.cs[i%EV.fx.cs.length]};--sw:${t==='rain'?0:(r()*80-40).toFixed(0)}px;--rot:${t==='rain'?0:(r()*540-270).toFixed(0)}deg`;
+  return e;
+}));
+const evBtn=$('evBtn');
+evBtn.style.background=EV.tile;evBtn.setAttribute('aria-label',EV.name);
+evBtn.innerHTML=`<span class="ic">${EV.items.map((it,i)=>plain(it,'bn'+i)).join('')}</span><span>${EV.name}</span><span class="ok">${ICON.hana}</span>`;
+press(evBtn,()=>{const ms=speak([['k_evg_'+EV.id,EV.say]]);later(startEvent,Math.min(ms,1100))});
+$('eHome').innerHTML=ICON.home;press($('eHome'),()=>goHome());
+let E={},evUid=0;
+function startEvent(){
+  goto('event');E={n:0,k:0,order:shuffle(EV.items)};
+  $('event').style.background=`linear-gradient(${EV.bg[0]},${EV.bg[1]})`;
+  $('eStars').innerHTML=Array(5).fill(`<i><svg viewBox="0 0 40 40" aria-hidden="true">${STAR}</svg></i>`).join('');
+  $('eHead').innerHTML=`<div class="say"><div class="mini">${MASCOT}</div><div class="nm" style="font-size:min(8vmin,${(100/(EV.name.length+6)).toFixed(1)}vw)">${EV.name}</div></div>`;
+  $('eArea').replaceChildren();
+  speak([['k_evg_'+EV.id,EV.say],['k_ev_touch','さわってみてね！']]);
+  later(spawnEv,700);
+}
+function spawnEv(){
+  if($('event').hidden)return;
+  const area=$('eArea');
+  if(area.querySelectorAll('.eit:not(.pop)').length<3&&E.n<5){
+    const it=E.order[E.k++%E.order.length],b=document.createElement('button');
+    b.className='eit';b.setAttribute('aria-label',it.name);b.style.setProperty('--t',(8+Math.random()*3).toFixed(1)+'s');
+    b.innerHTML=plain(it,'e'+(evUid++));area.appendChild(b);
+    b.style.left=Math.random()*Math.max(0,area.clientWidth-b.offsetWidth)+'px';
+    press(b,()=>tapEv(it,b));
+    later(()=>b.remove(),11500);
+  }
+  later(spawnEv,1500);
+}
+function tapEv(it,b){
+  if(b.classList.contains('pop')||E.n>=5)return;
+  const r=b.getBoundingClientRect(),ar=$('eArea').getBoundingClientRect();
+  b.style.top=(r.top-ar.top)+'px';b.classList.add('pop');
+  for(let i=0;i<8;i++){const d=document.createElement('i');d.className='spark';d.style.left=(r.left-ar.left+r.width/2)+'px';d.style.top=(r.top-ar.top+r.height/2)+'px';
+    d.style.setProperty('--dx',(Math.cos(i*.785)*90)+'px');d.style.setProperty('--dy',(Math.sin(i*.785)*90)+'px');$('eArea').appendChild(d);later(()=>d.remove(),1000)}
+  const f=[523,587,659,784,880,988][Math.random()*6|0];tone(0,.3,f,{vol:.22,h:[1,.3],keep:false});tone(.09,.3,f*1.5,{vol:.18,h:[1,.3],keep:false});
+  say(vkey(it.id),it.name);
+  $('eStars').children[E.n].classList.add('on');E.n++;
+  if(E.n===5)later(finishEvent,1500);
+}
+function finishEvent(){
+  const owned=new Set(save.stickers),fresh=EV.items.filter(v=>!owned.has(v.id)),pool=fresh.length?fresh:EV.items,item=pool[Math.random()*pool.length|0];
+  if(!owned.has(item.id))save.stickers.push(item.id);
+  const t=today();save.days[t]=save.days[t]||[];if(!save.days[t].includes('event'))save.days[t].push('event');
+  Object.keys(save.days).sort().slice(0,-14).forEach(k=>delete save.days[k]);persist();
+  goto('reward');
+  $('sticker').innerHTML=plain(item,'r');$('rwName').textContent=item.name;
+  $('rwAgain').onpointerdown=e=>{e.preventDefault();unlock();startEvent()};
+  confetti();
+  [523,659,784,1047,1319].forEach((f,i)=>tone(i*.12,.45,f,{vol:.25,h:[1,.3],keep:false}));
+  speak([['k_clear','ぜんぶ できたね！ しーるを あげるよ！'],['k_sticker','しーるげっと！'],[vkey(item.id),item.name]],700);
+}
+
 
 /* みっしょん(5もん) */
 let G={};
@@ -630,8 +817,9 @@ press($('rwBook'),()=>openBook());
 /* しーる帳 */
 function openBook(){
   goto('book');
-  $('bkCount').textContent=save.stickers.length+' / '+ALL.length;
-  $('slots').replaceChildren(...ALL.map((v,k)=>{
+  const base=save.stickers.filter(id=>!id.startsWith('ev_'));
+  $('bkCount').textContent=base.length+' / '+ALL.length;
+  const mk=(v,k)=>{
     const own=save.stickers.includes(v.id),b=document.createElement('button');
     b.className='slot '+(own?'own':'lock');b.setAttribute('aria-label',own?v.name:'まだ');b.innerHTML=plain(v,'b'+k);
     press(b,()=>{
@@ -640,7 +828,10 @@ function openBook(){
       clearLater();const ms=speak([[vkey(v.id),v.name]]);later(()=>playItemSound(v,1500),ms);
     });
     return b;
-  }));
+  };
+  const nodes=ALL.map(mk),evShow=EVITEMS.filter(v=>save.stickers.includes(v.id)||EV.items.includes(v));
+  if(evShow.length){const sp=document.createElement('div');sp.className='sep';sp.textContent='きせつの しーる';nodes.push(sp,...evShow.map((v,k)=>mk(v,'e'+k)))}
+  $('slots').replaceChildren(...nodes);
 }
 setMode('car');
 let lock;
