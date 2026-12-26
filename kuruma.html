@@ -223,6 +223,48 @@ button:focus-visible{outline:5px solid var(--ink);outline-offset:2px}
 .sep{grid-column:1/-1;text-align:center;font-weight:800;font-size:clamp(18px,4.4vmin,32px);padding:8px 0 2px}
 #slots{overflow-y:auto;padding-bottom:10px}
 @media (orientation:landscape) and (max-height:500px){#mascot svg{width:58px}#bubble{padding:2px 14px;font-size:20px}#evBtn{height:42px;border-width:5px;font-size:22px}#evBtn .ic svg{height:34px}#home{gap:6px}#home #credit{font-size:8px;line-height:1.2}}
+
+/* ごみしゅうしゅうしゃ ゲーム */
+#gt{background:#bfe9ff}
+#gtStars{display:flex;gap:6px}
+#gtStars i{display:block;width:clamp(30px,7vmin,52px);aspect-ratio:1}
+#gtStars svg{display:block;width:100%;height:100%}
+#gtStars path{fill:#fff;fill-opacity:.55;stroke:var(--ink);stroke-width:2.5;transition:fill .2s}
+#gtStars i.on path{fill:#ffd23f;fill-opacity:1}
+#gtStars i.on{animation:pop2 .6s ease-out}
+#gtScene{flex:1;min-height:0;position:relative;overflow:hidden;border-radius:26px;border:6px solid var(--ink);background:linear-gradient(#bfe9ff 0 38%,#a9dc8a 38% 58%,#eadfc6 58% 63%,#6b7080 63%);touch-action:manipulation}
+#gtClouds{position:absolute;left:0;right:0;top:3%;height:26%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100'%3E%3Cg fill='%23fff'%3E%3Cellipse cx='70' cy='58' rx='46' ry='20'/%3E%3Ccircle cx='58' cy='42' r='20'/%3E%3Ccircle cx='88' cy='46' r='16'/%3E%3Cellipse cx='290' cy='34' rx='36' ry='15'/%3E%3Ccircle cx='280' cy='24' r='14'/%3E%3Ccircle cx='304' cy='26' r='11'/%3E%3C/g%3E%3C/svg%3E") 0 0/400px 100% repeat-x}
+#gtRoad{position:absolute;left:0;right:0;top:63%;bottom:0;background:linear-gradient(90deg,#fff 0 44px,transparent 44px) 0 78%/120px 6px repeat-x}
+#gtWorld{position:absolute;left:0;top:0;bottom:0;width:1px;will-change:transform}
+#gtWorld .hs,#gtWorld .tr{position:absolute;bottom:42%}
+#gtWorld svg{display:block;width:100%;height:auto}
+.gtPile{position:absolute;bottom:35%;padding:0;border:0;background:none;pointer-events:none}
+.gtPile.on{pointer-events:auto;animation:gthint .7s ease-in-out infinite alternate}
+.gtPile .bag{position:absolute;display:block;height:auto;overflow:visible}
+@keyframes gthint{to{transform:translateY(-10px) scale(1.06)}}
+#gtTruck{position:absolute;right:4%;bottom:3%}
+#gtTruck svg{display:block;width:100%;height:auto;overflow:visible}
+#gtGate{transform-box:view-box;transform-origin:56px 26px;transition:transform .55s cubic-bezier(.3,1.4,.5,1)}
+#gtTruck.open #gtGate{transform:rotate(46deg)}
+#gtTruck.bump svg{animation:gtbump .35s ease-out}
+@keyframes gtbump{35%{transform:scale(1.03,.95)}}
+#gtTruck.squash svg{animation:gtsq .5s ease-out}
+@keyframes gtsq{30%{transform:scale(1.05,.93)}60%{transform:scale(.98,1.03)}}
+#gtFly{position:absolute;inset:0;pointer-events:none;z-index:3}
+#gtFly .bag{position:absolute;display:block}
+#gtMsg{position:absolute;top:10px;left:50%;transform:translateX(-50%);max-width:94%;white-space:nowrap;background:#fff;border:5px solid var(--ink);border-radius:999px;padding:4px 18px;font-weight:800;font-size:clamp(18px,4.6vmin,30px);z-index:4}
+#gtMsg:empty{display:none}
+#gtBtn{position:absolute;left:3%;bottom:3%;width:var(--bs,96px);aspect-ratio:1;border-radius:50%;border:6px solid var(--ink);background:#ff5d5d;box-shadow:0 8px 0 #b73535;color:#fff;font-weight:800;font-size:calc(var(--bs,96px)*.24);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:0;z-index:4;animation:gtpulse .7s ease-in-out infinite alternate}
+#gtBtn svg{width:34%;height:auto;display:block}
+#gtBtn:active{transform:translateY(5px);box-shadow:0 3px 0 #b73535;animation:none}
+@keyframes gtpulse{to{transform:scale(1.1)}}
+#gtGo{position:relative;width:clamp(64px,12vmin,100px);height:clamp(64px,12vmin,100px);flex:0 0 auto;padding:6px;background:#cfe6ff}
+#gtGo.done .ok{display:block}
+#gtGo .ok{width:30px;right:-6px;top:-8px}
+#btm{gap:8px}#btm #bookBtn{white-space:nowrap}
+@media (max-width:500px){#gtGo,#muteBtn{width:58px;height:58px}#btm #bookBtn span:nth-child(2){font-size:min(5vw,20px)}}
+@media (orientation:landscape) and (max-height:500px){#gtMsg{top:6px;padding:0 14px;border-width:4px}}
+@media (prefers-reduced-motion:reduce){.gtPile.on,#gtBtn{animation:none}}
 </style>
 
 </head><body>
@@ -245,7 +287,7 @@ button:focus-visible{outline:5px solid var(--ink);outline-offset:2px}
   <div id="hHead"><div id="mascot"></div><div id="bubble">なにして あそぶ？</div></div>
   <button id="evBtn"></button>
   <div id="tiles"></div>
-  <div id="btm"><button id="bookBtn" aria-label="しーるちょう"></button><button id="muteBtn" class="rnd" aria-label="おと"></button></div>
+  <div id="btm"><button id="bookBtn" aria-label="しーるちょう"></button><button id="gtGo" class="rnd" aria-label="ごみしゅうしゅうしゃ"></button><button id="muteBtn" class="rnd" aria-label="おと"></button></div>
   <small id="credit">声: VOICEVOX:雨晴はう ／ 音: ESC-50 (CC BY-NC 3.0, 短く切り出して音量を調整) senorstudy (CC0) freesound.org/people/senorstudy/sounds/172649/　daveincamas (CC-BY) freesound.org/people/daveincamas/sounds/43807/　BoilingSand (CC-BY) freesound.org/people/BoilingSand/sounds/50661/　alukahn (CC-BY) freesound.org/people/alukahn/sounds/144137/</small>
 </section>
 <section id="game" class="screen" hidden>
@@ -261,6 +303,15 @@ button:focus-visible{outline:5px solid var(--ink);outline-offset:2px}
   <div class="bar"><button id="eHome" class="rnd" aria-label="ほーむ"></button><div id="eStars"></div><span class="rnd" style="visibility:hidden"></span></div>
   <div id="eHead"></div>
   <div id="eArea"></div>
+</section>
+<section id="gt" class="screen" hidden>
+  <div class="bar"><button id="gtHome" class="rnd" aria-label="ほーむ"></button><div id="gtStars"></div><span class="rnd" style="visibility:hidden"></span></div>
+  <div id="gtScene">
+    <div id="gtClouds"></div><div id="gtRoad"></div><div id="gtWorld"></div>
+    <div id="gtTruck"></div><div id="gtFly"></div>
+    <div id="gtMsg"></div>
+    <button id="gtBtn" hidden aria-label="しめる"></button>
+  </div>
 </section>
 <section id="book" class="screen" hidden>
   <div id="bkHead"><button id="bkHome" class="rnd" aria-label="ほーむ"></button><div id="bkTitle">しーるちょう</div><div id="bkCount"></div></div>
@@ -524,7 +575,7 @@ const plain=(v,tag)=>svg(v).replace(/ id="(body|arm)"/g,'').replace('id="dc"',`i
 function goto(name){
   clearLater();clearTimeout(idleT);sayTok++;hush();try{speechSynthesis.cancel()}catch(e){}
   clearTimeout(sayT);clearTimeout(hopT);drive(false);
-  ['home','game','reward','book','event'].forEach(n=>$(n).hidden=n!==name);
+  ['home','game','reward','book','event','gt'].forEach(n=>$(n).hidden=n!==name);
   $('fx').hidden=!(name===null||name==='home'||name==='event');
   document.querySelectorAll('.conf').forEach(e=>e.remove());
 }
@@ -562,7 +613,7 @@ function goHome(){
   goto('home');
   const all=['find','sound','shadow','count','color'].every(doneToday);
   TILES.forEach(t=>$('t_'+t.id).classList.toggle('done',t.id!=='play'&&doneToday(t.id)));
-  $('bkN').textContent=save.stickers.filter(id=>!id.startsWith('ev_')).length+'/'+ALL.length;$('evBtn').classList.toggle('done',doneToday('event'));
+  $('bkN').textContent=save.stickers.filter(id=>!id.startsWith('ev_')).length+'/'+ALL.length;$('evBtn').classList.toggle('done',doneToday('event'));$('gtGo').classList.toggle('done',doneToday('gt'));
   $('bubble').textContent=all?'きょうは ぜんぶ できたね！':'なにして あそぶ？';
   if(ac)Promise.race([voicesP,new Promise(r=>setTimeout(r,1800))]).then(()=>{if(!$('home').hidden)speak([['k_home','なにして あそぶ？']])});
 }
@@ -656,6 +707,7 @@ function pickEvent(){
   return EVENTS.find(e=>e.r.some(([a,b])=>n>=a&&n<=b))||EVENTS[0];
 }
 const EV=pickEvent();
+VOICE_KEYS.push('k_ev_touch','k_evg_'+EV.id,...EV.items.map(v=>'k_'+v.id));
 $('fx').replaceChildren(...Array.from({length:EV.fx.t==='rain'?26:16},(_,i)=>{
   const t=EV.fx.t,e=document.createElement('i'),r=Math.random,s=t==='rain'?5+r()*4:t==='bubble'?10+r()*18:8+r()*(t==='snow'?9:14);
   e.className=t;
@@ -814,6 +866,124 @@ function finish(){
 }
 press($('gAgain'),()=>{if(!G.locked)askQ(false)});
 press($('rwBook'),()=>openBook());
+
+
+/* ごみしゅうしゅうしゃ ゲーム: 道をはしる → いえのごみをタップ → ぼたんでうしろがしまる → つぎのいえへ */
+VOICE_KEYS.push('k_gt_go','k_gt_start','k_gt_tap','k_gt_poi','k_gt_btn','k_gt_close','k_gt_next');
+const GTV=V.find(v=>v.id==='garbage');
+const GT_REAR='<path d="M56 24L30 38Q22 42 20 52L12 84Q11 92 19 92H60Z" fill="#6fa3e8"/><path d="M42 30L56 88" stroke="#4f86d0" stroke-width="6" stroke-linecap="round"/><rect x="22" y="62" width="14" height="10" rx="2" fill="#4f86d0"/>';
+const gtTruckSVG=()=>svg(GTV).replace(GT_REAR,'<path d="M56 24L30 38Q22 42 20 52L12 84Q11 92 19 92H60Z" fill="#35527f"/><g id="gtGate">'+GT_REAR+'</g>');
+const BAGC=[['#7ed957','#5fb83f'],['#ff9ec4','#e873a3'],['#7fb8ff','#5a96e6'],['#ffd23f','#e3b520']];
+const bagSVG=(i,cls)=>{const[c,d]=BAGC[i%4];return `<svg class="${cls}" viewBox="0 0 60 70" aria-hidden="true"><path d="M10 26Q3 42 8 56Q13 67 30 67Q47 67 52 56Q57 42 50 26Q40 21 30 23Q20 21 10 26Z" fill="${c}"/><path d="M22 24Q20 10 27 5L31 14Q37 7 41 11Q37 18 38 24Z" fill="${d}"/><ellipse cx="19" cy="42" rx="5" ry="11" fill="#fff" opacity=".35"/><circle cx="36" cy="46" r="3" fill="${DOT}"/><circle cx="46" cy="46" r="3" fill="${DOT}"/><path d="M37 53Q41 58 45 53" fill="none" stroke="${DOT}" stroke-width="2.4" stroke-linecap="round"/></svg>`};
+const HOUSEC=[['#ffd6a5','#e9574f'],['#fdffb6','#4f86d0'],['#caffbf','#f08a4b'],['#bde0fe','#e9574f'],['#ffc6ff','#7a6ad8'],['#ffadad','#3fae6b']];
+const houseSVG=i=>{const[w,r]=HOUSEC[i%6];return `<svg viewBox="0 0 130 120" aria-hidden="true"><rect x="86" y="14" width="14" height="26" fill="#b0a4a0"/><path d="M6 58L65 8L124 58Z" fill="${r}"/><rect x="16" y="56" width="98" height="62" rx="4" fill="${w}"/><rect x="54" y="78" width="24" height="40" rx="3" fill="#9a6b4f"/><circle cx="73" cy="99" r="2.5" fill="#ffe27a"/><rect x="24" y="68" width="22" height="22" rx="3" fill="${GLASS}"/><path d="M35 68v22M24 79h22" stroke="#fff" stroke-width="2.5"/><rect x="86" y="68" width="22" height="22" rx="3" fill="${GLASS}"/><path d="M97 68v22M86 79h22" stroke="#fff" stroke-width="2.5"/><circle cx="65" cy="36" r="8" fill="#fff"/><path d="M65 31v5h4" fill="none" stroke="#8a8f9c" stroke-width="2" stroke-linecap="round"/></svg>`};
+const treeSVG=i=>`<svg viewBox="0 0 70 110" aria-hidden="true"><rect x="30" y="66" width="10" height="44" fill="#9a6b4f"/>${i%2?`<circle cx="35" cy="42" r="30" fill="#5fc46b"/><circle cx="22" cy="54" r="18" fill="#73d17c"/><circle cx="50" cy="54" r="18" fill="#73d17c"/><circle cx="26" cy="38" r="5" fill="#ff8fa3"/><circle cx="46" cy="46" r="5" fill="#ff8fa3"/>`:`<path d="M35 4L62 48H8Z" fill="#4fb36a"/><path d="M35 28L66 78H4Z" fill="#5fc46b"/>`}</svg>`;
+let GT={};
+function gtRender(){
+  $('gtWorld').style.transform=`translate3d(${-GT.off}px,0,0)`;
+  $('gtRoad').style.backgroundPositionX=(-(GT.off%120))+'px';
+  $('gtClouds').style.backgroundPositionX=(-GT.off*.15)+'px';
+}
+function startGT(){
+  goto('gt');
+  const sc=$('gtScene'),W=sc.clientWidth,H=sc.clientHeight;
+  const tw=Math.min(W*.58,H*.5*200/130,440),hw=Math.min(W*.4,H*.3*130/120),pw=hw*.55,bs=Math.max(66,Math.min(120,H*.21));
+  sc.style.setProperty('--bs',bs+'px');
+  const tk=$('gtTruck');tk.className='';tk.style.width=tw+'px';tk.innerHTML=gtTruckSVG();
+  const tl=W-tw-W*.04,target=tl+tw*.06-pw*.5-10;
+  const sp=Math.max(W*.85,hw*1.4),x0=W*.55,GAR=[1,2,4,5,7],world=$('gtWorld');
+  world.replaceChildren();$('gtFly').replaceChildren();
+  GT={W,H,off:0,n:0,state:'drive',goals:[],vmax:Math.max(170,W*.42),raf:0,tw};
+  for(let k=0;k<9;k++){
+    const x=x0+k*sp,h=document.createElement('div');h.className='hs';h.style.cssText=`left:${x}px;width:${hw}px`;h.innerHTML=houseSVG(k);world.appendChild(h);
+    const t=document.createElement('div');t.className='tr';t.style.cssText=`left:${x+sp*.58}px;width:${hw*.4}px`;t.innerHTML=treeSVG(k);world.appendChild(t);
+    if(GAR.includes(k)){
+      const px=x+hw*.5,b=document.createElement('button');b.className='gtPile';b.setAttribute('aria-label','ごみ');
+      b.style.cssText=`left:${px-pw*.7}px;width:${pw*1.4}px;height:${pw*1.25}px`;
+      b.innerHTML=[[.06,0,.44],[.5,0,.4],[.26,.34,.42]].map(([l,bo,w],i)=>bagSVG(i+k,'bag').replace('class="bag"',`class="bag" style="left:${l*100}%;bottom:${bo*100}%;width:${w*100}%"`)).join('');
+      press(b,()=>gtCollect(b));world.appendChild(b);
+      GT.goals.push({goal:px-target,pile:b});
+    }
+  }
+  $('gtStars').innerHTML=Array(5).fill(`<i><svg viewBox="0 0 40 40" aria-hidden="true">${STAR}</svg></i>`).join('');
+  $('gtBtn').hidden=true;$('gtMsg').textContent='';gtRender();
+  tone(0,.3,392,{vol:.2,h:[1,.3],keep:false});tone(.12,.3,523,{vol:.2,h:[1,.3],keep:false});tone(.24,.4,659,{vol:.2,h:[1,.3],keep:false});
+  play('garbage',{vol:.3,loop:true});
+  say('k_gt_start','ごみしゅうしゅうしゃ しゅっぱつ！');
+  later(gtDrive,900);
+}
+function gtDrive(){
+  if($('gt').hidden)return;
+  const g=GT.goals[GT.n];GT.state='drive';GT.goal=g.goal;
+  $('gtTruck').classList.add('driving');$('gtTruck').classList.remove('open');
+  GT.t0=GT.last=performance.now();cancelAnimationFrame(GT.raf);
+  const step=now=>{
+    if($('gt').hidden||GT.state!=='drive')return;
+    const dt=Math.min(.05,(now-GT.last)/1000);GT.last=now;
+    const rem=GT.goal-GT.off,v=Math.min(GT.vmax*Math.min(1,(now-GT.t0)/800),30+rem*2.4);
+    GT.off+=Math.min(rem,v*dt);gtRender();
+    if(GT.goal-GT.off<.5){gtArrive();return}
+    GT.raf=requestAnimationFrame(step);
+  };
+  GT.raf=requestAnimationFrame(step);
+}
+function gtArrive(){
+  GT.state='wait';const tk=$('gtTruck');tk.classList.remove('driving');tk.classList.add('open');
+  tone(0,.45,110,{to:260,type:'sawtooth',vol:.14,keep:false});tone(.4,.12,500,{type:'triangle',vol:.15,keep:false});
+  const pile=GT.goals[GT.n].pile;pile.classList.add('on');
+  $('gtMsg').textContent='ごみを タップしてね！';say('k_gt_tap','ごみを タップしてね！');
+  const nag=()=>{if(GT.state==='wait'&&!$('gt').hidden){say('k_gt_tap','ごみを タップしてね！');later(nag,7000)}};later(nag,7000);
+}
+function gtCollect(pile){
+  if(GT.state!=='wait'||pile!==GT.goals[GT.n].pile)return;
+  GT.state='fly';clearLater();pile.classList.remove('on');$('gtMsg').textContent='';
+  const fly=$('gtFly'),fr=fly.getBoundingClientRect(),tr=$('gtTruck').getBoundingClientRect();
+  const tx=tr.left+tr.width*.22-fr.left,ty=tr.top+tr.height*.32-fr.top;
+  say('k_gt_poi','ぽいっ！');
+  [...pile.querySelectorAll('.bag')].forEach((b,i)=>{
+    const r=b.getBoundingClientRect(),c=b.cloneNode(true);
+    c.style.cssText=`left:${r.left-fr.left}px;top:${r.top-fr.top}px;width:${r.width}px;height:${r.height}px`;fly.appendChild(c);b.style.visibility='hidden';
+    const dx=tx-(r.left-fr.left+r.width/2),dy=ty-(r.top-fr.top+r.height/2);
+    c.animate([{transform:'translate(0,0) scale(1) rotate(0)'},{transform:`translate(${dx*.5}px,${dy*.5-GT.H*.18}px) scale(1.15) rotate(180deg)`,offset:.5},{transform:`translate(${dx}px,${dy}px) scale(.35) rotate(360deg)`}],{duration:700,delay:i*260,easing:'ease-in-out',fill:'both'});
+    tone(i*.26,.25,480+i*140,{to:900+i*140,vol:.2,h:[1,.3],keep:false});
+    later(()=>{tone(0,.2,170,{to:80,type:'triangle',vol:.4,keep:false});$('gtTruck').classList.remove('bump');void $('gtTruck').offsetWidth;$('gtTruck').classList.add('bump');c.remove()},i*260+700);
+  });
+  later(()=>{pile.remove();GT.state='btn';const b=$('gtBtn');b.hidden=false;$('gtMsg').textContent='ぼたんを おしてね！';say('k_gt_btn','ぼたんを おしてね！');
+    const nag=()=>{if(GT.state==='btn'&&!$('gt').hidden){say('k_gt_btn','ぼたんを おしてね！');later(nag,7000)}};later(nag,7000)},1500);
+}
+function gtClose(){
+  if(GT.state!=='btn')return;
+  GT.state='close';clearLater();$('gtBtn').hidden=true;$('gtMsg').textContent='';
+  const tk=$('gtTruck');tk.classList.remove('open');
+  tone(0,.5,300,{to:90,type:'sawtooth',vol:.18,keep:false});tone(.5,.18,70,{type:'sine',vol:.5,keep:false});tone(.52,.1,900,{type:'square',vol:.08,keep:false});
+  say('k_gt_close','しまるよ！ ぎゅーっ！');
+  later(()=>{tk.classList.add('squash')},520);
+  later(()=>{
+    tk.classList.remove('squash');
+    $('gtStars').children[GT.n].classList.add('on');GT.n++;
+    [659,784,988].forEach((f,i)=>tone(i*.1,.35,f,{vol:.22,h:[1,.3],keep:false}));
+    if(GT.n>=5){later(finishGT,1200);return}
+    $('gtMsg').textContent='つぎの おうちへ！';say('k_gt_next','つぎの おうちへ しゅっぱつ！');
+    later(gtDrive,1800);
+  },950);
+}
+function finishGT(){
+  const owned=new Set(save.stickers),fresh=ALL.filter(v=>!owned.has(v.id)),pool=fresh.length?fresh:ALL,item=owned.has('garbage')?pool[Math.random()*pool.length|0]:GTV;
+  if(!owned.has(item.id))save.stickers.push(item.id);
+  save.clears++;const t=today();save.days[t]=save.days[t]||[];if(!save.days[t].includes('gt'))save.days[t].push('gt');
+  Object.keys(save.days).sort().slice(0,-14).forEach(k=>delete save.days[k]);persist();
+  goto('reward');
+  $('sticker').innerHTML=plain(item,'r');$('rwName').textContent=item.name;
+  $('rwAgain').onpointerdown=e=>{e.preventDefault();unlock();startGT()};
+  confetti();
+  [523,659,784,1047,1319].forEach((f,i)=>tone(i*.12,.45,f,{vol:.25,h:[1,.3],keep:false}));
+  speak([['k_clear','ぜんぶ できたね！ しーるを あげるよ！'],['k_sticker','しーるげっと！'],[vkey(item.id),item.name]],700);
+}
+$('gtHome').innerHTML=ICON.home;press($('gtHome'),()=>goHome());
+$('gtBtn').innerHTML=`<svg viewBox="0 0 40 30" aria-hidden="true"><path d="M6 6L20 22L34 6" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>しめる</span>`;
+press($('gtBtn'),gtClose);
+$('gtGo').innerHTML=plain(GTV,'gtgo')+`<span class="ok">${ICON.hana}</span>`;
+press($('gtGo'),()=>{const ms=speak([['k_gt_go','ごみしゅうしゅうしゃ！']]);later(startGT,Math.min(ms,1200))});
 
 /* しーる帳 */
 function openBook(){
