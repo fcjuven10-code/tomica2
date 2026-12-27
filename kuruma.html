@@ -299,6 +299,28 @@ button:focus-visible{outline:5px solid var(--ink);outline-offset:2px}
 #stBtn svg{width:36%;height:auto;display:block}
 #stBtn:active{transform:translateY(5px);box-shadow:0 3px 0 #12906f;animation:none}
 @media (max-width:500px){#signal{width:110px}}
+
+/* こどもの国線 車内 */
+#rd{background:#1b2030}
+#rdName{font-weight:800;color:#fff;font-size:clamp(18px,4.6vmin,32px)}
+#rdLcd{flex:0 0 auto;background:#10131c;border-radius:20px;border:4px solid #3a4258;overflow:hidden}
+#rdTop{display:flex;align-items:center;gap:10px;padding:8px 12px;color:#fff;background:linear-gradient(#202638,#151a28);min-width:0}
+#rdBadge{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;width:clamp(44px,9vmin,64px);aspect-ratio:1;background:#2f5fd0;border-radius:8px;font-weight:800;line-height:1}
+#rdBadge small{font-size:clamp(10px,2.2vmin,14px)}#rdBadge b{font-size:clamp(20px,4.6vmin,32px)}
+#rdMid{flex:1;min-width:0;display:flex;flex-direction:column}
+#rdLab{font-size:clamp(12px,3vmin,20px);color:#ffb84a;font-weight:800}
+#rdSta{font-size:clamp(26px,7vmin,50px);font-weight:800;white-space:nowrap;overflow:hidden}
+#rdDest{flex:0 0 auto;text-align:right;font-weight:800;font-size:clamp(11px,2.8vmin,18px);line-height:1.3}
+#rdMap{background:#e9edf3;padding:4px 8px}
+#rdMap svg{display:block;width:100%;height:auto}
+#rdWin{flex:1;min-height:0;position:relative;overflow:hidden;border-radius:20px;border:6px solid #8a93a6;background:linear-gradient(#bfe9ff 0 55%,#a9dc8a 55%)}
+#rdStrip{position:absolute;left:0;bottom:12%;display:flex;align-items:flex-end;width:max-content;animation:rdscroll 5s linear infinite;animation-play-state:paused}
+#rd.moving #rdStrip{animation-play-state:running}
+#rdStrip>*{flex:0 0 auto;width:clamp(90px,24vmin,170px);margin-right:clamp(20px,6vmin,60px)}
+#rdStrip svg{display:block;width:100%;height:auto}
+@keyframes rdscroll{to{transform:translateX(-50%)}}
+#rdRail{position:absolute;left:0;right:0;bottom:0;height:12%;background:#6f6a78}
+@media (orientation:landscape) and (max-height:500px){#rdTop{padding:4px 10px}#rdSta{font-size:28px}#rdMap{display:none}}
 </style>
 
 </head><body>
@@ -357,6 +379,18 @@ button:focus-visible{outline:5px solid var(--ink);outline-offset:2px}
     <div id="stMsg"></div>
     <button id="stBtn" hidden aria-label="しゅっぱつ"></button>
   </div>
+</section>
+<section id="rd" class="screen" hidden>
+  <div class="bar"><button id="rdHome" class="rnd" aria-label="ほーむ"></button><div id="rdName">こどもの くにせん</div><span class="rnd" style="visibility:hidden"></span></div>
+  <div id="rdLcd">
+    <div id="rdTop"><div id="rdBadge"><small>KD</small><b id="rdNo">01</b></div><div id="rdMid"><div id="rdLab"></div><div id="rdSta"></div></div><div id="rdDest">しゅうてん<br>こどもの くに</div></div>
+    <div id="rdMap"><svg viewBox="0 0 300 74" aria-hidden="true"><line x1="40" y1="30" x2="260" y2="30" stroke="#b7bfcc" stroke-width="9" stroke-linecap="round"/><line id="rdSeg" x1="40" y1="30" x2="40" y2="30" stroke="#2f5fd0" stroke-width="9" stroke-linecap="round" style="transition:all 6s linear"/>
+      <g font-weight="800" text-anchor="middle" font-size="12" fill="#2b2d42"><circle cx="40" cy="30" r="10" fill="#fff" stroke="#2f5fd0" stroke-width="4"/><circle cx="150" cy="30" r="10" fill="#fff" stroke="#2f5fd0" stroke-width="4"/><circle cx="260" cy="30" r="10" fill="#fff" stroke="#2f5fd0" stroke-width="4"/>
+      <text x="40" y="9" font-size="10">KD01</text><text x="150" y="9" font-size="10">KD02</text><text x="260" y="9" font-size="10">KD03</text>
+      <text x="40" y="58">ながつた</text><text x="150" y="58">おんだ</text><text x="260" y="58">こどもの くに</text></g>
+      <g id="rdMk" style="transition:transform 6s linear;transform:translate(40px,0)"><path d="M-9 22H9L0 36Z" fill="#e9362f"/></g></svg></div>
+  </div>
+  <div id="rdWin"><div id="rdStrip"></div><div id="rdRail"></div></div>
 </section>
 <section id="book" class="screen" hidden>
   <div id="bkHead"><button id="bkHome" class="rnd" aria-label="ほーむ"></button><div id="bkTitle">しーるちょう</div><div id="bkCount"></div></div>
@@ -467,11 +501,14 @@ const blip=()=>[[0,660],[.09,880],[.18,1175]].forEach(([t,f])=>tone(t,.12,f,{vol
 const hush=()=>{playing.forEach(o=>{try{o.stop()}catch(e){}});playing=[]};
 /* でんしゃ */
 const doorG=(x,dc)=>`<rect x="${x-11}" y="38" width="22" height="59" fill="#4a4f63"/><rect x="${x-9}" y="42" width="18" height="44" fill="#f1e2b0" opacity=".6"/><g class="dl"><rect x="${x-11}" y="38" width="11" height="59" fill="${dc}"/>${gl(`M${x-8} 44h6v22h-6z`)}</g><g class="dq"><rect x="${x}" y="38" width="11" height="59" fill="${dc}"/>${gl(`M${x+2} 44h6v22h-6z`)}</g>`;
-const commuter=(body,band,band2,dc)=>`<path d="M8 40Q8 30 18 30H152Q172 30 184 48L194 70V96Q194 100 190 100H12Q8 100 8 96Z" fill="${body}"/><rect x="24" y="23" width="40" height="8" rx="4" fill="#cfd5e0"/><rect x="102" y="23" width="32" height="8" rx="4" fill="#cfd5e0"/><path d="M72 30L82 15L96 30M78 15H92" fill="none" stroke="#4a4f63" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>${doorG(36,dc)}${doorG(112,dc)}${gl('M52 42h20v22H52z')}${gl('M76 42h20v22H76z')}${gl('M128 42h20v22h-20z')}${gl('M153 40H166Q172 40 176 48L184 64H153Z','M158 56l6-14h5l-6 14z')}<path d="M8 72H193L194 80H8Z" fill="${band}"/><rect x="8" y="84" width="186" height="4" fill="${band2}"/><rect x="20" y="96" width="156" height="8" rx="3" fill="#5b6070"/>${lampF(186,80,10)}${lampR(8,80,10)}`;
+const BODYP='M8 40Q8 30 18 30H152Q172 30 184 48L194 70V96Q194 100 190 100H12Q8 100 8 96Z';
+const commuter=o=>`<defs><clipPath id="trc"><path d="${BODYP}"/></clipPath></defs><path d="${BODYP}" fill="${o.body}"/><g clip-path="url(#trc)">${o.deco}<path d="M152 20Q172 30 184 48L194 70V104H152Z" fill="${o.cab}"/>${o.front||''}</g><rect x="24" y="23" width="40" height="8" rx="4" fill="#cfd5e0"/><rect x="102" y="23" width="32" height="8" rx="4" fill="#cfd5e0"/><path d="M72 30L82 15L96 30M78 15H92" fill="none" stroke="#4a4f63" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>${doorG(36,o.dc)}${doorG(112,o.dc)}${gl('M52 42h20v22H52z')}${gl('M76 42h20v22H76z')}${gl('M128 42h20v22h-20z')}<path d="M153 40H166Q172 40 176 48L184 64H153Z" fill="${o.cg||GLASS}"/><path d="M158 56l6-14h5l-6 14z" fill="${GLH}" opacity="${o.cg?.22:1}"/><rect x="20" y="96" width="156" height="8" rx="3" fill="#5b6070"/>${lampF(186,80,10)}${lampR(8,80,10)}`;
+const SPOT='#23252e';
+const COW=`<g fill="${SPOT}"><path d="M10 34Q28 30 36 42Q34 56 18 54Q8 50 10 34Z"/><path d="M52 70Q70 64 78 76Q74 94 58 96Q46 90 52 70Z"/><path d="M82 62Q100 58 108 70Q106 90 92 100H80Q74 80 82 62Z"/><path d="M118 30Q134 28 142 40Q140 54 126 54Q114 48 118 30Z"/><path d="M138 68Q152 66 152 82V100H140Q130 84 138 68Z"/><path d="M60 28H76Q78 36 68 40Q58 38 60 28Z"/><path d="M26 74Q40 70 44 82Q42 96 28 96Q18 88 26 74Z"/></g><rect x="8" y="84" width="186" height="3" fill="#aab2c0"/>`;
 const T=[
- {id:'tr_kodomo',name:'こどもの くにせん',hub:'#cfd5e0',art:commuter('#ffffff','#3a86ff','#ff6b6b','#e3e8f1'),w:[30,52,142,164],r:9,doors:[36,112],st:{no:'さんばんせん',line:'こどもの くにせん',dest:'こどもの くにゆき',sta:'ながつた'}},
- {id:'tr_den',name:'でんえんとしせん',hub:'#cfd5e0',art:commuter('#e4e8ee','#2e9e5b','#a8dcae','#d3d9e3'),w:[30,52,142,164],r:9,doors:[36,112],st:{no:'いちばんせん',line:'でんえんとしせん',dest:'しぶやゆき',sta:'ながつた'}},
- {id:'tr_yoko',name:'よこはません',hub:'#cfd5e0',art:commuter('#e4e8ee','#9ccc3a','#2e9e5b','#d3d9e3'),w:[30,52,142,164],r:9,doors:[36,112],st:{no:'にばんせん',line:'よこはません',dest:'はちおうじゆき',sta:'ながつた'}},
+ {id:'tr_kodomo',name:'こどもの くにせん',hub:'#cfd5e0',art:commuter({body:'#ffffff',dc:'#f2f4f8',cab:SPOT,deco:COW,cg:'#46506a',front:'<ellipse cx="190" cy="86" rx="7" ry="10" fill="#f3d9d2"/><circle cx="188" cy="86" r="1.6" fill="#8a5a55"/><circle cx="192" cy="86" r="1.6" fill="#8a5a55"/><path d="M160 60Q166 52 172 60" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'}),w:[30,52,142,164],r:9,doors:[36,112],st:{no:'さんばんせん',line:'こどもの くにせん',dest:'こどもの くにゆき',sta:'ながつた'}},
+ {id:'tr_den',name:'でんえんとしせん',hub:'#cfd5e0',art:commuter({body:'#c9ced6',dc:'#bcc2cc',cab:'#2b2f3a',cg:'#4a5870',deco:'<rect x="8" y="64" width="150" height="3" fill="#17a089"/><rect x="8" y="90" width="150" height="10" fill="#b5bbc6"/>',front:'<path d="M152 90Q176 96 194 84" fill="none" stroke="#17a089" stroke-width="3" stroke-linecap="round"/><path d="M160 98Q180 100 194 90V104H160Z" fill="#e8ebf0"/>'}),w:[30,52,142,164],r:9,doors:[36,112],st:{no:'いちばんせん',line:'でんえんとしせん',dest:'しぶやゆき',sta:'ながつた'}},
+ {id:'tr_yoko',name:'よこはません',hub:'#cfd5e0',art:commuter({body:'#e1e5ea',dc:'#d3d9e3',cab:'#e1e5ea',cg:'#3d4658',deco:'<rect x="8" y="33" width="150" height="4" fill="#a5d63f"/><rect x="8" y="70" width="190" height="8" fill="#a5d63f"/><rect x="8" y="80" width="190" height="3" fill="#2e9e5b"/>',front:'<path d="M152 34Q172 32 184 48L192 66H152Z" fill="#23262e"/><path d="M152 92H194V104H152Z" fill="#f4f6f9"/>'}),w:[30,52,142,164],r:9,doors:[36,112],st:{no:'にばんせん',line:'よこはません',dest:'はちおうじゆき',sta:'ながつた'}},
  {id:'tr_shin',name:'しんかんせん',hub:'#cfd5e0',art:`<path d="M8 44Q8 34 20 34H104Q140 34 168 58Q196 68 198 90V96Q198 100 194 100H12Q8 100 8 96Z" fill="#f7f9fc"/><path d="M60 34L66 25H88L94 34" fill="#cfd5e0"/>${doorG(32,'#e6ebf3')}${[52,66,80,94].map(x=>gl(`M${x} 46h10v11H${x}z`)).join('')}${gl('M112 42H124Q148 46 164 60H112Z','M118 46h10l14 8h-10z')}<path d="M8 72H182Q190 74 194 80V86H8Z" fill="#1d5ecf"/><rect x="8" y="88" width="186" height="3" fill="#7fb8ff"/><rect x="20" y="96" width="170" height="8" rx="3" fill="#4a4f63"/>${lampF(184,82,9)}${lampR(8,80,10)}`,w:[28,52,120,144],r:9,doors:[32],st:{no:'よんばんせん',line:'のぞみ',dest:'しんおおさかゆき',sta:'しんよこはま'}},
 ];
 const siren=[1,.5,.35,.15,.1];
@@ -634,7 +671,7 @@ const plain=(v,tag)=>svg(v).replace(/ id="(body|arm)"/g,'').replace('id="dc"',`i
 function goto(name){
   clearLater();clearTimeout(idleT);sayTok++;hush();try{speechSynthesis.cancel()}catch(e){}
   clearTimeout(sayT);clearTimeout(hopT);drive(false);
-  ['home','game','reward','book','event','gt','st'].forEach(n=>$(n).hidden=n!==name);
+  ['home','game','reward','book','event','gt','st','rd'].forEach(n=>$(n).hidden=n!==name);
   $('fx').hidden=!(name===null||name==='home'||name==='event');
   document.querySelectorAll('.conf').forEach(e=>e.remove());
 }
@@ -928,7 +965,7 @@ press($('rwBook'),()=>openBook());
 
 
 /* ごみしゅうしゅうしゃ ゲーム: 道をはしる → いえのごみをタップ → ぼたんでうしろがしまる → つぎのいえへ */
-VOICE_KEYS.push(...T.map(v=>vkey(v.id)),'k_train_mode','k_st_enter','k_st_start','k_st_warn','k_st_open','k_st_tap','k_st_close','k_st_go','k_st_bye',...T.map(v=>'k_st_in_'+v.id));
+VOICE_KEYS.push('k_rd_start','k_rd_soon1','k_rd_next','k_rd_soon2','k_rd_end',...T.map(v=>vkey(v.id)),'k_train_mode','k_st_enter','k_st_start','k_st_warn','k_st_open','k_st_tap','k_st_close','k_st_go','k_st_bye',...T.map(v=>'k_st_in_'+v.id));
 VOICE_KEYS.push('k_gt_go','k_gt_start','k_gt_tap','k_gt_poi','k_gt_btn','k_gt_close','k_gt_next');
 const GTV=V.find(v=>v.id==='garbage');
 const GT_REAR='<path d="M56 24L30 38Q22 42 20 52L12 84Q11 92 19 92H60Z" fill="#6fa3e8"/><path d="M42 30L56 88" stroke="#4f86d0" stroke-width="6" stroke-linecap="round"/><rect x="22" y="62" width="14" height="10" rx="2" fill="#4f86d0"/>';
@@ -1097,6 +1134,14 @@ function stOpen(){
   later(()=>{ST.state='wait';$('stBtn').hidden=false;$('stMsg').textContent='しゅっぱつの ぼたんを おしてね';say('k_st_tap','しゅっぱつの ぼたんを おしてね！');
     const nag=()=>{if(ST.state==='wait'&&!$('st').hidden){say('k_st_tap','しゅっぱつの ぼたんを おしてね！');later(nag,7000)}};later(nag,7000)},4200);
 }
+function stDone(){
+  const tr=$('stTrain');hush();tr.classList.remove('driving');
+  tr.style.transition='none';tr.style.transform=`translateX(${ST.W}px)`;
+  $('stStars').children[ST.n].classList.add('on');ST.n++;
+  [659,784,988].forEach((f,i)=>tone(i*.1,.35,f,{vol:.22,h:[1,.3],keep:false}));
+  $('stMsg').textContent='';
+  if(ST.n>=4)later(finishST,1000);else later(stNext,1200);
+}
 function stGoBtn(){
   if(ST.state!=='wait')return;
   ST.state='out';clearLater();$('stBtn').hidden=true;
@@ -1108,15 +1153,10 @@ function stGoBtn(){
     $('stMsg').textContent='しゅっぱつ しんこう！';
     [523,659,784,1047,784,1047].forEach((f,i)=>tone(i*.16,.3,f,{vol:.2,h:[1,.3],keep:false}));
     speak([['k_st_go','しゅっぱつ しんこう！'],['k_st_bye','いってらっしゃい！']]);
+    if(v.id==='tr_kodomo'){later(()=>{sounds[v.id]?.();tr.style.transition='transform 3s cubic-bezier(.55,0,.9,.6)';tr.style.transform=`translateX(${ST.W}px)`;tr.classList.add('driving')},1300);later(()=>startRide(()=>{goto('st');stDone()}),4000);return}
     later(()=>{sounds[v.id]?.();tr.style.transition='transform 4.4s cubic-bezier(.55,0,.9,.6)';tr.style.transform=`translateX(${ST.W}px)`;tr.classList.add('driving');play('train',{vol:.7,loop:true})},1300);
+    later(stDone,5900);
   },3000);
-  later(()=>{
-    hush();tr.classList.remove('driving');
-    $('stStars').children[ST.n].classList.add('on');ST.n++;
-    [659,784,988].forEach((f,i)=>tone(i*.1,.35,f,{vol:.22,h:[1,.3],keep:false}));
-    $('stMsg').textContent='';
-    if(ST.n>=4)later(finishST,1000);else later(stNext,1200);
-  },8900);
 }
 function finishST(){
   const owned=new Set(save.stickers),fresh=T.filter(v=>!owned.has(v.id)),pool=fresh.length?fresh:T,item=pool[Math.random()*pool.length|0];
@@ -1135,6 +1175,39 @@ $('stBtn').innerHTML=`<svg viewBox="0 0 40 30" aria-hidden="true"><path d="M8 4L
 press($('stBtn'),stGoBtn);
 $('stGo').innerHTML=`<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="14" width="52" height="20" rx="5" fill="#fff" stroke="${INK}" stroke-width="4"/><rect x="10" y="18" width="44" height="12" rx="3" fill="#2e9e5b"/><rect x="30" y="34" width="4" height="22" fill="#8a93a6"/><rect x="4" y="54" width="56" height="6" rx="3" fill="#ffd23f" stroke="${INK}" stroke-width="3"/></svg>`;
 press($('stGo'),()=>{const ms=speak([['k_st_enter','えきに いこう！']]);later(startST,Math.min(ms,1300))});
+
+
+/* こどもの国線の くるまの なか(LCDと車内放送ふう) */
+let RD={};
+function rdSet(lab,sta,no){$('rdLab').textContent=lab;$('rdSta').textContent=sta;$('rdNo').textContent=no}
+function rdMove(x,sec){$('rdSeg').style.transitionDuration=$('rdMk').style.transitionDuration=sec+'s';$('rdSeg').setAttribute('x2',x);$('rdMk').style.transform=`translate(${x}px,0)`}
+function rdChime(){[784,988].forEach((f,i)=>tone(i*.45,.9,f,{vol:.22,h:[1,.3],fade:.7,keep:false}))}
+function startRide(done){
+  goto('rd');
+  const strip=$('rdStrip');
+  if(!strip.firstChild){const items=[];for(let k=0;k<8;k++){const d=document.createElement('div');d.innerHTML=k%2?treeSVG(k):houseSVG(k);items.push(d)}strip.replaceChildren(...items,...items.map(e=>e.cloneNode(true)))}
+  $('rdSeg').style.transition='none';$('rdMk').style.transition='none';rdMove(40,0);void $('rdMk').getBoundingClientRect();
+  $('rd').classList.remove('moving');
+  rdSet('つぎは','おんだ','02');
+  const gap=800,S=(k,t)=>speak([[k,t]]);
+  rdChime();
+  const m1=speak([['k_rd_start','この でんしゃは こどもの くにゆきです。つぎは おんだ、おんだです。']],900);
+  later(()=>{$('rd').classList.add('moving');rdMove(150,10);play('train',{vol:.7,loop:true})},1200);
+  let t=m1+3500;
+  later(()=>{rdSet('まもなく','おんだ','02');rdChime();S('k_rd_soon1','まもなく おんだ、おんだです。')},t);
+  t+=3800;
+  later(()=>{$('rd').classList.remove('moving');hush();rdSet('ただいま','おんだ','02');tone(0,.18,1319,{vol:.2,keep:false});tone(.2,.3,988,{vol:.2,keep:false});S('k_st_open','どあが ひらきます。ごちゅういください。')},t);
+  t+=4200;
+  later(()=>{S('k_st_close','どあが しまります。ごちゅういください。');for(let i=0;i<8;i++)tone(i*.2,.1,1500,{type:'square',vol:.06,keep:false})},t);
+  t+=2800;
+  later(()=>{$('rd').classList.add('moving');rdMove(260,10);play('train',{vol:.7,loop:true});rdSet('つぎは','こどもの くに','03');rdChime();S('k_rd_next','つぎは しゅうてん、こどもの くに、こどもの くにです。')},t);
+  t+=6500;
+  later(()=>{rdSet('まもなく しゅうてん','こどもの くに','03');rdChime();S('k_rd_soon2','まもなく しゅうてん、こどもの くに、こどもの くにです。')},t);
+  t+=4800;
+  later(()=>{$('rd').classList.remove('moving');hush();rdSet('しゅうてん','こどもの くに','03');tone(0,.18,1319,{vol:.2,keep:false});tone(.2,.3,988,{vol:.2,keep:false});speak([['k_rd_end','ごじょうしゃ ありがとうございました。']])},t);
+  later(done,t+5000);
+}
+$('rdHome').innerHTML=ICON.home;press($('rdHome'),()=>goHome());
 
 /* しーる帳 */
 function openBook(){
