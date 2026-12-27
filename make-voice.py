@@ -189,6 +189,33 @@ PHRASES.update({
     "k_rd_end": "ごじょうしゃ ありがとうございました。",
 })
 
+STN = {"nagatsuta":"ながつた","onda":"おんだ","kodomo":"こどもの くに","futako":"ふたこたまがわ","mizo":"みぞのくち","tamapura":"たまぷらーざ","azamino":"あざみの","aobadai":"あおばだい","tooka":"とおかいちば","nakayama":"なかやま","kozukue":"こづくえ","shinyoko":"しんよこはま","shinagawa":"しながわ","nagoya":"なごや","kyoto":"きょうと","shinosaka":"しんおおさか"}
+for _i, _n in STN.items():
+    PHRASES["k_dg_soon_" + _i] = "まもなく %s、%sです。" % (_n, _n)
+    PHRASES["k_dg_next_" + _i] = "つぎは %s、%sです。" % (_n, _n)
+    PHRASES["k_dg_arr_" + _i] = "%s、%sです。" % (_n, _n)
+PHRASES.update({
+    "k_dg_go": "でんしゃで ごー！",
+    "k_dg_go_start": "でんしゃで ごー！",
+    "k_dg_press": "みどりの ぼたんを おして すすもう！",
+    "k_dg_brake": "あかい ぶれーきを おしてね！",
+    "k_dg_perfect": "ぴったり！ すごいね！",
+    "k_dg_good": "じょうず！ とまれたね！",
+    "k_dg_close": "おしい！ つぎは ぴったり とまろうね！",
+    "k_dg_more": "もうすこし すすんでね！",
+    "k_dg_emg": "あぶない！ ぶれーき！",
+})
+
+PHRASES.update({
+    "k_dg_lv_rel": "ひだりの ればーを うえに あげて ぶれーきを はなそう！",
+    "k_dg_lv_pow": "みぎの ればーを うえに あげて すすもう！",
+    "k_dg_lv_brk": "ひだりの ればーを したに さげて ぶれーき！",
+    "k_dg_dest_tr_kodomo": "この でんしゃは こどもの くにせん、こどもの くにゆきです。",
+    "k_dg_dest_tr_den": "この でんしゃは でんえんとしせん、しぶやゆきです。",
+    "k_dg_dest_tr_yoko": "この でんしゃは よこはません、はちおうじゆきです。",
+    "k_dg_dest_tr_shin": "この でんしゃは のぞみ、しんおおさかゆきです。",
+})
+
 KANA = "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんがぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ"
 READ = {c: c for c in KANA}
 READ.update({"は": "ハ", "へ": "ヘ", "を": "お", "っ": "小さい、つ", "ゃ": "小さい、や", "ゅ": "小さい、ゆ", "ょ": "小さい、よ"})

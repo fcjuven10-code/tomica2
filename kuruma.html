@@ -359,14 +359,31 @@ button:focus-visible{outline:5px solid var(--ink);outline-offset:2px}
 #dgBar b{position:absolute;right:-4px;top:-10px;width:8px;height:34px;background:#e9362f;border-radius:3px}
 .dgBtn{position:absolute;bottom:3%;width:var(--bs,96px);aspect-ratio:1;border-radius:50%;border:6px solid var(--ink);color:#fff;font-weight:800;font-size:calc(var(--bs,96px)*.19);white-space:nowrap;display:flex;align-items:center;justify-content:center;padding:0;z-index:4;touch-action:none}
 .dgBtn.down{transform:translateY(5px)}
-#dgBrk{left:3%;background:#ff5d5d;box-shadow:0 8px 0 #b73535}
-#dgAcc{right:3%;background:#27d3a2;box-shadow:0 8px 0 #12906f}
-#dgBrk.down{box-shadow:0 3px 0 #b73535}#dgAcc.down{box-shadow:0 3px 0 #12906f}
 #dgBg,#dgRail,#dgGround,#dgWorld,#dgTrain,#dgBar{display:none}
 #dgCv{position:absolute;inset:0;width:100%;height:100%;z-index:1}
 #dgHorn{position:absolute;right:3%;top:16%;z-index:4;padding:8px;background:#ffe9a8}
 .dgBtn.hint{animation:gtpulse .5s ease-in-out infinite alternate}
 @media (prefers-reduced-motion:reduce){.dgBtn.hint{animation:none}}
+
+#dgLcd{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:76%;display:flex;align-items:center;gap:8px;padding:5px 10px;background:linear-gradient(#202638,#151a28);border:3px solid #4a4f63;border-radius:14px;color:#fff;z-index:4;min-width:0}
+#dgBadge{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;width:clamp(34px,7.5vmin,50px);aspect-ratio:1;background:#2f5fd0;border-radius:7px;font-weight:800;line-height:1}
+#dgBadge small{font-size:clamp(9px,1.9vmin,12px)}#dgBadge b{font-size:clamp(15px,3.6vmin,24px)}
+#dgLm{flex:1;min-width:0}
+#dgLl{font-size:clamp(10px,2.4vmin,15px);color:#ffb84a;font-weight:800}
+#dgLs{font-size:clamp(18px,4.6vmin,32px);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:clip}
+#dgLd{flex:0 0 auto;text-align:right;font-weight:800;font-size:clamp(9px,2.2vmin,14px);line-height:1.25;color:#cfd5e0}
+#dgMsg{top:calc(8px + clamp(50px,11vmin,74px) + 6px)}
+.lv{position:absolute;bottom:2%;z-index:4;display:flex;flex-direction:column;align-items:center;gap:2px;width:var(--lw,60px);touch-action:none}
+.lv span{font-weight:800;font-size:clamp(11px,2.6vmin,16px);color:#fff;text-shadow:0 1px 2px #000;white-space:nowrap}
+.lt{position:relative;width:60%;height:var(--lh,140px);border-radius:999px;background:#10131c;border:4px solid #8a93a6;background-image:repeating-linear-gradient(#10131c 0 calc(20% - 2px),#4a5166 calc(20% - 2px) 20%);touch-action:none}
+#dgAcc .lt{background-image:repeating-linear-gradient(#10131c 0 calc(25% - 2px),#4a5166 calc(25% - 2px) 25%)}
+.lk{position:absolute;left:50%;width:calc(var(--lw,60px)*.9);aspect-ratio:1;border-radius:50%;border:5px solid var(--ink);margin-left:calc(var(--lw,60px)*-.45);pointer-events:none;transition:top .12s}
+#dgBrk{left:2.5%}#dgAcc{right:2.5%}
+#dgBrk .lk{background:#ff5d5d}#dgAcc .lk{background:#27d3a2}
+.lv.hint .lt{animation:lvhint .5s ease-in-out infinite alternate}
+@keyframes lvhint{to{border-color:#ffd23f;box-shadow:0 0 14px #ffd23f}}
+@media (orientation:landscape) and (max-height:500px){#dgLcd{width:44%;padding:3px 8px}#dgMsg{top:8px;left:2%;transform:none;max-width:26%;font-size:13px}}
+@media (prefers-reduced-motion:reduce){.lv.hint .lt{animation:none}}
 </style>
 
 </head><body>
@@ -443,11 +460,12 @@ button:focus-visible{outline:5px solid var(--ink);outline-offset:2px}
   <div class="bar"><button id="dgHome" class="rnd" aria-label="ほーむ"></button><div id="dgStars"></div><span class="rnd" style="visibility:hidden"></span></div>
   <div id="dgScene">
     <div id="dgBg"><div id="dgBgi"></div></div><div id="dgRail"></div><div id="dgGround"></div><div id="dgWorld"></div><div id="dgTrain"></div><canvas id="dgCv"></canvas>
+    <div id="dgLcd"><span id="dgBadge" hidden><small>KD</small><b id="dgNo">01</b></span><div id="dgLm"><div id="dgLl"></div><div id="dgLs"></div></div><div id="dgLd"></div></div>
     <div id="dgMsg"></div>
     <div id="dgBar"><b></b><i id="dgMk"></i></div>
     <button id="dgHorn" class="rnd" aria-label="ぷあーん"></button>
-    <button id="dgBrk" class="dgBtn" aria-label="ぶれーき">ぶれーき</button>
-    <button id="dgAcc" class="dgBtn" aria-label="すすむ">すすむ</button>
+    <div id="dgBrk" class="lv" aria-label="ぶれーき"><span>ぶれーき</span><div class="lt"><div class="lk"></div></div></div>
+    <div id="dgAcc" class="lv" aria-label="ちから"><span>ちから</span><div class="lt"><div class="lk"></div></div></div>
   </div>
 </section>
 <section id="book" class="screen" hidden>
@@ -1289,7 +1307,7 @@ $('rdHome').innerHTML=ICON.home;press($('rdHome'),()=>goHome());
 /* でんしゃで GO: ぼたんをおして すすむ・ぶれーきで えきに ぴったり とまろう */
 const STN={nagatsuta:'ながつた',onda:'おんだ',kodomo:'こどもの くに',futako:'ふたこたまがわ',mizo:'みぞのくち',tamapura:'たまぷらーざ',azamino:'あざみの',aobadai:'あおばだい',tooka:'とおかいちば',nakayama:'なかやま',kozukue:'こづくえ',shinyoko:'しんよこはま',shinagawa:'しながわ',nagoya:'なごや',kyoto:'きょうと',shinosaka:'しんおおさか'};
 const DGL={tr_kodomo:['nagatsuta','onda','kodomo','onda','nagatsuta'],tr_den:['futako','mizo','tamapura','azamino','aobadai'],tr_yoko:['nagatsuta','tooka','nakayama','kozukue','shinyoko'],tr_shin:['shinagawa','shinyoko','nagoya','kyoto','shinosaka']};
-VOICE_KEYS.push(...Object.keys(STN).flatMap(i=>['k_dg_soon_'+i,'k_dg_next_'+i,'k_dg_arr_'+i]),'k_dg_go','k_dg_go_start','k_dg_press','k_dg_brake','k_dg_perfect','k_dg_good','k_dg_close','k_dg_more','k_dg_emg');
+VOICE_KEYS.push('k_dg_lv_rel','k_dg_lv_pow','k_dg_lv_brk',...Object.keys(DGL).map(i=>'k_dg_dest_'+i),...Object.keys(STN).flatMap(i=>['k_dg_soon_'+i,'k_dg_next_'+i,'k_dg_arr_'+i]),'k_dg_go','k_dg_go_start','k_dg_press','k_dg_brake','k_dg_perfect','k_dg_good','k_dg_close','k_dg_more','k_dg_emg');
 const dgSoon=i=>`まもなく ${STN[i]}、${STN[i]}です。`,dgNext=i=>`つぎは ${STN[i]}、${STN[i]}です。`,dgArr=i=>`${STN[i]}、${STN[i]}です。`;
 let DG={},dgLast='';
 const POLE=()=>'';
@@ -1400,30 +1418,46 @@ function dgRender(){
   const m=Math.max(0,Math.round((D-x0)/6));
   ctx.fillStyle='#ffb84a';ctx.font=`800 ${Math.max(13,gr*.3)}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('あと '+m+'m',cx,gy+gr*.5);
 }
+const DGNO={nagatsuta:'01',onda:'02',kodomo:'03'};
+function dgLcd(label,id){
+  $('dgLl').textContent=label;$('dgLs').textContent=STN[id]||'';
+  const kd=DG.v&&DG.v.id==='tr_kodomo'&&DGNO[id];
+  $('dgBadge').hidden=!kd;if(kd)$('dgNo').textContent=DGNO[id];
+}
+function dgLv(){
+  const bk=$('dgBrk').querySelector('.lk'),pk=$('dgAcc').querySelector('.lk'),bf=DG.bn/5,pf=1-DG.pn/4;
+  bk.style.top=bf*100+'%';bk.style.transform=`translateY(${-bf*100}%)`;
+  pk.style.top=pf*100+'%';pk.style.transform=`translateY(${-pf*100}%)`;
+}
+function dgHint(which){$('dgBrk').classList.toggle('hint',which==='b');$('dgAcc').classList.toggle('hint',which==='p')}
 function startDG(){
   goto('dg');
   const sc=$('dgScene'),W=sc.clientWidth,H=sc.clientHeight,tw=Math.min(W*.62,H*.77),th=tw*.65;
-  sc.style.setProperty('--bs',Math.max(60,Math.min(96,H*.15))+'px');
+  const lw=Math.max(56,Math.min(84,H*.12)),lh=Math.max(96,Math.min(170,H*.22));
+  sc.style.setProperty('--lw',lw+'px');sc.style.setProperty('--lh',lh+'px');sc.style.setProperty('--bs',(lw+14)+'px');
   const v=shuffle(T.filter(t=>t.id!==dgLast))[0];dgLast=v.id;
   const left=W*.08,noseX=left+tw*.97;
-  DG={W,H,tw,th,v,path:DGL[v.id],n:0,state:'ready',x:0,sp:0,K:Math.max(.8,W/358),vmax:Math.max(220,W*.85),D:Math.max(W*2.8,900),noseX,acc:false,brk:false,raf:0,t:performance.now(),stops:0,eng:null,sq:0};
+  DG={W,H,tw,th,v,path:DGL[v.id],n:0,state:'ready',x:0,sp:0,K:Math.max(.8,W/358),vmax:Math.max(220,W*.85),D:Math.max(W*2.8,900),noseX,bn:5,pn:0,raf:0,t:performance.now(),stops:0,eng:null,sq:0};
   const tr=$('dgTrain');tr.className='';tr.style.cssText=`width:${tw}px;left:${left}px;top:${H*.69-113/130*th}px`;tr.innerHTML=svg(v);
-  $('dgBgi').style.backgroundImage=getComputedStyle($('stBg')).backgroundImage!=='none'?getComputedStyle($('stBg')).backgroundImage:'none';
   $('dgStars').innerHTML=Array(4).fill(`<i><svg viewBox="0 0 40 40" aria-hidden="true">${STAR}</svg></i>`).join('');
+  $('dgLd').innerHTML=`${v.st.line}<br>${v.st.dest}`;
   dgLeg(true);
   cancelAnimationFrame(DG.raf);DG.raf=requestAnimationFrame(dgStep);
   tone(0,.3,392,{vol:.2,h:[1,.3],keep:false});tone(.12,.3,523,{vol:.2,h:[1,.3],keep:false});tone(.24,.4,659,{vol:.2,h:[1,.3],keep:false});
 }
 function dgLeg(first){
-  DG.x=0;DG.sp=0;DG.state='ready';DG.soon=DG.hint=DG.emg=false;
+  DG.x=0;DG.sp=0;DG.state='ready';DG.soon=DG.hint=DG.emg=false;DG.bn=5;DG.pn=0;dgLv();
   dgBuild();dgRender();$('dgTrain').classList.remove('open','driving');
-  const nx=DG.path[DG.n+1];
-  $('dgMsg').textContent=`つぎは ${STN[nx]}`;
-  $('dgAcc').classList.add('hint');$('dgBrk').classList.remove('hint');
-  speak(first?[['k_dg_go_start','でんしゃで ごー！'],['k_dg_next_'+nx,dgNext(nx)],['k_dg_press','みどりの ぼたんを おして すすもう！']]:[['k_dg_next_'+nx,dgNext(nx)],['k_dg_press','みどりの ぼたんを おして すすもう！']],first?400:200);
+  const cur=DG.path[DG.n],nx=DG.path[DG.n+1],v=DG.v;
+  dgLcd('つぎは',nx);$('dgMsg').textContent='ればーを うごかしてね';dgHint('b');
+  [988,784,659,784,1047].forEach((f,i)=>tone(i*.24,.5,f,{vol:.18,h:[1,.3],fade:.4,keep:false}));
+  const parts=[];
+  if(first)parts.push(['k_dg_go_start','でんしゃで ごー！'],['k_dg_dest_'+v.id,`この でんしゃは ${v.st.line}、${v.st.dest}です。`]);
+  parts.push(['k_dg_next_'+nx,dgNext(nx)],['k_dg_lv_rel','ひだりの ればーを うえに あげて ぶれーきを はなそう！']);
+  speak(parts,first?900:500);
 }
 function dgBegin(){
-  DG.state='run';$('dgAcc').classList.remove('hint');
+  DG.state='run';dgHint('');
   speak([['k_st_go','しゅっぱつ しんこう！']]);sounds[DG.v.id]?.();
   DG.eng=play('train',{vol:.7,loop:true});
   $('dgTrain').classList.add('driving');
@@ -1432,39 +1466,49 @@ function dgStep(now){
   if($('dg').hidden)return;
   DG.raf=requestAnimationFrame(dgStep);
   const dt=Math.min(.05,(now-DG.t)/1000);DG.t=now;
-  if(DG.state==='ready'&&DG.acc)dgBegin();
+  if(DG.state==='ready'){
+    if(DG.bn===0&&DG.pn===0&&!DG.relSaid){DG.relSaid=true;dgHint('p');$('dgMsg').textContent='みぎの ればーを あげてね';say('k_dg_lv_pow','みぎの ればーを うえに あげて すすもう！')}
+    if(DG.bn>0)DG.relSaid=false;
+    if(DG.bn===0&&DG.pn>0)dgBegin();
+  }
   if(DG.state==='run'){
-    const K=DG.K,d=DG.D-DG.x,over=DG.x>DG.D+105*K;
-    let a=-14*K;if(DG.brk)a=-170*K;else if(DG.acc)a=120*K;
+    const K=DG.K,d=DG.D-DG.x,over=DG.x>DG.D+105*K,tgt=DG.vmax*DG.pn/4;
+    let a=0;
     if(over){a=-420*K;if(!DG.emg){DG.emg=true;say('k_dg_emg','あぶない！ ぶれーき！')}}
-    DG.sp=Math.max(0,Math.min(DG.vmax,DG.sp+a*dt));
+    else if(DG.bn>0)a=-45*K*DG.bn;
+    else if(DG.sp<tgt)a=90*K;
+    else if(DG.sp>tgt)a=-(DG.pn===0?14:35)*K;
+    const was=DG.sp;DG.sp=Math.max(0,Math.min(DG.vmax,DG.sp+a*dt));
+    if(!over&&DG.bn===0){if(a>0&&DG.sp>tgt)DG.sp=tgt;if(a<0&&DG.pn>0&&DG.sp<tgt)DG.sp=tgt}
     DG.x+=DG.sp*dt;
     const nx=DG.path[DG.n+1];
-    if(!DG.soon&&d<DG.W*1.7){DG.soon=true;$('dgMsg').textContent=`まもなく ${STN[nx]}`;[988,784].forEach((f,i)=>tone(i*.3,.6,f,{vol:.2,h:[1,.3],fade:.5,keep:false}));say('k_dg_soon_'+nx,dgSoon(nx))}
-    if(!DG.hint&&d<DG.vmax*DG.vmax/(340*K)*1.15+DG.W*.2){DG.hint=true;$('dgBrk').classList.add('hint');setTimeout(()=>{if(DG.state==='run')say('k_dg_brake','あかい ぶれーきを おしてね！')},0)}
-    if(DG.brk&&DG.sp>40){DG.sq-=dt;if(DG.sq<=0){DG.sq=.45;tone(0,.4,2100,{to:1500,type:'sawtooth',vol:.02,keep:false})}}
+    if(!DG.soon&&d<DG.W*1.7){DG.soon=true;dgLcd('まもなく',nx);$('dgMsg').textContent='';[988,784].forEach((f,i)=>tone(i*.3,.6,f,{vol:.2,h:[1,.3],fade:.5,keep:false}));say('k_dg_soon_'+nx,dgSoon(nx))}
+    if(!DG.hint&&d<DG.vmax*DG.vmax/(450*K)*1.4+DG.W*.2){DG.hint=true;dgHint('b');$('dgMsg').textContent='ればーを さげて ぶれーき';say('k_dg_lv_brk','ひだりの ればーを したに さげて ぶれーき！')}
+    if(DG.bn>=2&&DG.sp>40){DG.sq-=dt;if(DG.sq<=0){DG.sq=.45;tone(0,.4,2100,{to:1500,type:'sawtooth',vol:.02,keep:false})}}
     try{if(DG.eng)DG.eng.playbackRate.value=.5+DG.sp/DG.vmax*.9}catch(e){}
     $('dgTrain').classList.toggle('driving',DG.sp>6);
-    if(DG.sp<=.4&&!DG.acc&&DG.x>20){
-      if(DG.x<DG.D-300*K){if(!DG.nag||now-DG.nag>3500){DG.nag=now;$('dgMsg').textContent='もうすこし すすんでね';say('k_dg_more','もうすこし すすんでね！');$('dgAcc').classList.add('hint')}}
+    if(DG.sp<=.4&&DG.x>20&&(DG.bn>0||DG.pn===0)){
+      if(DG.x<DG.D-300*K){if(!DG.nag||now-DG.nag>3500){DG.nag=now;$('dgMsg').textContent='もうすこし すすんでね';say('k_dg_more','もうすこし すすんでね！');dgHint('b')}}
       else dgStop();
     }
   }
   dgRender();
 }
 function dgStop(){
-  DG.state='stop';hush();$('dgBrk').classList.remove('hint');$('dgAcc').classList.remove('hint');$('dgTrain').classList.remove('driving');
+  DG.state='stop';hush();dgHint('');$('dgTrain').classList.remove('driving');
+  DG.bn=5;DG.pn=0;dgLv();
   const e=Math.abs(DG.D-DG.x)/DG.K,nx=DG.path[DG.n+1],rank=e<=45?2:e<=150?1:0;
-  $('dgMsg').textContent=rank===2?'ぴったり！ すごいね！':rank===1?'じょうず！ とまれたね！':'おしい！ つぎは ぴったり とまろうね！';
+  dgLcd('ただいま',nx);
+  $('dgMsg').textContent=rank===2?'ぴったり！ すごいね！':rank===1?'じょうず！ とまれたね！':'おしい！ つぎは ぴったり！';
   tone(0,.18,1319,{vol:.2,keep:false});tone(.2,.3,988,{vol:.2,keep:false});
   $('dgTrain').classList.add('open');
-  const msg=[['k_dg_arr_'+nx,dgArr(nx)],rank===2?['k_dg_perfect','ぴったり！ すごいね！']:rank===1?['k_dg_good','じょうず！ とまれたね！']:['k_dg_close','おしい！ つぎは ぴったり とまろうね！']];
+  const msg=[['k_dg_arr_'+nx,dgArr(nx)],rank===2?['k_dg_perfect','ぴったり！ すごいね！']:rank===1?['k_dg_good','じょうず！ とまれたね！']:['k_dg_close','おしい！ つぎは ぴったり とまろうね！'],['k_st_open','どあが ひらきます。ごちゅういください。']];
   const ms=speak(msg,300);
   if(rank>=1){confetti(rank===2?24:10)}
   $('dgStars').children[DG.n].classList.add('on');
   [659,784,988].forEach((f,i)=>tone(.3+i*.1,.35,f,{vol:.22,h:[1,.3],keep:false}));
-  later(()=>{$('dgMsg').textContent='どあが しまります';say('k_st_close','どあが しまります。ごちゅういください。');for(let i=0;i<8;i++)tone(i*.2,.1,1500,{type:'square',vol:.06,keep:false});later(()=>$('dgTrain').classList.remove('open'),1700)},Math.max(ms,3000)+300);
-  later(()=>{DG.n++;if(DG.n>=4)finishDG();else dgLeg(false)},Math.max(ms,3000)+3200);
+  later(()=>{$('dgMsg').textContent='どあが しまります';say('k_st_close','どあが しまります。ごちゅういください。');for(let i=0;i<8;i++)tone(i*.2,.1,1500,{type:'square',vol:.06,keep:false});later(()=>$('dgTrain').classList.remove('open'),1700)},Math.max(ms,3500)+300);
+  later(()=>{DG.n++;if(DG.n>=4)finishDG();else dgLeg(false)},Math.max(ms,3500)+3200);
 }
 function finishDG(){
   const owned=new Set(save.stickers),fresh=T.filter(v=>!owned.has(v.id)),pool=fresh.length?fresh:T,item=pool.find(v=>v===DG.v&&!owned.has(v.id))||pool[Math.random()*pool.length|0];
@@ -1479,11 +1523,14 @@ function finishDG(){
   [523,659,784,1047,1319].forEach((f,i)=>tone(i*.12,.45,f,{vol:.25,h:[1,.3],keep:false}));
   speak([['k_clear','ぜんぶ できたね！ しーるを あげるよ！'],['k_sticker','しーるげっと！'],[vkey(item.id),item.name]],700);
 }
-const dgHold=(el,key)=>{
-  el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();unlock();DG[key]=true;el.classList.add('down');try{el.setPointerCapture(e.pointerId)}catch(_){}});
-  ['pointerup','pointercancel','lostpointercapture'].forEach(n=>el.addEventListener(n,()=>{DG[key]=false;el.classList.remove('down')}));
+const dgLever=(el,key,max,inv)=>{
+  const tr=el.querySelector('.lt');let on=false;
+  const set=e=>{const r=tr.getBoundingClientRect(),f=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));DG[key]=Math.round((inv?1-f:f)*max);dgLv()};
+  tr.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();unlock();on=true;try{tr.setPointerCapture(e.pointerId)}catch(_){}set(e)});
+  tr.addEventListener('pointermove',e=>{if(on)set(e)});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(n=>tr.addEventListener(n,()=>{on=false}));
 };
-dgHold($('dgAcc'),'acc');dgHold($('dgBrk'),'brk');
+dgLever($('dgBrk'),'bn',5,false);dgLever($('dgAcc'),'pn',4,true);
 $('dgHorn').innerHTML=`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 24H22L44 10V54L22 40H10Z" fill="#ffd23f" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M50 22Q58 32 50 42" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/></svg>`;press($('dgHorn'),()=>{if(DG.v)sounds[DG.v.id]?.()});
 $('dgHome').innerHTML=ICON.home;press($('dgHome'),()=>goHome());
 $('dgGo').innerHTML=`<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="30" r="22" fill="#fff" stroke="${INK}" stroke-width="4"/><path d="M14 36A18 18 0 0 1 50 36" fill="none" stroke="#27d3a2" stroke-width="6"/><path d="M32 32L42 18" stroke="#e9362f" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="32" r="4" fill="${INK}"/><rect x="18" y="54" width="28" height="6" rx="3" fill="#ffd23f" stroke="${INK}" stroke-width="3"/></svg>`;
