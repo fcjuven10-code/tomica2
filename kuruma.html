@@ -516,7 +516,23 @@ let muted=false;try{muted=localStorage.getItem('kuruma-mute')==='1'}catch(e){}
 let ac,master,wet,playing=[],loaded=false,voicesP=Promise.resolve();
 const buf={},voices={};
 const decode=data=>new Promise((ok,ng)=>ac.decodeAudioData(data,ok,ng));
+/* iPhoneのマナーモードでも おとが でるように、むおんの audio を ならしつづける */
+let sil=null;
+function silent(){
+  if(sil)return;
+  try{
+    const n=8000,u=new Uint8Array(44+n*2),dv=new DataView(u.buffer),W=(o,t)=>[...t].forEach((c,i)=>dv.setUint8(o+i,c.charCodeAt(0)));
+    W(0,'RIFF');dv.setUint32(4,36+n*2,true);W(8,'WAVE');W(12,'fmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,8000,true);dv.setUint32(28,16000,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);W(36,'data');dv.setUint32(40,n*2,true);
+    let bin='';u.forEach(x=>bin+=String.fromCharCode(x));
+    sil=new Audio('data:audio/wav;base64,'+btoa(bin));sil.loop=true;sil.setAttribute('playsinline','');sil.volume=.01;
+    const r=sil.play();if(r&&r.catch)r.catch(()=>{sil=null});
+  }catch(e){sil=null}
+}
+const wake=()=>{try{if(ac&&ac.state!=='running')ac.resume();if(sil&&sil.paused)sil.play().catch(()=>{})}catch(e){}};
+document.addEventListener('pointerdown',wake,true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
 function unlock(){
+  silent();
   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();
   if(!master){
     master=ac.createGain();master.gain.value=muted?0:.8;master.connect(ac.destination);
