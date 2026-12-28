@@ -126,7 +126,7 @@ button:focus-visible{outline:5px solid var(--ink);outline-offset:2px}
 .say{display:flex;align-items:center;gap:12px}
 .say .mini svg{display:block;width:clamp(50px,12vmin,100px)}
 .say .nm{white-space:nowrap;background:#fff;border:6px solid var(--ink);border-radius:28px;padding:8px 22px;font-weight:800;font-size:clamp(28px,8vmin,64px);text-align:center}
-.spk{height:100%;max-height:200px;aspect-ratio:1;border-radius:50%;background:#ff8c42;border:7px solid var(--ink);padding:22px;box-shadow:0 8px 0 rgba(43,45,66,.35);animation:pulse 1.4s ease-in-out infinite}
+.spk{height:86%;max-height:200px;aspect-ratio:1;border-radius:50%;background:#ff8c42;border:7px solid var(--ink);padding:22px;box-shadow:0 8px 0 rgba(43,45,66,.35);animation:pulse 1.4s ease-in-out infinite}
 .spk svg{display:block;width:100%;height:100%}
 @keyframes pulse{50%{transform:scale(1.08)}}
 .shadowBox{height:100%;aspect-ratio:200/130;max-width:92%;background:#d9eef9;border:6px solid var(--ink);border-radius:28px;padding:8px;display:grid;place-items:center}
@@ -169,7 +169,7 @@ button:focus-visible{outline:5px solid var(--ink);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){#mascot svg,.spk,.opt{animation:none}}
 #home #credit{position:static;flex:0 0 auto;max-height:none;opacity:.7;font-size:9px;line-height:1.35;text-align:center;overflow-wrap:anywhere}
 .shadowBox,#sticker,.say .nm{box-sizing:border-box}
-#qzone{overflow:hidden;padding-block:4px}
+#qzone{overflow:hidden;padding-block:8px}
 .bar{margin-bottom:4px}
 
 #tiles{grid-template-rows:repeat(3,1fr)}
@@ -232,7 +232,8 @@ button:focus-visible{outline:5px solid var(--ink);outline-offset:2px}
 #gtStars path{fill:#fff;fill-opacity:.55;stroke:var(--ink);stroke-width:2.5;transition:fill .2s}
 #gtStars i.on path{fill:#ffd23f;fill-opacity:1}
 #gtStars i.on{animation:pop2 .6s ease-out}
-#gtScene{flex:1;min-height:0;position:relative;overflow:hidden;border-radius:26px;border:6px solid var(--ink);background:linear-gradient(#bfe9ff 0 38%,#a9dc8a 38% 58%,#eadfc6 58% 63%,#6b7080 63%);touch-action:manipulation}
+#gtScene{flex:1;min-height:0;position:relative;overflow:hidden;border-radius:26px;border:6px solid var(--ink);display:flex;flex-direction:column;touch-action:manipulation}
+#gtView{flex:1;min-height:0;min-width:0;position:relative;overflow:hidden;background:linear-gradient(#bfe9ff 0 38%,#a9dc8a 38% 58%,#eadfc6 58% 63%,#6b7080 63%)}
 #gtClouds{position:absolute;left:0;right:0;top:3%;height:26%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100'%3E%3Cg fill='%23fff'%3E%3Cellipse cx='70' cy='58' rx='46' ry='20'/%3E%3Ccircle cx='58' cy='42' r='20'/%3E%3Ccircle cx='88' cy='46' r='16'/%3E%3Cellipse cx='290' cy='34' rx='36' ry='15'/%3E%3Ccircle cx='280' cy='24' r='14'/%3E%3Ccircle cx='304' cy='26' r='11'/%3E%3C/g%3E%3C/svg%3E") 0 0/400px 100% repeat-x}
 #gtRoad{position:absolute;left:0;right:0;top:63%;bottom:0;background:linear-gradient(90deg,#fff 0 44px,transparent 44px) 0 78%/120px 6px repeat-x}
 #gtWorld{position:absolute;left:0;top:0;bottom:0;width:1px;will-change:transform}
@@ -254,15 +255,41 @@ button:focus-visible{outline:5px solid var(--ink);outline-offset:2px}
 #gtFly .bag{position:absolute;display:block}
 #gtMsg{position:absolute;top:10px;left:50%;transform:translateX(-50%);max-width:94%;white-space:nowrap;background:#fff;border:5px solid var(--ink);border-radius:999px;padding:4px 18px;font-weight:800;font-size:clamp(18px,4.6vmin,30px);z-index:4}
 #gtMsg:empty{display:none}
-#gtBtn{position:absolute;left:3%;bottom:3%;width:var(--bs,96px);aspect-ratio:1;border-radius:50%;border:6px solid var(--ink);background:#ff5d5d;box-shadow:0 8px 0 #b73535;color:#fff;font-weight:800;font-size:calc(var(--bs,96px)*.24);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:0;z-index:4;animation:gtpulse .7s ease-in-out infinite alternate}
-#gtBtn svg{width:34%;height:auto;display:block}
-#gtBtn:active{transform:translateY(5px);box-shadow:0 3px 0 #b73535;animation:none}
 @keyframes gtpulse{to{transform:scale(1.1)}}
-#gtGo{position:relative;width:clamp(64px,12vmin,100px);height:clamp(64px,12vmin,100px);flex:0 0 auto;padding:6px;background:#cfe6ff}
+#gtGo{display:none;position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:calc(var(--top,0px) + clamp(64px,13vmin,120px) + 22px);padding:8px;z-index:2;background:#cfe6ff}
+.cars #gtGo{display:grid}
+#gtPanel{flex:0 0 auto;height:clamp(150px,23%,210px);display:grid;grid-template-columns:.8fr 1.5fr .8fr;gap:8px;padding:8px 10px 10px;background:linear-gradient(#3a4155,#232836);border-top:5px solid #151822;position:relative;z-index:5}
+.pd{border-radius:18px;border:5px solid var(--ink);font-weight:800;color:#fff;font-size:clamp(14px,3.8vmin,20px);box-shadow:0 7px 0 rgba(0,0,0,.4);touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;padding:0;line-height:1.1;-webkit-user-select:none;user-select:none}
+.pd svg{width:34%;max-width:46px;height:auto;display:block}
+#gtBrake{background:#ff5d5d}#gtGas{background:#27d3a2}
+.pd.down{transform:translateY(5px);box-shadow:0 2px 0 rgba(0,0,0,.4)}
+.pd.hint{animation:gtpulse .5s ease-in-out infinite alternate}
+#gtMid{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0;align-items:center}
+#gtInst{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#gtGa{width:min(84px,100%);height:auto}
+#gtBtns{display:flex;gap:6px;width:100%;height:clamp(40px,8vmin,52px);flex:0 0 auto}
+#gtHorn,#gtBtn{flex:1;min-width:0;border-radius:14px;border:4px solid var(--ink);box-shadow:0 5px 0 rgba(0,0,0,.4);font-weight:800;display:flex;align-items:center;justify-content:center;gap:3px;padding:0 2px;color:var(--ink);font-size:clamp(12px,3.2vmin,16px);white-space:nowrap;touch-action:none}
+#gtHorn{background:#ffd23f}#gtHorn svg{width:clamp(18px,4.6vmin,24px);height:clamp(18px,4.6vmin,24px)}
+#gtBtn{background:#ff5d5d;color:#fff}
+#gtBtn.dis{background:#8a93a6;color:#2f3445}
+#gtBtn.hint{animation:gtpulse .5s ease-in-out infinite alternate}
+#gtHorn:active,#gtBtn:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.4)}
+.gtLight{position:absolute;bottom:36%;width:34px;display:flex;flex-direction:column;align-items:center}
+.gtLight .lb{display:flex;flex-direction:column;gap:3px;background:#1b1d26;border-radius:10px;padding:5px;border:3px solid #4a4f63}
+.gtLight .lb i{display:block;width:16px;height:16px;border-radius:50%;background:#333a4a}
+.gtLight .po{width:6px;height:clamp(24px,9vmin,54px);background:#8a93a6}
+.gtLight.red .lb i:nth-child(1){background:#ff3b30;box-shadow:0 0 12px #ff3b30}
+.gtLight.green .lb i:nth-child(3){background:#2ee86a;box-shadow:0 0 12px #2ee86a}
+.gtZeb{position:absolute;top:63%;bottom:0;background:repeating-linear-gradient(90deg,#fff 0 18px,transparent 18px 38px);opacity:.9}
+.gtWalk,.gtWave{position:absolute;pointer-events:none}
+.gtWalk svg,.gtWave svg{display:block;width:100%;height:100%}
+.gtWave{transform-origin:center bottom}
+@media (orientation:landscape) and (max-height:520px){#gtScene{flex-direction:row}#gtPanel{height:auto;width:44%;border-top:0;border-left:5px solid #151822;grid-template-columns:.8fr 1.5fr .8fr}}
+@media (prefers-reduced-motion:reduce){.pd.hint,#gtBtn.hint{animation:none}}
 #gtGo.done .ok{display:block}
 #gtGo .ok{width:30px;right:-6px;top:-8px}
 #btm{gap:8px}#btm #bookBtn{white-space:nowrap}
-@media (max-width:500px){#gtGo,#muteBtn{width:58px;height:58px}#btm #bookBtn span:nth-child(2){font-size:min(5vw,20px)}}
+@media (max-width:500px){#muteBtn{width:58px;height:58px}#btm #bookBtn span:nth-child(2){font-size:min(5vw,20px)}}
 @media (orientation:landscape) and (max-height:500px){#gtMsg{top:6px;padding:0 14px;border-width:4px}}
 @media (prefers-reduced-motion:reduce){.gtPile.on,#gtBtn{animation:none}}
 
@@ -415,6 +442,22 @@ button:focus-visible{outline:5px solid var(--ink);outline-offset:2px}
 #dgDoor.dis{background:#8a93a6;color:#2f3445}
 #dgHorn:active,#dgDoor:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.4)}
 #dgHorn.hint,#dgDoor.hint{animation:gtpulse .5s ease-in-out infinite alternate}
+@media (orientation:portrait) and (max-height:760px){
+#dgPanel{height:clamp(204px,31%,270px);padding:6px 8px 8px}
+.lv small{display:none}
+.lt{--kh:34px}
+#dgGa{width:min(88px,52%)}
+#dgBtns button{height:42px!important}
+#dgHorn svg{width:20px;height:20px}
+#dgPax{padding:2px 6px;gap:5px}
+#dgPs svg{width:18px;height:20px}
+#dgPt{font-size:11px}
+#dgLim{width:38px;height:38px;font-size:14px;border-width:4px}
+#dgLcd{padding:3px 8px;gap:6px}
+#dgLs{font-size:clamp(16px,4vmin,24px)}
+#dgBadge{width:32px}
+#dgMsg{top:calc(8px + 48px);font-size:clamp(13px,3.3vmin,18px);padding:2px 10px}
+}
 @media (orientation:landscape) and (max-height:520px){#dgScene{flex-direction:row}#dgPanel{height:auto;width:50%;border-top:0;border-left:5px solid #151822}#dgMsg{font-size:13px}}
 @media (prefers-reduced-motion:reduce){.lv.hint .lt::before,#dgLim.over,#dgHorn.hint,#dgDoor.hint{animation:none}}
 </style>
@@ -427,6 +470,7 @@ button:focus-visible{outline:5px solid var(--ink);outline-offset:2px}
     <button id="sun" aria-label="ほーむ"></button>
     <button id="stGo" class="rnd" aria-label="えき"></button>
     <button id="dgGo" class="rnd" aria-label="でんしゃで ごー"></button>
+    <button id="gtGo" class="rnd" aria-label="ごみしゅうしゅうしゃ"></button>
     <div id="scenery"></div>
     <div id="road"><div id="dash"></div></div>
     <button id="car" aria-label="くるま"></button>
@@ -441,7 +485,7 @@ button:focus-visible{outline:5px solid var(--ink);outline-offset:2px}
   <div id="hHead"><div id="mascot"></div><div id="bubble">なにして あそぶ？</div></div>
   <button id="evBtn"></button>
   <div id="tiles"></div>
-  <div id="btm"><button id="bookBtn" aria-label="しーるちょう"></button><button id="gtGo" class="rnd" aria-label="ごみしゅうしゅうしゃ"></button><button id="muteBtn" class="rnd" aria-label="おと"></button></div>
+  <div id="btm"><button id="bookBtn" aria-label="しーるちょう"></button><button id="muteBtn" class="rnd" aria-label="おと"></button></div>
   <small id="credit">声: VOICEVOX:雨晴はう ／ 音: ESC-50 (CC BY-NC 3.0, 短く切り出して音量を調整) senorstudy (CC0) freesound.org/people/senorstudy/sounds/172649/　daveincamas (CC-BY) freesound.org/people/daveincamas/sounds/43807/　BoilingSand (CC-BY) freesound.org/people/BoilingSand/sounds/50661/　alukahn (CC-BY) freesound.org/people/alukahn/sounds/144137/</small>
 </section>
 <section id="game" class="screen" hidden>
@@ -461,10 +505,16 @@ button:focus-visible{outline:5px solid var(--ink);outline-offset:2px}
 <section id="gt" class="screen" hidden>
   <div class="bar"><button id="gtHome" class="rnd" aria-label="ほーむ"></button><div id="gtStars"></div><span class="rnd" style="visibility:hidden"></span></div>
   <div id="gtScene">
-    <div id="gtClouds"></div><div id="gtRoad"></div><div id="gtWorld"></div>
-    <div id="gtTruck"></div><div id="gtFly"></div>
-    <div id="gtMsg"></div>
-    <button id="gtBtn" hidden aria-label="しめる"></button>
+    <div id="gtView">
+      <div id="gtClouds"></div><div id="gtRoad"></div><div id="gtWorld"></div>
+      <div id="gtTruck"></div><div id="gtFly"></div>
+      <div id="gtMsg"></div>
+    </div>
+    <div id="gtPanel">
+      <button id="gtBrake" class="pd" aria-label="ぶれーき"></button>
+      <div id="gtMid"><div id="gtInst"><canvas id="gtGa" width="200" height="200"></canvas></div><div id="gtBtns"><button id="gtHorn" aria-label="きてき"></button><button id="gtBtn" class="dis" aria-label="しめる"></button></div></div>
+      <button id="gtGas" class="pd" aria-label="あくせる"></button>
+    </div>
   </div>
 </section>
 <section id="st" class="screen" hidden>
@@ -727,7 +777,7 @@ press(car,e=>{honk();if(e.clientX)star(e.clientX,e.clientY)});
 stage.addEventListener('pointerdown',e=>{unlock();star(e.clientX,e.clientY);tone(0,.12,500+Math.random()*700,{vol:.2,keep:false})});
 function setMode(mode){
   list=mode==='animal'?A:mode==='train'?T:V;
-  stage.classList.toggle('animals',mode==='animal');stage.classList.toggle('trains',mode==='train');
+  stage.classList.toggle('animals',mode==='animal');stage.classList.toggle('trains',mode==='train');stage.classList.toggle('cars',mode==='car');
   car.setAttribute('aria-label',mode==='animal'?'どうぶつ':mode==='train'?'でんしゃ':'くるま');
   $('tray').replaceChildren(...list.map(v=>{
     const b=document.createElement('button');b.dataset.id=v.id;b.setAttribute('aria-label',v.name);
@@ -1102,7 +1152,7 @@ press($('rwBook'),()=>openBook());
 
 /* ごみしゅうしゅうしゃ ゲーム: 道をはしる → いえのごみをタップ → ぼたんでうしろがしまる → つぎのいえへ */
 VOICE_KEYS.push('k_rd_start','k_rd_soon1','k_rd_next','k_rd_soon2','k_rd_end',...T.map(v=>vkey(v.id)),'k_train_mode','k_st_enter','k_st_start','k_st_warn','k_st_open','k_st_tap','k_st_close','k_st_go','k_st_bye',...T.map(v=>'k_st_in_'+v.id));
-VOICE_KEYS.push('k_gt_go','k_gt_start','k_gt_tap','k_gt_poi','k_gt_btn','k_gt_close','k_gt_next');
+VOICE_KEYS.push('k_gt_go','k_gt_start','k_gt_tap','k_gt_poi','k_gt_btn','k_gt_close','k_gt_next','k_gt_gas','k_gt_red','k_gt_green','k_gt_thx');
 const GTV=V.find(v=>v.id==='garbage');
 const GT_REAR='<path d="M56 24L30 38Q22 42 20 52L12 84Q11 92 19 92H60Z" fill="#6fa3e8"/><path d="M42 30L56 88" stroke="#4f86d0" stroke-width="6" stroke-linecap="round"/><rect x="22" y="62" width="14" height="10" rx="2" fill="#4f86d0"/>';
 const gtTruckSVG=()=>svg(GTV).replace(GT_REAR,'<path d="M56 24L30 38Q22 42 20 52L12 84Q11 92 19 92H60Z" fill="#35527f"/><g id="gtGate">'+GT_REAR+'</g>');
@@ -1117,29 +1167,55 @@ function gtRender(){
   $('gtRoad').style.backgroundPositionX=(-(GT.off%120))+'px';
   $('gtClouds').style.backgroundPositionX=(-GT.off*.15)+'px';
 }
+const gtBtnOn=on=>{const b=$('gtBtn');b.classList.toggle('dis',!on);b.classList.toggle('hint',on)};
+function gtGauge(){
+  const cv=$('gtGa'),c=cv.getContext('2d'),S=cv.width,m=S/2,r=S*.46,A0=Math.PI*.75,AS=Math.PI*1.5,fr=Math.min(1,GT.v/GT.vmax);
+  c.clearRect(0,0,S,S);c.fillStyle='#10131c';c.beginPath();c.arc(m,m,r,0,7);c.fill();c.strokeStyle='#8a93a6';c.lineWidth=S*.03;c.stroke();
+  [[0,.6,'#27d3a2'],[.6,.85,'#ffb84a'],[.85,1,'#e9362f']].forEach(([a,b,col])=>{c.strokeStyle=col;c.lineWidth=S*.05;c.beginPath();c.arc(m,m,r*.84,A0+AS*a,A0+AS*b);c.stroke()});
+  const an=A0+AS*fr;c.strokeStyle='#fff';c.lineWidth=S*.035;c.lineCap='round';c.beginPath();c.moveTo(m,m);c.lineTo(m+Math.cos(an)*r*.7,m+Math.sin(an)*r*.7);c.stroke();
+  c.fillStyle='#fff';c.beginPath();c.arc(m,m,S*.04,0,7);c.fill();
+  c.fillStyle='#ffb84a';c.font=`800 ${S*.2}px sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(Math.round(fr*40),m,m+r*.45);
+  c.fillStyle='#8f98ad';c.font=`800 ${S*.08}px sans-serif`;c.fillText('km/h',m,m+r*.72);
+}
+function gtRender(){
+  $('gtWorld').style.transform=`translate3d(${-GT.off}px,0,0)`;
+  $('gtRoad').style.backgroundPositionX=(-(GT.off%120))+'px';
+  $('gtClouds').style.backgroundPositionX=(-GT.off*.15)+'px';
+  if(GT.v!==undefined)gtGauge();
+}
 function startGT(){
   goto('gt');
-  const sc=$('gtScene'),W=sc.clientWidth,H=sc.clientHeight;
-  const tw=Math.min(W*.58,H*.5*200/130,440),hw=Math.min(W*.4,H*.3*130/120),pw=hw*.55,bs=Math.max(66,Math.min(120,H*.21));
-  sc.style.setProperty('--bs',bs+'px');
-  const tk=$('gtTruck');tk.className='';tk.style.width=tw+'px';tk.innerHTML=gtTruckSVG();
-  const tl=W-tw-W*.04,target=tl+tw*.06-pw*.5-10;
-  const sp=Math.max(W*.85,hw*1.4),x0=W*.55,GAR=[1,2,4,5,7],world=$('gtWorld');
+  const sc=$('gtView'),W=sc.clientWidth,H=sc.clientHeight;
+  const tw=Math.min(W*.52,H*.41,440),hw=Math.min(W*.4,H*.3*130/120),pw=hw*.55;
+  const tl=Math.max(W*.04,pw*.75),tk=$('gtTruck');tk.className='';tk.style.cssText=`width:${tw}px;left:${tl}px;right:auto`;tk.innerHTML=gtTruckSVG();
+  const target=tl+tw*.14;
+  const sp=Math.max(W*.85,hw*1.4)*1.5,x0=W*.55,world=$('gtWorld');
+  const GAR=shuffle([1,2,3,4,5,6,7,8,9,10]).slice(0,5).sort((a,b)=>a-b);
+  let LG;do{LG=shuffle([1,2,3,4,5,6,7,8,9]).slice(0,2).sort((a,b)=>a-b)}while(LG[1]-LG[0]<3);
   world.replaceChildren();$('gtFly').replaceChildren();
-  GT={W,H,off:0,n:0,state:'drive',goals:[],vmax:Math.max(170,W*.42),raf:0,tw};
-  for(let k=0;k<9;k++){
+  GT={W,H,off:0,n:0,ei:0,state:'drive',ev:[],vmax:Math.max(170,W*.42),v:0,gas:false,brake:false,raf:0,tw,hw,tl};
+  for(let k=0;k<12;k++){
     const x=x0+k*sp,h=document.createElement('div');h.className='hs';h.style.cssText=`left:${x}px;width:${hw}px`;h.innerHTML=houseSVG(k);world.appendChild(h);
     const t=document.createElement('div');t.className='tr';t.style.cssText=`left:${x+sp*.58}px;width:${hw*.4}px`;t.innerHTML=treeSVG(k);world.appendChild(t);
     if(GAR.includes(k)){
       const px=x+hw*.5,b=document.createElement('button');b.className='gtPile';b.setAttribute('aria-label','ごみ');
       b.style.cssText=`left:${px-pw*.7}px;width:${pw*1.4}px;height:${pw*1.25}px`;
-      b.innerHTML=[[.06,0,.44],[.5,0,.4],[.26,.34,.42]].map(([l,bo,w],i)=>bagSVG(i+k,'bag').replace('class="bag"',`class="bag" style="left:${l*100}%;bottom:${bo*100}%;width:${w*100}%"`)).join('');
+      const nb=2+(k%2);
+      b.innerHTML=[[.06,0,.44],[.5,0,.4],[.26,.34,.42]].slice(0,nb+1).map(([l,bo,w],i)=>bagSVG(i+k,'bag').replace('class="bag"',`class="bag" style="left:${l*100}%;bottom:${bo*100}%;width:${w*100}%"`)).join('');
       press(b,()=>gtCollect(b));world.appendChild(b);
-      GT.goals.push({goal:px-target,pile:b});
+      GT.ev.push({type:'pile',off:px-target,pile:b,hx:x,k});
+    }
+    if(LG.includes(k)){
+      const cx=x+sp*.5,zw=hw*.9;
+      const z=document.createElement('div');z.className='gtZeb';z.style.cssText=`left:${cx}px;width:${zw}px`;world.appendChild(z);
+      const li=document.createElement('div');li.className='gtLight green';li.style.left=(cx-40)+'px';li.innerHTML='<div class="lb"><i></i><i></i><i></i></div><div class="po"></div>';world.appendChild(li);
+      GT.ev.push({type:'light',off:cx-zw*.15-(tl+tw)-14,el:li,cx,zw});
     }
   }
+  GT.ev.sort((a,b)=>a.off-b.off);
+  const ped=(id,txt,key)=>{const e=$(id);e.classList.remove('down');return e};
   $('gtStars').innerHTML=Array(5).fill(`<i><svg viewBox="0 0 40 40" aria-hidden="true">${STAR}</svg></i>`).join('');
-  $('gtBtn').hidden=true;$('gtMsg').textContent='';gtRender();
+  gtBtnOn(false);$('gtBtn').classList.remove('hint');$('gtMsg').textContent='';gtRender();
   tone(0,.3,392,{vol:.2,h:[1,.3],keep:false});tone(.12,.3,523,{vol:.2,h:[1,.3],keep:false});tone(.24,.4,659,{vol:.2,h:[1,.3],keep:false});
   play('garbage',{vol:.3,loop:true});
   say('k_gt_start','ごみしゅうしゅうしゃ しゅっぱつ！');
@@ -1147,32 +1223,58 @@ function startGT(){
 }
 function gtDrive(){
   if($('gt').hidden)return;
-  const g=GT.goals[GT.n];GT.state='drive';GT.goal=g.goal;
-  $('gtTruck').classList.add('driving');$('gtTruck').classList.remove('open');
-  GT.t0=GT.last=performance.now();cancelAnimationFrame(GT.raf);
+  GT.state='drive';GT.moved=false;
+  $('gtTruck').classList.remove('open');
+  $('gtMsg').textContent='あくせるを ふんでね';$('gtGas').classList.add('hint');say('k_gt_gas','あくせるを ふんで すすもう！');
+  GT.last=performance.now();cancelAnimationFrame(GT.raf);
   const step=now=>{
     if($('gt').hidden||GT.state!=='drive')return;
     const dt=Math.min(.05,(now-GT.last)/1000);GT.last=now;
-    const rem=GT.goal-GT.off,v=Math.min(GT.vmax*Math.min(1,(now-GT.t0)/800),30+rem*2.4);
-    GT.off+=Math.min(rem,v*dt);gtRender();
-    if(GT.goal-GT.off<.5){gtArrive();return}
+    const ev=GT.ev[GT.ei],rem=ev.off-GT.off;
+    let a=-GT.vmax*.35;if(GT.gas)a=GT.vmax*1.1;if(GT.brake)a=-GT.vmax*2.6;
+    GT.v=Math.max(0,Math.min(GT.vmax,GT.v+a*dt));
+    GT.v=Math.min(GT.v,22+rem*2.2);
+    GT.off+=Math.min(rem,GT.v*dt);
+    if(GT.v>20&&!GT.moved){GT.moved=true;$('gtGas').classList.remove('hint');$('gtMsg').textContent=''}
+    $('gtTruck').classList.toggle('driving',GT.v>8);
+    if(ev.type==='light'&&!ev.redOn&&rem<GT.W*1.2){ev.redOn=true;ev.el.className='gtLight red';$('gtMsg').textContent='あかしんごう！ とまろう';say('k_gt_red','あかしんごう！ とまろう！')}
+    gtRender();
+    if(ev.off-GT.off<.5){GT.v=0;$('gtTruck').classList.remove('driving');if(ev.type==='light')gtLight();else gtArrive();return}
     GT.raf=requestAnimationFrame(step);
   };
   GT.raf=requestAnimationFrame(step);
 }
+function gtLight(){
+  GT.state='red';const ev=GT.ev[GT.ei],H=GT.H;
+  $('gtMsg').textContent='おきゃくさんが わたるよ';
+  tone(0,.18,1319,{vol:.18,keep:false});tone(.2,.3,988,{vol:.18,keep:false});
+  const ph=Math.max(40,Math.min(H*.2,70)),pw=ph*30/64,world=$('gtWorld');
+  [0,1,2].forEach(i=>{
+    const w=document.createElement('div');w.className='gtWalk';w.innerHTML=personSVG(i+2);
+    w.style.cssText=`left:${ev.cx+ev.zw*(.15+i*.3)}px;top:${H*.56}px;width:${pw}px;height:${ph}px;opacity:0`;world.appendChild(w);
+    const dy=H*.38;
+    w.animate([{transform:'translateY(0)',opacity:0},{opacity:1,offset:.08},{transform:`translateY(${dy}px)`,opacity:1,offset:.9},{transform:`translateY(${dy}px)`,opacity:0}],{duration:3200,delay:300+i*500,easing:'ease-in-out',fill:'forwards'});
+    later(()=>w.remove(),4200);
+  });
+  later(()=>{ev.el.className='gtLight green';$('gtMsg').textContent='あおに なったよ！';say('k_gt_green','あおに なったよ！ しゅっぱつ！');tone(0,.25,784,{vol:.18,keep:false});GT.ei++;later(gtDrive,1500)},4400);
+}
 function gtArrive(){
   GT.state='wait';const tk=$('gtTruck');tk.classList.remove('driving');tk.classList.add('open');
   tone(0,.45,110,{to:260,type:'sawtooth',vol:.14,keep:false});tone(.4,.12,500,{type:'triangle',vol:.15,keep:false});
-  const pile=GT.goals[GT.n].pile;pile.classList.add('on');
+  const pile=GT.ev[GT.ei].pile;pile.classList.add('on');
   $('gtMsg').textContent='ごみを タップしてね！';say('k_gt_tap','ごみを タップしてね！');
   const nag=()=>{if(GT.state==='wait'&&!$('gt').hidden){say('k_gt_tap','ごみを タップしてね！');later(nag,7000)}};later(nag,7000);
 }
 function gtCollect(pile){
-  if(GT.state!=='wait'||pile!==GT.goals[GT.n].pile)return;
+  if(GT.state!=='wait'||pile!==GT.ev[GT.ei].pile)return;
   GT.state='fly';clearLater();pile.classList.remove('on');$('gtMsg').textContent='';
   const fly=$('gtFly'),fr=fly.getBoundingClientRect(),tr=$('gtTruck').getBoundingClientRect();
   const tx=tr.left+tr.width*.22-fr.left,ty=tr.top+tr.height*.32-fr.top;
   say('k_gt_poi','ぽいっ！');
+  {const ev=GT.ev[GT.ei],ph=GT.hw*.55,w=document.createElement('div');w.className='gtWave';w.innerHTML=personSVG(ev.k+1);
+   w.style.cssText=`left:${ev.hx+GT.hw*.5-ph*.23}px;bottom:42%;width:${ph*30/64}px;height:${ph}px;opacity:0`;$('gtWorld').appendChild(w);
+   w.animate([{transform:'scale(.2)',opacity:0},{transform:'scale(1) rotate(0)',opacity:1,offset:.18},{transform:'scale(1) rotate(-12deg)',offset:.4},{transform:'scale(1) rotate(12deg)',offset:.6},{transform:'scale(1) rotate(-12deg)',offset:.8},{transform:'scale(1) rotate(0)',opacity:1,offset:.92},{transform:'scale(1)',opacity:0}],{duration:2600,delay:900,fill:'forwards'});
+   later(()=>say('k_gt_thx','ありがとう！'),1000);later(()=>w.remove(),3600)}
   [...pile.querySelectorAll('.bag')].forEach((b,i)=>{
     const r=b.getBoundingClientRect(),c=b.cloneNode(true);
     c.style.cssText=`left:${r.left-fr.left}px;top:${r.top-fr.top}px;width:${r.width}px;height:${r.height}px`;fly.appendChild(c);b.style.visibility='hidden';
@@ -1181,19 +1283,19 @@ function gtCollect(pile){
     tone(i*.26,.25,480+i*140,{to:900+i*140,vol:.2,h:[1,.3],keep:false});
     later(()=>{tone(0,.2,170,{to:80,type:'triangle',vol:.4,keep:false});$('gtTruck').classList.remove('bump');void $('gtTruck').offsetWidth;$('gtTruck').classList.add('bump');c.remove()},i*260+700);
   });
-  later(()=>{pile.remove();GT.state='btn';const b=$('gtBtn');b.hidden=false;$('gtMsg').textContent='ぼたんを おしてね！';say('k_gt_btn','ぼたんを おしてね！');
+  later(()=>{pile.remove();GT.state='btn';gtBtnOn(true);$('gtMsg').textContent='あかい ぼたんを おしてね！';say('k_gt_btn','ぼたんを おしてね！');
     const nag=()=>{if(GT.state==='btn'&&!$('gt').hidden){say('k_gt_btn','ぼたんを おしてね！');later(nag,7000)}};later(nag,7000)},1500);
 }
 function gtClose(){
   if(GT.state!=='btn')return;
-  GT.state='close';clearLater();$('gtBtn').hidden=true;$('gtMsg').textContent='';
+  GT.state='close';clearLater();gtBtnOn(false);$('gtMsg').textContent='';
   const tk=$('gtTruck');tk.classList.remove('open');
   tone(0,.5,300,{to:90,type:'sawtooth',vol:.18,keep:false});tone(.5,.18,70,{type:'sine',vol:.5,keep:false});tone(.52,.1,900,{type:'square',vol:.08,keep:false});
   say('k_gt_close','しまるよ！ ぎゅーっ！');
   later(()=>{tk.classList.add('squash')},520);
   later(()=>{
     tk.classList.remove('squash');
-    $('gtStars').children[GT.n].classList.add('on');GT.n++;
+    $('gtStars').children[GT.n].classList.add('on');GT.n++;GT.ei++;
     [659,784,988].forEach((f,i)=>tone(i*.1,.35,f,{vol:.22,h:[1,.3],keep:false}));
     if(GT.n>=5){later(finishGT,1200);return}
     $('gtMsg').textContent='つぎの おうちへ！';say('k_gt_next','つぎの おうちへ しゅっぱつ！');
@@ -1213,7 +1315,16 @@ function finishGT(){
   speak([['k_clear','ぜんぶ できたね！ しーるを あげるよ！'],['k_sticker','しーるげっと！'],[vkey(item.id),item.name]],700);
 }
 $('gtHome').innerHTML=ICON.home;press($('gtHome'),()=>goHome());
-$('gtBtn').innerHTML=`<svg viewBox="0 0 40 30" aria-hidden="true"><path d="M6 6L20 22L34 6" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>しめる</span>`;
+$('gtBtn').innerHTML='<b>しめる</b>';
+$('gtBrake').innerHTML='<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="9" y="9" width="22" height="22" rx="4" fill="#fff"/></svg><span>ぶれーき</span>';
+$('gtGas').innerHTML='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 30L20 8L32 30Z" fill="#fff"/></svg><span>あくせる</span>';
+$('gtHorn').innerHTML=`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 24H22L44 10V54L22 40H10Z" fill="#fff" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M50 22Q58 32 50 42" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/></svg><span>ぷっぷー</span>`;
+const gtHold=(id,key)=>{const e=$(id);
+  e.addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();unlock();GT[key]=true;e.classList.add('down');try{e.setPointerCapture(ev.pointerId)}catch(_){}});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(n=>e.addEventListener(n,()=>{GT[key]=false;e.classList.remove('down')}));
+};
+gtHold('gtGas','gas');gtHold('gtBrake','brake');
+press($('gtHorn'),()=>{unlock();play('horn',{rate:.9,vol:.8});const t=$('gtTruck');t.classList.remove('bump');void t.offsetWidth;t.classList.add('bump')});
 press($('gtBtn'),gtClose);
 $('gtGo').innerHTML=plain(GTV,'gtgo')+`<span class="ok">${ICON.hana}</span>`;
 press($('gtGo'),()=>{const ms=speak([['k_gt_go','ごみしゅうしゅうしゃ！']]);later(startGT,Math.min(ms,1200))});
