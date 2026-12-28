@@ -296,8 +296,8 @@ button:focus-visible{outline:5px solid var(--ink);outline-offset:2px}
 /* でんしゃ・えき */
 .trains #road{background:#8c8f99;border-top-color:#b9bcc6}
 .trains #dash{background:repeating-linear-gradient(90deg,#6f5a46 0 18px,transparent 18px 46px);height:14px;top:62%}
-#stGo{display:none;position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:calc(var(--top,0px) + clamp(64px,13vmin,120px) + 22px);padding:8px;z-index:2}
-.trains #stGo{display:grid}
+#stGo{display:none!important;position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:calc(var(--top,0px) + clamp(64px,13vmin,120px) + 22px);padding:8px;z-index:2}
+.trains #stGo{display:none!important}
 .dl,.dq{transform-box:fill-box;transition:transform .8s ease-in-out}
 .dl{transform-origin:left center}.dq{transform-origin:right center}
 #stTrain.open .dl,#stTrain.open .dq{transform:scaleX(.1)}
@@ -315,9 +315,9 @@ button:focus-visible{outline:5px solid var(--ink);outline-offset:2px}
 #stTrain svg,#dgBdT svg{display:block;width:100%;height:auto;overflow:visible}
 #stPlat,#dgBdPl{position:absolute;left:0;right:0;top:70%;bottom:0;background:#e9e6df}
 #stPlat::before,#dgBdPl::before{content:"";position:absolute;left:0;right:0;top:3%;height:7%;background:#ffd23f;background-image:radial-gradient(#e2b400 32%,transparent 34%);background-size:16px 100%}
-#stSign{position:absolute;left:4%;bottom:2%;z-index:2;display:flex;flex-direction:column;align-items:center}
-#stSignName{background:#fff;border:4px solid #2e9e5b;border-radius:10px;padding:2px 12px;font-weight:800;font-size:clamp(14px,3.6vmin,24px);white-space:nowrap}
-#stSign i{display:block;width:8px;height:clamp(18px,4.5vmin,34px);background:#8a93a6}
+#stSign,#dgBdSign{position:absolute;left:4%;bottom:2%;z-index:2;display:flex;flex-direction:column;align-items:center}
+#stSignName,#dgBdSignName{background:#fff;border:4px solid #2e9e5b;border-radius:10px;padding:2px 12px;font-weight:800;font-size:clamp(14px,3.6vmin,24px);white-space:nowrap}
+#stSign i,#dgBdSign i{display:block;width:8px;height:clamp(18px,4.5vmin,34px);background:#8a93a6}
 #stPeople,#dgBdP{position:absolute;inset:0;pointer-events:none;z-index:2}
 #stPeople svg,#dgBdP svg{position:absolute;display:block;transform-origin:center bottom}
 #stMsg{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;text-align:center;background:#1b1d26;color:#ffb84a;border:4px solid #4a4f63;border-radius:12px;padding:4px 14px;font-weight:800;font-size:clamp(15px,3.8vmin,24px);line-height:1.35;z-index:4}
@@ -350,9 +350,11 @@ button:focus-visible{outline:5px solid var(--ink);outline-offset:2px}
 @media (orientation:landscape) and (max-height:500px){#rdTop{padding:4px 10px}#rdSta{font-size:28px}#rdMap{display:none}}
 
 /* でんしゃで GO */
-#dgGo{display:none;position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:calc(var(--top,0px) + clamp(64px,13vmin,120px) + 22px + clamp(56px,11vmin,84px) + 12px);padding:8px;z-index:2;background:#ffe9a8}
+#dgGo{display:none;position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:calc(var(--top,0px) + clamp(64px,13vmin,120px) + 22px);padding:8px;z-index:2;background:#ffe9a8}
 .trains #dgGo{display:grid}
 #dgTrain.open .dl,#dgTrain.open .dq,#dgBdT.open .dl,#dgBdT.open .dq{transform:scaleX(.1)}
+#dgBdSign{z-index:3}
+.cars #name,.trains #name{padding-left:calc(clamp(56px,11vmin,84px) + 36px);padding-right:12px;box-sizing:border-box;font-size:clamp(22px,5.6vmin,48px);line-height:1.2}
 #dgBd{position:absolute;inset:0;z-index:3;overflow:hidden;background:linear-gradient(#bfe9ff,#e6f6ff 60%)}
 #dg{background:#bfe9ff}
 #dgStars{display:flex;gap:6px}
@@ -547,7 +549,7 @@ button:focus-visible{outline:5px solid var(--ink);outline-offset:2px}
       <div id="dgLcd"><span id="dgBadge" hidden><small>KD</small><b id="dgNo">01</b></span><div id="dgLm"><div id="dgLl"></div><div id="dgLs"></div></div><div id="dgLd"></div></div>
       <div id="dgMsg"></div>
       <div id="dgBar"><b></b><i id="dgMk"></i></div>
-      <div id="dgBd" hidden><div id="dgBdBg"></div><div id="dgBdRl"></div><div id="dgBdT"></div><div id="dgBdPl"></div><div id="dgBdP"></div></div>
+      <div id="dgBd" hidden><div id="dgBdBg"></div><div id="dgBdRl"></div><div id="dgBdT"></div><div id="dgBdPl"></div><div id="dgBdSign"><div id="dgBdSignName"></div><i></i></div><div id="dgBdP"></div></div>
     </div>
     <div id="dgPanel">
       <div id="dgBrk" class="lv" aria-label="ぶれーき"><span>ぶれーき</span><div class="lt"><div class="lk"></div></div><small>したに さげる</small></div>
@@ -1726,7 +1728,7 @@ function dgStop(){
 }
 function dgBoardShow(){
   const v=DG.v,W=DG.W,H=DG.H,tw=Math.min(W*.9,H*.62),th=tw*.65,left=(W-tw)/2,tr=$('dgBdT'),pe=$('dgBdP');
-  $('dgBd').hidden=false;tr.className='';tr.style.cssText=`width:${tw}px;left:${left}px;top:${H*.69-113/130*th}px`;tr.innerHTML=svg(v);pe.replaceChildren();
+  $('dgBd').hidden=false;$('dgBdSignName').textContent=STN[DG.path[DG.n+1]];tr.className='';tr.style.cssText=`width:${tw}px;left:${left}px;top:${H*.69-113/130*th}px`;tr.innerHTML=svg(v);pe.replaceChildren();
   const ph=Math.max(40,Math.min(H*.2,tw*.26)),pw=ph*30/64,sill=H*.69-113/130*th+92/130*th,base=H*.86;
   const mk=(n,x,top,op)=>{const w=document.createElement('div');w.innerHTML=personSVG(n);const e=w.firstChild;e.style.cssText=`left:${x}px;top:${top}px;width:${pw}px;height:${ph}px;opacity:${op}`;pe.appendChild(e);return e};
   const ds=v.doors,X=k=>left+ds[k%ds.length]/200*tw;
@@ -1745,7 +1747,7 @@ function dgDoorPress(){
     DG.door=1;DG.pax=0;dgPax();dgDoorUi('どあ','あいてる',false,true);
     dgBoardShow();$('dgMsg').textContent='どあが ひらきます';
     tone(0,.2,880,{vol:.2,keep:false});tone(.25,.3,660,{vol:.2,keep:false});
-    speak([['k_st_open','どあが ひらきます。ごちゅういください。']],200);
+    speak([['k_st_open','どあが ひらきます。ごちゅういください。'],['k_st_warn',WARN]],200);
     for(let i=0;i<3;i++)later(()=>{DG.pax++;dgPax();tone(0,.18,1047+DG.pax*120,{vol:.22,h:[1,.3],keep:false})},700+i*900+1900);
     later(()=>{$('dgMsg').textContent='みんな のったよ！ どあを しめてね';say('k_dg_board','みんな のったよ！ どあを しめてね！');dgDoorUi('どあを しめる','おす',true,false)},700+2*900+1900+700);
   }else if(DG.door===1){
@@ -1754,7 +1756,8 @@ function dgDoorPress(){
     $('dgMsg').textContent='どあが しまります';say('k_st_close','どあが しまります。ごちゅういください。');
     for(let i=0;i<8;i++)tone(i*.2,.1,1500,{type:'square',vol:.06,keep:false});
     $('dgBdT').classList.remove('open');later(()=>{$('dgBd').hidden=true;$('dgBdP').replaceChildren()},1800);
-    later(()=>{DG.n++;if(DG.n>=4)finishDG();else dgLeg(false)},3000);
+    later(()=>{speak([['k_st_go','しゅっぱつ しんこう！']]);sounds[DG.v.id]?.()},2000);
+    later(()=>{DG.n++;if(DG.n>=4){if(DG.v.id==='tr_kodomo')startRide(finishDG);else finishDG()}else dgLeg(false)},3600);
   }
 }
 function finishDG(){
