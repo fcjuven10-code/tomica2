@@ -31,6 +31,7 @@ button:disabled{opacity:.4}
 label{font-size:14px;color:var(--sub)}
 input[type=range]{width:140px;vertical-align:middle}
 .hidden{display:none}
+select{flex:1;min-width:0;font:600 16px inherit;padding:12px;border-radius:12px;border:0;background:#e9e9ee;color:var(--text)}
 </style>
 </head>
 <body>
@@ -46,11 +47,15 @@ input[type=range]{width:140px;vertical-align:middle}
   <div id="status">1台の楽器や鼻歌など、静かな音ほど正確です</div>
 </section>
 
+<section id="library" class="card hidden">
+  <div class="row"><select id="songs" aria-label="保存した曲"></select><button id="rename">名前</button><button id="remove">削除</button></div>
+</section>
+
 <div id="player" class="hidden">
   <section class="card">
     <div id="now"></div>
     <div id="next"></div>
-    <div class="scroll" id="keyScroll"><div id="keys"></div></div>
+    <div class="scroll" id="keyScroll"><canvas id="fall" height="160" style="display:block"></canvas><div id="keys"></div></div>
   </section>
   <section class="card">
     <div class="row big">
@@ -58,13 +63,41 @@ input[type=range]{width:140px;vertical-align:middle}
       <button id="practice">練習</button>
       <button id="stop">■ 最初へ</button>
     </div>
+    <div class="row big" style="margin-top:8px">
+      <button id="listen">本物のピアノで練習</button>
+    </div>
     <div class="row" style="margin-top:12px">
       <label>速さ <input id="speed" type="range" min="30" max="120" value="70" step="10"> <span id="speedVal">70%</span></label>
       <button id="mode">メロディだけ</button>
+      <button id="easy">かんたんキー</button>
     </div>
+    <div class="row big" style="margin-top:12px">
+      <button id="setA">ここから</button>
+      <button id="setB">ここまで</button>
+      <button id="clearAB">全部</button>
+    </div>
+    <div id="range" style="color:var(--sub);font-size:14px;margin-top:8px">楽譜の音をタップして区間を選べます</div>
   </section>
   <section class="card"><div class="scroll" id="scoreScroll"><div id="score"></div></div></section>
+  <details class="card">
+    <summary style="font-weight:600">音の間違いを直す</summary>
+    <p style="color:var(--sub);font-size:14px">楽譜の音をタップしてから押します(両手のときは右手の音が変わります)</p>
+    <div class="row big">
+      <button data-edit="-1">半音下げる</button>
+      <button data-edit="1">半音上げる</button>
+      <button data-edit="-12">1オクターブ下げる</button>
+      <button data-edit="12">1オクターブ上げる</button>
+      <button data-edit="0">この音を消す</button>
+      <button id="undo">元に戻す</button>
+    </div>
+  </details>
 </div>
+<section class="card">
+  <div class="row big">
+    <button id="backup">曲をバックアップ</button>
+    <label class="filebtn">バックアップを戻す<input id="restore" type="file" accept=".json,application/json" hidden></label>
+  </div>
+</section>
 </main>
 
 <script type="module">
@@ -103,7 +136,7 @@ function toSteps(notes, simple) {
     const picked = [left, right].filter(Boolean);
     if (!picked.length) continue;
     steps.push({ t: g.t, dur: Math.max(...picked.map(n => n.dur)),
-      notes: picked.map(n => ({ midi: n.midi, hand: n === left ? 'L' : 'R' })) });
+      notes: picked.map(n => ({ midi: n.midi, hand: n === left ? 'L' : 'R', src: n.src })) });
   }
   return steps;
 }
@@ -113,11 +146,47 @@ function staffPos(midi) {
   const table = [0,0,1,1,2,3,3,4,4,5,5,6];
   return (Math.floor(midi / 12) - 5) * 7 + table[midi % 12];
 }
+// 黒鍵がいちばん少なくなる移調量(半音)
+function easyShift(notes) {
+  let best = 0, min = Infinity;
+  for (const d of [0,-1,1,-2,2,-3,3,-4,4,-5,5,-6]) {
+    const c = notes.filter(n => isBlack(n.midi + d)).length;
+    if (c < min) { min = c; best = d; }
+  }
+  return best;
+}
+
+// マイクの波形から単音の高さを調べる(聞き取れなければ null)
+function detectPitch(buf, rate) {
+  const size = 2048, minLag = Math.floor(rate / 1100), maxLag = Math.ceil(rate / 60);
+  const nsdf = [];
+  for (let lag = 0; lag <= maxLag; lag++) {
+    let ac = 0, m = 0;
+    for (let i = 0; i < size; i++) {
+      const a = buf[i], b = buf[i + lag];
+      ac += a * b; m += a * a + b * b;
+    }
+    nsdf[lag] = m ? 2 * ac / m : 0;
+  }
+  const peaks = [];
+  let lag = 1;
+  while (lag < maxLag && nsdf[lag] > 0) lag++;
+  for (; lag < maxLag; lag++)
+    if (lag >= minLag && nsdf[lag] > 0 && nsdf[lag] > nsdf[lag-1] && nsdf[lag] >= nsdf[lag+1]) peaks.push(lag);
+  if (!peaks.length) return null;
+  const top = Math.max(...peaks.map(p => nsdf[p]));
+  if (top < 0.8) return null;
+  const p = peaks.find(p => nsdf[p] >= top * 0.9);
+  const [a, b, c] = [nsdf[p-1], nsdf[p], nsdf[p+1]];
+  const shift = (a - c) / (2 * (a - 2*b + c)) || 0;
+  return Math.round(69 + 12 * Math.log2(rate / (p + shift) / 440));
+}
 // CORE-END
 
 /* ---------- 状態 ---------- */
 let raw = [], steps = [], simple = true;
 let idx = 0, timers = [], playing = false, practicing = false;
+let songs = [], current = null, shift = 0, history = [], easy = false, from = 0, to = 0, mic = null;
 let ctx;
 const audio = () => { ctx ||= new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); return ctx; };
 const status = s => $('status').textContent = s;
@@ -165,7 +234,7 @@ async function transcribe(blob) {
       bp.outputToNotesPoly(frames, onsets, 0.5, 0.3, 11)));
     const notes = events.map(e => ({ t: e.startTimeSeconds, dur: e.durationSeconds, midi: e.pitchMidi }));
     if (!notes.length) return status('音が見つかりませんでした。音量の大きい部分で試してください');
-    load(notes);
+    load(notes, blob.name?.replace(/\.[^.]+$/, '') || `録音 ${new Date().toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}`);
     status(decoded.duration > MAX_SEC ? '最初の3分を楽譜にしました' : '楽譜ができました');
   } catch (e) {
     console.error(e);
@@ -218,23 +287,101 @@ $('sample').onclick = () => {
     if (bass[i]) notes.push({ t, dur, midi: bass[i] });
     t += dur;
   });
-  load(notes);
+  load(notes, 'きらきら星');
   status('お手本:きらきら星');
 };
 
 /* ---------- 表示 ---------- */
-function load(notes) {
+/* ---------- 曲の保存 ---------- */
+function persist() {
+  try { localStorage.setItem('piano-songs', JSON.stringify(songs)); }
+  catch { status('保存できませんでした(この画面を閉じると消えます)'); }
+}
+function drawSongs() {
+  $('songs').replaceChildren(...songs.map(x => new Option(x.name, x.id, false, x.id === current)));
+  $('library').classList.toggle('hidden', !songs.length);
+}
+function load(notes, name) {
+  const same = songs.find(x => x.name === name && JSON.stringify(x.notes) === JSON.stringify(notes));
+  const song = same || { id: String(Date.now()), name, notes };
+  if (!same) { songs.unshift(song); songs = songs.slice(0, 20); persist(); }
+  open_(song.id);
+}
+function open_(id) {
+  const song = songs.find(x => x.id === id);
   stop();
-  raw = notes;
-  try { localStorage.setItem('piano-notes', JSON.stringify(raw)); } catch {}
+  if (!song) { current = null; steps = []; $('player').classList.add('hidden'); return drawSongs(); }
+  current = id; raw = song.notes; history = []; shift = easyShift(raw);
   $('player').classList.remove('hidden');
-  build();
+  drawSongs(); build();
 }
+$('songs').onchange = e => open_(e.target.value);
+$('rename').onclick = () => {
+  const song = songs.find(x => x.id === current);
+  const name = song && prompt('曲の名前', song.name)?.trim();
+  if (name) { song.name = name; persist(); drawSongs(); }
+};
+$('remove').onclick = () => {
+  const song = songs.find(x => x.id === current);
+  if (!song || !confirm(`「${song.name}」を削除しますか?`)) return;
+  songs = songs.filter(x => x !== song); persist();
+  open_(songs[0]?.id);
+};
+
 function build() {
-  steps = toSteps(raw, simple);
-  idx = 0;
-  drawKeys(); drawScore(); show(0);
+  const d = easy ? shift : 0;
+  steps = toSteps(raw.map((n, src) => ({ ...n, midi: n.midi + d, src })), simple);
+  idx = from = 0; to = steps.length - 1;
+  $('easy').textContent = easy ? `かんたんキー ${d > 0 ? '+' : ''}${d}` : 'かんたんキー';
+  $('easy').classList.toggle('on', easy);
+  drawKeys(); drawScore(); showRange(); show(0);
 }
+$('easy').onclick = () => { stop(); easy = !easy; shift = easyShift(raw); build(); };
+
+/* ---------- 音の修正 ---------- */
+function saveNotes(notes, at) {
+  const song = songs.find(x => x.id === current);
+  const range = [from, to], length = steps.length;
+  song.notes = raw = notes; persist(); build();
+  if (steps.length === length) [from, to] = range;
+  idx = Math.max(0, Math.min(at, steps.length - 1));
+  showRange(); show(idx);
+}
+function editNote(delta) {
+  stopTimers(); endPractice();
+  const at = idx, st = steps[at];
+  if (!st) return;
+  const target = st.notes.at(-1).src, old = raw[target];
+  const inGroup = n => n.t >= st.t && n.t - st.t < 0.09;
+  let notes;
+  if (delta) {
+    const midi = old.midi + delta;
+    const shown = midi + (easy ? shift : 0);
+    if (shown < 36 || shown > 96) return status('これ以上は動かせません');
+    // 直した音より高い隠れた音は取り除く(代わりに出てこないように)
+    notes = raw.map((n, i) => i === target ? { ...n, midi } : n)
+               .filter((n, i) => i === target || !inGroup(n) || n.midi < midi);
+  } else notes = raw.filter(n => !inGroup(n));
+  if (!toSteps(notes, true).length) return status('最後の音は消せません');
+  history.push(raw);
+  saveNotes(notes, at);
+  if (delta && steps[idx]) steps[idx].notes.forEach(n => tone(n.midi));
+}
+document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => editNote(+b.dataset.edit));
+$('undo').onclick = () => {
+  stopTimers(); endPractice();
+  if (history.length) saveNotes(history.pop(), idx);
+};
+
+/* ---------- 区間の繰り返し ---------- */
+function showRange() {
+  const all = from === 0 && to === steps.length - 1;
+  $('range').textContent = all ? '楽譜の音をタップして区間を選べます' : `${from + 1}〜${to + 1}番目の音を繰り返します`;
+  $('score').querySelectorAll('g[data-i]').forEach((g, i) => g.style.opacity = i >= from && i <= to ? 1 : 0.3);
+}
+$('setA').onclick = () => { stopTimers(); from = idx; if (to < from) to = steps.length - 1; showRange(); };
+$('setB').onclick = () => { stopTimers(); to = idx; if (from > to) from = 0; showRange(); };
+$('clearAB').onclick = () => { stopTimers(); from = 0; to = steps.length - 1; showRange(); };
 
 function drawKeys() {
   const all = steps.flatMap(s => s.notes.map(n => n.midi));
@@ -253,7 +400,32 @@ function drawKeys() {
     box.appendChild(k);
   }
   box.style.width = x + 'px';
+  $('fall').width = x;
 }
+
+/* ---------- 落ちてくる音符 ---------- */
+let clock = null; // 再生中の { real, song, rate }
+function drawFall() {
+  requestAnimationFrame(drawFall);
+  const cv = $('fall'), g = cv.getContext('2d'), H = cv.height, PX = 70;
+  g.clearRect(0, 0, cv.width, H);
+  if (!steps.length) return;
+  const now = clock ? clock.song + (performance.now() - clock.real) / 1000 * clock.rate : steps[Math.min(idx, steps.length - 1)].t;
+  for (const st of steps) {
+    if (st.t > now + H / PX) break;
+    if (st.t + st.dur < now) continue;
+    for (const n of st.notes) {
+      const key = $('keys').querySelector(`[data-midi="${n.midi}"]`);
+      if (!key) continue;
+      const h = Math.max(st.dur * PX - 3, 14), y = H - (st.t - now) * PX - h;
+      g.fillStyle = n.hand === 'L' ? '#34c759' : '#ff9500';
+      g.fillRect(key.offsetLeft + 2, y, key.offsetWidth - 4, h);
+      g.fillStyle = '#000'; g.font = '11px sans-serif'; g.textAlign = 'center';
+      g.fillText(nameOf(n.midi), key.offsetLeft + key.offsetWidth / 2, y + h - 3);
+    }
+  }
+}
+drawFall();
 
 const GAP = 56, STEP = 7, MID = 140;
 function drawScore() {
@@ -304,48 +476,112 @@ function show(i) {
 
 /* ---------- 再生と練習 ---------- */
 function stopTimers() {
-  timers.forEach(clearTimeout); timers = []; playing = false;
+  timers.forEach(clearTimeout); timers = []; playing = false; clock = null;
   $('play').textContent = '▶ 再生';
 }
 function stop() {
-  stopTimers(); practicing = false; $('practice').classList.remove('on');
-  idx = 0; if (steps.length) show(0);
+  stopTimers(); endPractice();
+  idx = from; if (steps.length) show(idx);
 }
 $('stop').onclick = stop;
 
 $('play').onclick = () => {
   if (playing) return stopTimers();
-  practicing = false; $('practice').classList.remove('on');
-  if (idx >= steps.length - 1) idx = 0;
+  endPractice();
+  if (idx < from || idx >= to) idx = from;
   playing = true; $('play').textContent = '⏸ 止める';
-  const rate = $('speed').value / 100, start = steps[idx].t;
-  steps.slice(idx).forEach((st, k) => {
-    const i = idx + k;
+  show(idx);
+  [3, 2, 1].forEach((n, k) => timers.push(setTimeout(() => { $('now').textContent = n; tone(84, 0.1); }, k * 700)));
+  const first = idx;
+  timers.push(setTimeout(() => playFrom(first), 2100));
+};
+function playFrom(first) {
+  timers = [];
+  const rate = $('speed').value / 100, start = steps[first].t;
+  clock = { real: performance.now(), song: start, rate };
+  steps.slice(first, to + 1).forEach((st, k) => {
     timers.push(setTimeout(() => {
-      idx = i; show(i);
+      idx = first + k; show(idx);
       st.notes.forEach(n => tone(n.midi, st.dur / rate));
     }, (st.t - start) / rate * 1000));
   });
-  const last = steps.at(-1);
-  timers.push(setTimeout(stopTimers, (last.t + last.dur - start) / rate * 1000));
-};
+  const last = steps[to], loop = from > 0 || to < steps.length - 1;
+  timers.push(setTimeout(() => loop ? playFrom(from) : stopTimers(),
+    (last.t + last.dur - start) / rate * 1000 + (loop ? 600 : 0)));
+}
 
+function startPractice() {
+  stopTimers(); practicing = true;
+  if (idx < from || idx > to) idx = from;
+  show(idx);
+}
+function endPractice() {
+  practicing = false;
+  $('practice').classList.remove('on');
+  stopMic();
+}
+function advance() {
+  if (idx < to) return show(++idx);
+  if (from > 0 || to < steps.length - 1) return show(idx = from); // 区間は繰り返す
+  endPractice(); show(idx = 0); $('now').textContent = 'できました!';
+}
 $('practice').onclick = () => {
-  stopTimers();
-  practicing = !practicing;
-  $('practice').classList.toggle('on', practicing);
-  if (practicing) { if (idx >= steps.length) idx = 0; show(idx); }
+  const was = practicing && !mic;
+  endPractice();
+  if (was) return;
+  startPractice(); $('practice').classList.add('on');
 };
 
 function press(m) {
-  tone(m);
-  if (!practicing || !pending.delete(m) || pending.size) return;
-  idx++;
-  if (idx >= steps.length) {
-    practicing = false; $('practice').classList.remove('on');
-    idx = 0; show(0); $('now').textContent = 'できました!';
-  } else show(idx);
+  if (!mic) tone(m);
+  if (!practicing || mic || !pending.delete(m) || pending.size) return;
+  advance();
 }
+
+/* ---------- 本物のピアノを聴く ---------- */
+function stopMic() {
+  if (!mic) return;
+  clearInterval(mic.timer);
+  mic.stream?.getTracks().forEach(t => t.stop());
+  mic.source?.disconnect();
+  mic = null;
+  $('listen').textContent = '本物のピアノで練習';
+  $('listen').classList.remove('on');
+}
+$('listen').onclick = async () => {
+  if (mic) return endPractice();
+  endPractice(); stopTimers();
+  const me = mic = {};
+  try {
+    const c = audio();
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    if (mic !== me) return stream.getTracks().forEach(t => t.stop());
+    const an = c.createAnalyser(); an.fftSize = 4096;
+    me.stream = stream; me.source = c.createMediaStreamSource(stream);
+    me.source.connect(an);
+    const buf = new Float32Array(an.fftSize);
+    let prev = null, count = 0, accepted = null, floor = 0, armed = true;
+    me.timer = setInterval(() => {
+      an.getFloatTimeDomainData(buf);
+      const rms = Math.sqrt(buf.reduce((a, v) => a + v * v, 0) / buf.length);
+      if (rms < 0.01) { armed = true; prev = null; return; }
+      // 同じ音が続くときは、弾き直し(音量の上昇)を待つ
+      if (rms > floor * 1.4) armed = true;
+      floor = Math.min(floor, rms);
+      const m = detectPitch(buf, c.sampleRate);
+      count = m !== null && m === prev ? count + 1 : 1;
+      prev = m;
+      if (m === null || count !== 3) return;
+      const target = steps[idx].notes.at(-1).midi; // 右手(高い方)の音
+      if (m % 12 !== target % 12) { $('next').textContent = `聞こえた音:${nameOf(m)}`; return; }
+      if (!armed && m % 12 === accepted) return;
+      accepted = m % 12; armed = false; floor = rms;
+      advance();
+    }, 50);
+    $('listen').textContent = '■ 聴くのをやめる'; $('listen').classList.add('on');
+    startPractice();
+  } catch { if (mic === me) stopMic(); status('マイクを使えません。ブラウザの設定で許可してください'); }
+};
 
 $('speed').oninput = e => { $('speedVal').textContent = e.target.value + '%'; stopTimers(); };
 $('mode').onclick = () => {
@@ -355,9 +591,43 @@ $('mode').onclick = () => {
   build();
 };
 
+/* ---------- バックアップ ---------- */
+$('backup').onclick = () => {
+  if (!songs.length) return status('保存した曲がまだありません');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(songs)], { type: 'application/json' }));
+  a.download = 'piano-songs.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+};
+$('restore').onchange = async e => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    const ok = x => typeof x?.name === 'string' && Array.isArray(x.notes) && x.notes.length &&
+      x.notes.every(n => [n.t, n.dur, n.midi].every(Number.isFinite));
+    const added = JSON.parse(await file.text()).filter(ok)
+      .filter(x => !songs.some(y => y.id === String(x.id)))
+      .map(x => ({ id: String(x.id), name: x.name, notes: x.notes }))
+      .slice(0, Math.max(0, 20 - songs.length));
+    songs.push(...added); persist();
+    if (songs.length) open_(current || songs[0].id);
+    status(`${added.length}曲を戻しました`);
+  } catch { status('このファイルは読み込めませんでした'); }
+};
+
+/* ---------- 練習中に画面が消えないようにする ---------- */
+const keepAwake = () => navigator.wakeLock?.request('screen').catch(() => {});
+document.addEventListener('click', keepAwake, { once: true });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) keepAwake(); });
+
 try {
-  const saved = JSON.parse(localStorage.getItem('piano-notes'));
-  if (saved?.length) { load(saved); status('前回の楽譜を開きました'); }
+  songs = JSON.parse(localStorage.getItem('piano-songs')) || [];
+  const old = JSON.parse(localStorage.getItem('piano-notes'));
+  if (old?.length && !songs.length) { songs = [{ id: '1', name: '前回の曲', notes: old }]; persist(); }
+  localStorage.removeItem('piano-notes');
+  if (songs.length) open_(songs[0].id);
 } catch {}
 </script>
 </body>
