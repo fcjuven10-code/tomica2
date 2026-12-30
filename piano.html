@@ -4,43 +4,80 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ピアノ耳コピ">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#35468a">
+<link rel="apple-touch-icon" href="piano-icon.png">
+<link rel="icon" type="image/png" href="piano-icon.png">
 <title>ピアノ耳コピ</title>
 <style>
-:root{--bg:#f2f2f7;--card:#fff;--text:#1c1c1e;--sub:#6e6e73;--blue:#007aff;--orange:#ff9500}
+:root{--night:#131a35;--panel:#1f2849;--line:#333f6b;--ivory:#fbf7ec;--ink:#1d2340;--sub:#aab3d6;--brass:#f2bd55;--felt:#c9364f;--mint:#48c9a5}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,"Hiragino Sans",sans-serif;padding:16px 16px 40px}
-main{max-width:900px;margin:0 auto}
-h1{font-size:26px;margin:4px 0 14px}
-.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px}
+html{background:var(--night);color-scheme:dark}
+body{margin:0;min-height:100vh;color:var(--ivory);font-family:-apple-system,"Hiragino Sans","Noto Sans CJK JP",sans-serif;
+ background:radial-gradient(120% 420px at 50% 0,#35468a 0,transparent 100%) no-repeat var(--night);
+ padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 40px)}
+main{max-width:720px;margin:0 auto}
+header{display:flex;align-items:center;gap:14px;margin:4px 0 18px}
+header img{width:60px;height:60px;border-radius:14px;box-shadow:0 6px 18px #0007}
+h1{font-family:"Hiragino Maru Gothic ProN",-apple-system,"Noto Sans CJK JP",sans-serif;font-size:26px;margin:0;line-height:1.3}
+header p{margin:2px 0 0;color:var(--sub);font-size:14px}
+.card{background:var(--panel);border-radius:20px;padding:14px;margin-bottom:14px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-button,.filebtn{border:0;border-radius:12px;background:#e9e9ee;color:var(--text);font:600 16px/1 inherit;padding:14px 16px;cursor:pointer}
-.primary{background:var(--blue);color:#fff}
-.on{background:var(--orange);color:#fff}
-button:disabled{opacity:.4}
 .row.big>*{flex:1;text-align:center}
-#status{color:var(--sub);font-size:14px;margin-top:8px;min-height:1.2em}
-#now{font-size:44px;font-weight:700;text-align:center;min-height:56px}
-#next{text-align:center;color:var(--sub);min-height:1.4em}
+button,.filebtn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;border:0;border-radius:14px;background:var(--line);color:var(--ivory);font-family:inherit;font-size:15px;font-weight:700;line-height:1.2;padding:10px 14px;cursor:pointer}
+button:active,.filebtn:active{transform:scale(.96)}
+button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible,.filebtn:focus-within{outline:3px solid var(--brass);outline-offset:2px}
+button:disabled{opacity:.35}
+.primary{background:var(--brass);color:var(--ink)}
+.on{background:var(--felt);color:#fff}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+.sources>*{flex-direction:column;min-height:84px;font-size:14px}
+.pick::before,#rec::before,#sample::before,#play::before,#practice::before,#stop::before,#listen::before{content:"";width:22px;height:22px;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.pick{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%20d%3D%27M4%206h11v12H4zM15%2010l5-3v10l-5-3%27/%3E%3C/svg%3E")}
+#rec{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%20d%3D%27M9%206a3%203%200%20016%200v5a3%203%200%2001-6%200zM5%2011a7%207%200%200014%200M12%2018v3%27/%3E%3C/svg%3E")}
+#sample{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%20d%3D%27M9%2018V6l10-2v11%27/%3E%3Ccircle%20cx%3D%276.5%27%20cy%3D%2718%27%20r%3D%272.8%27/%3E%3Ccircle%20cx%3D%2716.5%27%20cy%3D%2715%27%20r%3D%272.8%27/%3E%3C/svg%3E")}
+#play{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M7%204.5v15l13-7.5z%27/%3E%3C/svg%3E")}
+#play.playing{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M6%205h4v14H6zM14%205h4v14h-4z%27/%3E%3C/svg%3E")}
+#practice{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%20d%3D%27M9%2012V5a2%202%200%20014%200v7l5%201.5q2%20.8%201.5%203L18%2021h-7l-5-6q1-2%203-.5z%27/%3E%3C/svg%3E")}
+#stop{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%20d%3D%27M6%205v14M19%205L9%2012l10%207z%27/%3E%3C/svg%3E")}
+#listen{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%20d%3D%27M3%205h18v14H3zM9%2013v6M15%2013v6%27/%3E%3Cpath%20d%3D%27M7%205h4v8H7zM13%205h4v8h-4z%27/%3E%3C/svg%3E")}
+#status{color:var(--sub);font-size:13px;margin-top:10px;min-height:1.2em;text-align:center}
+.stage{padding:14px 0 0;overflow:hidden;background:#0c1125;box-shadow:0 14px 34px #0006}
+#now{font-size:40px;font-weight:800;text-align:center;min-height:52px;line-height:1.3}
+#next{text-align:center;color:var(--sub);min-height:1.5em}
 .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
-#keys{position:relative;height:150px;touch-action:pan-x;user-select:none;-webkit-user-select:none}
-.key{position:absolute;top:0;border:1px solid #999;border-radius:0 0 6px 6px;display:flex;align-items:flex-end;justify-content:center;font-size:11px;padding-bottom:6px}
-.w{width:44px;height:150px;background:#fff;color:#555}
-.b{width:28px;height:92px;background:#222;color:#fff;z-index:2}
-.key.hit{background:var(--orange);color:#fff}
-.key.hitL{background:#34c759;color:#fff}
+#fall{background:repeating-linear-gradient(90deg,transparent 0 43px,#ffffff0f 43px 44px)}
+#keys{position:relative;height:160px;border-top:8px solid var(--felt);touch-action:pan-x;user-select:none;-webkit-user-select:none;box-sizing:content-box}
+.key{position:absolute;top:0;display:flex;align-items:flex-end;justify-content:center;font-size:11px;font-weight:700;padding-bottom:8px}
+.w{width:44px;height:160px;background:linear-gradient(#e9e2d0,#fffdf6 18%,#fbf6e8);border:solid #8d8776;border-width:0 1px;border-radius:0 0 8px 8px;box-shadow:inset 0 -6px 0 #d9d1bc;color:#5b607a}
+.b{width:28px;height:98px;background:linear-gradient(90deg,#10121d,#343a55 45%,#10121d);border-radius:0 0 6px 6px;box-shadow:0 4px 6px #0008,inset 0 -7px 0 #0b0d16;color:#fff;z-index:2}
+.key.hit{background:var(--brass);box-shadow:0 0 18px var(--brass),inset 0 -6px 0 #c98f2c;color:var(--ink)}
+.key.hitL{background:var(--mint);box-shadow:0 0 18px var(--mint),inset 0 -6px 0 #2b9b7d;color:var(--ink)}
+#play{min-height:60px;font-size:18px;flex:1.5}
+#stop,#practice{white-space:nowrap;padding:10px 8px}
+#mode,#easy,#jazz{flex:1 1 auto;padding:10px}
 label{font-size:14px;color:var(--sub)}
-input[type=range]{width:140px;vertical-align:middle}
+input[type=range]{width:150px;vertical-align:middle;accent-color:var(--brass)}
+.paper{background:var(--ivory);color:var(--ink)}
+details summary{cursor:pointer;font-weight:700;padding:4px 0}
+.quiet{background:none;padding:0}
+.quiet button,.quiet .filebtn{background:none;border:1px solid var(--line);color:var(--sub);font-size:13px}
 .hidden{display:none}
-select{flex:1;min-width:0;font:600 16px inherit;padding:12px;border-radius:12px;border:0;background:#e9e9ee;color:var(--text)}
+select{flex:1;min-width:0;font:700 16px inherit;min-height:48px;padding:10px;border-radius:14px;border:0;background:var(--night);color:var(--ivory)}
+@media (prefers-reduced-motion:reduce){button:active,.filebtn:active{transform:none}}
 </style>
 </head>
 <body>
 <main>
-<h1>ピアノ耳コピ</h1>
+<header>
+  <img src="piano-icon.png" alt="" onerror="this.remove()">
+  <div><h1>ピアノ耳コピ</h1><p>聴いた曲を、弾ける曲に。</p></div>
+</header>
 
 <section class="card">
-  <div class="row big">
-    <label class="filebtn primary" style="color:#fff">動画を選ぶ<input id="file" type="file" accept="audio/*,video/*" hidden></label>
+  <div class="row big sources">
+    <label class="filebtn primary pick">動画を選ぶ<input id="file" type="file" accept="audio/*,video/*"></label>
     <button id="rec">聴かせる</button>
     <button id="sample">お手本</button>
   </div>
@@ -52,16 +89,16 @@ select{flex:1;min-width:0;font:600 16px inherit;padding:12px;border-radius:12px;
 </section>
 
 <div id="player" class="hidden">
-  <section class="card">
+  <section class="card stage">
     <div id="now"></div>
     <div id="next"></div>
     <div class="scroll" id="keyScroll"><canvas id="fall" height="160" style="display:block"></canvas><div id="keys"></div></div>
   </section>
   <section class="card">
     <div class="row big">
-      <button id="play" class="primary">▶ 再生</button>
+      <button id="play" class="primary">再生</button>
       <button id="practice">練習</button>
-      <button id="stop">■ 最初へ</button>
+      <button id="stop">最初へ</button>
     </div>
     <div class="row big" style="margin-top:8px">
       <button id="listen">本物のピアノで練習</button>
@@ -70,15 +107,16 @@ select{flex:1;min-width:0;font:600 16px inherit;padding:12px;border-radius:12px;
       <label>速さ <input id="speed" type="range" min="30" max="120" value="70" step="10"> <span id="speedVal">70%</span></label>
       <button id="mode">メロディだけ</button>
       <button id="easy">かんたんキー</button>
+      <button id="jazz">ジャズ風</button>
     </div>
     <div class="row big" style="margin-top:12px">
       <button id="setA">ここから</button>
       <button id="setB">ここまで</button>
       <button id="clearAB">全部</button>
     </div>
-    <div id="range" style="color:var(--sub);font-size:14px;margin-top:8px">楽譜の音をタップして区間を選べます</div>
+    <div id="range" style="color:var(--sub);font-size:13px;margin-top:8px">楽譜の音をタップして区間を選べます</div>
   </section>
-  <section class="card"><div class="scroll" id="scoreScroll"><div id="score"></div></div></section>
+  <section class="card paper"><div class="scroll" id="scoreScroll"><div id="score"></div></div></section>
   <details class="card">
     <summary style="font-weight:600">音の間違いを直す</summary>
     <p style="color:var(--sub);font-size:14px">楽譜の音をタップしてから押します(両手のときは右手の音が変わります)</p>
@@ -92,7 +130,7 @@ select{flex:1;min-width:0;font:600 16px inherit;padding:12px;border-radius:12px;
     </div>
   </details>
 </div>
-<section class="card">
+<section class="card quiet">
   <div class="row big">
     <button id="backup">曲をバックアップ</button>
     <label class="filebtn">バックアップを戻す<input id="restore" type="file" accept=".json,application/json" hidden></label>
@@ -181,12 +219,60 @@ function detectPitch(buf, rate) {
   const shift = (a - c) / (2 * (a - 2*b + c)) || 0;
   return Math.round(69 + 12 * Math.log2(rate / (p + shift) / 440));
 }
+// ジャズ風: 調を推定して左手に7thコード(根音+7度)を付け、裏拍を遅らせる(スウィング)
+function jazzify(melody) {
+  if (!melody.length) return melody;
+  const SCALE = [0,2,4,5,7,9,11];
+  const notes = melody.map(s => ({ t: s.t, dur: s.dur, midi: s.notes.at(-1).midi }));
+  const last = notes.at(-1).midi;
+  let key = 0, best = -1;
+  for (let k = 0; k < 12; k++) {
+    let score = notes.reduce((a, n) => a + (SCALE.includes((n.midi - k + 120) % 12) ? n.dur : 0), 0);
+    if (last % 12 === k) score += 0.5;
+    if (notes[0].midi % 12 === k) score += 0.25;
+    if (score > best) { best = score; key = k; }
+  }
+  const gaps = notes.slice(1).map((n, i) => n.t - notes[i].t).sort((a, b) => a - b);
+  const beat = Math.min(1, Math.max(0.3, gaps[gaps.length >> 1] || 0.5));
+  // [根音の位置, 3度, 5度, 7度, 記号]  先にあるものを優先
+  const CHORDS = [[0,4,7,11,'maj7'], [7,4,7,10,'7'], [2,3,7,10,'m7'], [5,4,7,11,'maj7'], [9,3,7,10,'m7'], [4,3,7,10,'m7']];
+  const FLAT = ['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
+  const t0 = notes[0].t, win = beat * 2;
+  const windowOf = t => Math.floor((t - t0) / win + 0.01);
+  const lastWindow = windowOf(notes.at(-1).t);
+  const swing = t => {
+    const p = (t - t0) / beat, i = Math.floor(p + 0.01), f = Math.max(0, p - i);
+    return t0 + beat * (i + (f < 0.5 ? f * 4 / 3 : 2 / 3 + (f - 0.5) * 2 / 3));
+  };
+  let prev = -1;
+  return melody.map(st => {
+    const w = windowOf(st.t);
+    const out = { ...st, play: swing(st.t), notes: [st.notes.at(-1)] };
+    if (w === prev) return out;
+    prev = w;
+    let chord = CHORDS[0], top = -1;
+    for (const c of CHORDS) {
+      const tones = [0, c[1], c[2], c[3]].map(x => (key + c[0] + x) % 12);
+      const score = notes.filter(n => windowOf(n.t) === w)
+                         .reduce((a, n) => a + (tones.includes(n.midi % 12) ? n.dur : 0), 0);
+      if (score > top) { top = score; chord = c; }
+    }
+    if (w === lastWindow) chord = CHORDS[0]; // 最後は落ち着く和音で終わる
+    const pc = (key + chord[0]) % 12;
+    const root = 43 + (pc - 43 % 12 + 12) % 12; // G2〜F♯3
+    // メロディが根音のときは、長7度だとぶつかるので6度にする
+    const six = chord[4] === 'maj7' && notes.some(n => windowOf(n.t) === w && n.midi % 12 === pc);
+    out.chord = FLAT[pc] + (six ? '6' : chord[4]);
+    out.notes = [{ midi: root, hand: 'L' }, { midi: root + (six ? 9 : chord[3]), hand: 'L' }, st.notes.at(-1)];
+    return out;
+  });
+}
 // CORE-END
 
 /* ---------- 状態 ---------- */
 let raw = [], steps = [], simple = true;
 let idx = 0, timers = [], playing = false, practicing = false;
-let songs = [], current = null, shift = 0, history = [], easy = false, from = 0, to = 0, mic = null;
+let songs = [], current = null, shift = 0, history = [], easy = false, jazz = false, from = 0, to = 0, mic = null;
 let ctx;
 const audio = () => { ctx ||= new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); return ctx; };
 const status = s => $('status').textContent = s;
@@ -268,7 +354,7 @@ $('rec').onclick = async () => {
       transcribe(new Blob(chunks, { type: recorder.mimeType }));
     };
     recorder.start();
-    $('rec').textContent = '■ 録音を終える'; $('rec').classList.add('on');
+    $('rec').textContent = '録音を終える'; $('rec').classList.add('on');
     $('file').disabled = $('sample').disabled = true;
     status('聴いています…');
   } catch { status('マイクを使えません。ブラウザの設定で許可してください'); }
@@ -330,13 +416,18 @@ $('remove').onclick = () => {
 
 function build() {
   const d = easy ? shift : 0;
-  steps = toSteps(raw.map((n, src) => ({ ...n, midi: n.midi + d, src })), simple);
+  steps = toSteps(raw.map((n, src) => ({ ...n, midi: n.midi + d, src })), simple || jazz);
+  if (jazz) steps = jazzify(steps);
+  $('jazz').classList.toggle('on', jazz);
+  $('mode').disabled = jazz;
   idx = from = 0; to = steps.length - 1;
   $('easy').textContent = easy ? `かんたんキー ${d > 0 ? '+' : ''}${d}` : 'かんたんキー';
   $('easy').classList.toggle('on', easy);
   drawKeys(); drawScore(); showRange(); show(0);
 }
 $('easy').onclick = () => { stop(); easy = !easy; shift = easyShift(raw); build(); };
+
+$('jazz').onclick = () => { stop(); jazz = !jazz; build(); };
 
 /* ---------- 音の修正 ---------- */
 function saveNotes(notes, at) {
@@ -410,17 +501,20 @@ function drawFall() {
   const cv = $('fall'), g = cv.getContext('2d'), H = cv.height, PX = 70;
   g.clearRect(0, 0, cv.width, H);
   if (!steps.length) return;
-  const now = clock ? clock.song + (performance.now() - clock.real) / 1000 * clock.rate : steps[Math.min(idx, steps.length - 1)].t;
-  for (const st of steps) {
+  const now = clock ? clock.song + (performance.now() - clock.real) / 1000 * clock.rate : (steps[Math.min(idx, steps.length - 1)].play ?? steps[Math.min(idx, steps.length - 1)].t);
+  for (const step of steps) {
+    const st = { ...step, t: step.play ?? step.t };
     if (st.t > now + H / PX) break;
     if (st.t + st.dur < now) continue;
     for (const n of st.notes) {
       const key = $('keys').querySelector(`[data-midi="${n.midi}"]`);
       if (!key) continue;
       const h = Math.max(st.dur * PX - 3, 14), y = H - (st.t - now) * PX - h;
-      g.fillStyle = n.hand === 'L' ? '#34c759' : '#ff9500';
-      g.fillRect(key.offsetLeft + 2, y, key.offsetWidth - 4, h);
-      g.fillStyle = '#000'; g.font = '11px sans-serif'; g.textAlign = 'center';
+      g.fillStyle = n.hand === 'L' ? '#48c9a5' : '#f2bd55';
+      g.beginPath();
+      if (g.roundRect) g.roundRect(key.offsetLeft + 3, y, key.offsetWidth - 6, h, 8); else g.rect(key.offsetLeft + 3, y, key.offsetWidth - 6, h);
+      g.fill();
+      g.fillStyle = '#131a35'; g.font = 'bold 11px sans-serif'; g.textAlign = 'center';
       g.fillText(nameOf(n.midi), key.offsetLeft + key.offsetWidth / 2, y + h - 3);
     }
   }
@@ -447,9 +541,10 @@ function drawScore() {
       else { for (let l = 0; l <= p; l += 2) ledger.push(l); for (let l = -12; l >= p; l -= 2) ledger.push(l); }
       ledger.forEach(l => s += `<line x1="${x-12}" x2="${x+12}" y1="${y(l)+off}" y2="${y(l)+off}" stroke="#888"/>`);
       if (isBlack(n.midi)) s += `<text x="${x-20}" y="${cy+5}" font-size="16">♯</text>`;
-      s += `<ellipse cx="${x}" cy="${cy}" rx="8" ry="6" fill="${n.hand === 'L' ? '#248a3d' : '#1c1c1e'}"/>`;
+      s += `<ellipse cx="${x}" cy="${cy}" rx="8" ry="6" fill="${n.hand === 'L' ? '#157a60' : '#1c1c1e'}"/>`;
     });
-    st.notes.forEach(n => s += `<text x="${x}" y="${n.hand === 'L' ? 306 : -40}" text-anchor="middle" font-size="13" fill="${n.hand === 'L' ? '#248a3d' : '#1c1c1e'}">${nameOf(n.midi)}</text>`);
+    if (st.chord) s += `<text x="${x}" y="8" text-anchor="middle" font-size="12" font-weight="700" fill="#b42b44">${st.chord}</text>`;
+    st.notes.forEach((n, k) => s += `<text x="${x}" y="${n.hand === 'L' ? 306 - k * 15 : -40}" text-anchor="middle" font-size="13" fill="${n.hand === 'L' ? '#157a60' : '#1c1c1e'}">${nameOf(n.midi)}</text>`);
     s += '</g>';
   });
   $('score').innerHTML = `<svg width="${width}" height="372" viewBox="0 -56 ${width} 372">${s}</svg>`;
@@ -477,7 +572,7 @@ function show(i) {
 /* ---------- 再生と練習 ---------- */
 function stopTimers() {
   timers.forEach(clearTimeout); timers = []; playing = false; clock = null;
-  $('play').textContent = '▶ 再生';
+  $('play').textContent = '再生'; $('play').classList.remove('playing');
 }
 function stop() {
   stopTimers(); endPractice();
@@ -489,7 +584,7 @@ $('play').onclick = () => {
   if (playing) return stopTimers();
   endPractice();
   if (idx < from || idx >= to) idx = from;
-  playing = true; $('play').textContent = '⏸ 止める';
+  playing = true; $('play').textContent = '止める'; $('play').classList.add('playing');
   show(idx);
   [3, 2, 1].forEach((n, k) => timers.push(setTimeout(() => { $('now').textContent = n; tone(84, 0.1); }, k * 700)));
   const first = idx;
@@ -497,17 +592,18 @@ $('play').onclick = () => {
 };
 function playFrom(first) {
   timers = [];
-  const rate = $('speed').value / 100, start = steps[first].t;
+  const at = st => st.play ?? st.t;
+  const rate = $('speed').value / 100, start = at(steps[first]);
   clock = { real: performance.now(), song: start, rate };
   steps.slice(first, to + 1).forEach((st, k) => {
     timers.push(setTimeout(() => {
       idx = first + k; show(idx);
       st.notes.forEach(n => tone(n.midi, st.dur / rate));
-    }, (st.t - start) / rate * 1000));
+    }, (at(st) - start) / rate * 1000));
   });
   const last = steps[to], loop = from > 0 || to < steps.length - 1;
   timers.push(setTimeout(() => loop ? playFrom(from) : stopTimers(),
-    (last.t + last.dur - start) / rate * 1000 + (loop ? 600 : 0)));
+    (at(last) + last.dur - start) / rate * 1000 + (loop ? 600 : 0)));
 }
 
 function startPractice() {
@@ -578,7 +674,7 @@ $('listen').onclick = async () => {
       accepted = m % 12; armed = false; floor = rms;
       advance();
     }, 50);
-    $('listen').textContent = '■ 聴くのをやめる'; $('listen').classList.add('on');
+    $('listen').textContent = '聴くのをやめる'; $('listen').classList.add('on');
     startPractice();
   } catch { if (mic === me) stopMic(); status('マイクを使えません。ブラウザの設定で許可してください'); }
 };
