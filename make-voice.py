@@ -4,7 +4,7 @@
 import json, os, subprocess, time, urllib.parse, urllib.request
 
 BASE = os.environ.get("VOICEVOX", "http://127.0.0.1:50021")
-SPEAKER_NAME = os.environ.get("SPEAKER_NAME", "雨晴はう")
+SPEAKER_NAME = os.environ.get("SPEAKER_NAME", "もち子")
 STYLE_NAME = "ノーマル"
 
 def call(path, data=None):
@@ -16,14 +16,14 @@ def call(path, data=None):
 def pick_speaker():
     try:
         for sp in json.loads(call("/speakers")):
-            if sp["name"] == SPEAKER_NAME:
+            if SPEAKER_NAME in sp["name"]:
                 for st in sp["styles"]:
                     if st["name"] == STYLE_NAME:
                         return st["id"], sp["name"]
                 return sp["styles"][0]["id"], sp["name"]
     except Exception as e:
         print("speakers error", e)
-    print("声が見つからないので 春日部つむぎ にします")
+    print("声が見つからないので 春日部つむぎ にします"); SPEAKER_NAME = "春日部つむぎ"
     return 8, "春日部つむぎ"
 
 PHRASES = {
@@ -159,6 +159,10 @@ PHRASES.update({
     "k_gt_btn": "ぼたんを おしてね！",
     "k_gt_close": "しまるよ！ ぎゅーっ！",
     "k_gt_next": "つぎの おうちへ しゅっぱつ！",
+    "k_gt_gas": "あくせるを ふんで すすもう！",
+    "k_gt_red": "あかしんごう！ とまろう！",
+    "k_gt_green": "あおに なったよ！ しゅっぱつ！",
+    "k_gt_thx": "ありがとう！",
 })
 
 PHRASES.update({
@@ -214,9 +218,8 @@ PHRASES.update({
     "k_dg_door": "どあの ぼたんを おしてね！",
     "k_dg_board": "みんな のったよ！ どあを しめてね！",
     "k_dg_wait": "まだ のってる ひとが いるよ！",
-    "k_dg_lv_rel": "ひだりの ればーを うえに あげて ぶれーきを はなそう！",
-    "k_dg_lv_pow": "みぎの ればーを うえに あげて すすもう！",
-    "k_dg_lv_brk": "ひだりの ればーを したに さげて ぶれーき！",
+    "k_dg_lv_go": "ればーを てまえに ひいて すすもう！",
+    "k_dg_lv_stop": "ればーを おくに おして ぶれーき！",
     "k_dg_dest_tr_kodomo": "この でんしゃは こどもの くにせん、こどもの くにゆきです。",
     "k_dg_dest_tr_den": "この でんしゃは でんえんとしせん、しぶやゆきです。",
     "k_dg_dest_tr_yoko": "この でんしゃは よこはません、はちおうじゆきです。",
@@ -261,7 +264,7 @@ print("speaker", SPEAKER, SPEAKER_LABEL, flush=True)
 os.makedirs("voice", exist_ok=True)
 for n, (key, text) in enumerate(sorted(clips.items()), 1):
     q = json.loads(call(f"/audio_query?speaker={SPEAKER}&text={urllib.parse.quote(text)}", b""))
-    q.update(speedScale=1.0, intonationScale=1.05, pitchScale=0.0, prePhonemeLength=0.1, postPhonemeLength=0.15)
+    q.update(speedScale=0.95, intonationScale=0.95, pitchScale=0.0, prePhonemeLength=0.1, postPhonemeLength=0.2)
     wav = call(f"/synthesis?speaker={SPEAKER}", json.dumps(q).encode())
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", "pipe:0", "-ac", "1", "-b:a", "64k", f"voice/{key}.mp3"], input=wav, check=True)
     print(n, "/", len(clips), key, text, flush=True)
